@@ -1,0 +1,3 @@
+band,low_frequency_hz,high_frequency_hz,healthy_window_count,healthy_median_rms,healthy_robust_sigma,threshold_median_plus_3mad
+lower_candidate_1000_1250,1000,1250,2567,0.0053863492480010116,0.002501313272610298,0.012890289065831905
+combined_candidate_1000_1500,1000,1500,2567,0.006167133639332264,0.0032588657460212826,0.01594373087739611

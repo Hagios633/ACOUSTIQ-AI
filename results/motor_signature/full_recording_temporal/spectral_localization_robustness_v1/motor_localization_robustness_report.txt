@@ -1,0 +1,65 @@
+ACOUSTIQ AI - SPECTRAL LOCALIZATION ROBUSTNESS V1
+========================================================================
+
+PURPOSE
+------------------------------------------------------------------------
+Tests whether the 1000-1500 Hz energy-share increase is
+consistent across individual events and robust to removing
+one event at a time.
+
+METHOD
+------------------------------------------------------------------------
+Combined share = 1000-1250 Hz share + 1250-1500 Hz share.
+Each event is compared with its existing V2-approved control.
+Leave-one-out analysis recalculates the median after excluding
+each event in turn.
+
+EVENT-LEVEL RESULTS
+------------------------------------------------------------------------
+ event_number control_region  event_combined_1000_1500_share_percent  control_combined_1000_1500_share_percent  event_minus_control_percentage_points  1000_1250_delta_pp  1250_1500_delta_pp direction
+            1          after                               12.110295                                  7.654519                               4.455776            4.362842            0.092934  positive
+            2          after                               21.271303                                  8.930830                              12.340473           11.858076            0.482397  positive
+            3          after                               31.932561                                 13.385637                              18.546924           16.613236            1.933688  positive
+            5          after                               13.678678                                  8.651960                               5.026719            4.203257            0.823462  positive
+            6          after                               14.189576                                  6.207401                               7.982174            3.727909            4.254266  positive
+            7          after                                8.801606                                 14.003029                              -5.201423           -3.671730           -1.529693  negative
+            9          after                               12.770047                                 10.151794                               2.618253            3.659605           -1.041353  positive
+            1         before                               12.110295                                 11.884944                               0.225350            0.661489           -0.436139  positive
+            2         before                               21.271303                                 10.201470                              11.069833           10.306835            0.762998  positive
+            3         before                               31.932561                                 12.543353                              19.389208           17.176944            2.212264  positive
+            4         before                               24.635930                                 20.834631                               3.801299            3.367240            0.434060  positive
+            6         before                               14.189576                                 14.080992                               0.108584           -0.844867            0.953451  positive
+            7         before                                8.801606                                 14.191194                              -5.389588            2.167333           -7.556920  negative
+            9         before                               12.770047                                  5.053982                               7.716065            6.920753            0.795311  positive
+
+REGION SUMMARY
+------------------------------------------------------------------------
+control_region  valid_events  median_delta_pp  mean_delta_pp  minimum_delta_pp  maximum_delta_pp  positive_events  negative_events  zero_events
+         after             7         5.026719       6.538414         -5.201423         18.546924                6                1            0
+        before             7         3.801299       5.274393         -5.389588         19.389208                6                1            0
+
+LEAVE-ONE-OUT SENSITIVITY
+------------------------------------------------------------------------
+control_region  excluded_event_number  remaining_events  leave_one_out_median_delta_pp  leave_one_out_mean_delta_pp  median_remains_positive
+         after                      1                 6                       6.504447                     6.885520                     True
+         after                      2                 6                       4.741247                     5.571404                     True
+         after                      3                 6                       4.741247                     4.536995                     True
+         after                      5                 6                       6.218975                     6.790363                     True
+         after                      6                 6                       4.741247                     6.297787                     True
+         after                      7                 6                       6.504447                     8.495053                     True
+         after                      9                 6                       6.504447                     7.191774                     True
+        before                      1                 6                       5.758682                     6.115900                     True
+        before                      2                 6                       2.013325                     4.308486                     True
+        before                      3                 6                       2.013325                     2.921924                     True
+        before                      4                 6                       3.970707                     5.519909                     True
+        before                      6                 6                       5.758682                     6.135361                     True
+        before                      7                 6                       5.758682                     7.051723                     True
+        before                      9                 6                       2.013325                     4.867448                     True
+
+INTERPRETATION LIMITATIONS
+------------------------------------------------------------------------
+This is a sensitivity analysis of the same recording and
+the same selected events, not independent validation.
+The small number of events limits statistical certainty.
+A positive energy-share change does not identify a physical
+fault source or establish a bearing diagnosis.

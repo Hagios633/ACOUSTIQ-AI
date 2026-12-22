@@ -1,0 +1,3296 @@
+ cursor: pointer;
+  transition: .2s ease;
+}
+
+.motor-dropzone:hover,
+.motor-dropzone.dragging {
+  border-color: var(--accent);
+  background: rgba(25, 227, 196, .045);
+}
+
+.motor-upload-symbol {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(25, 227, 196, .25);
+  border-radius: 12px;
+  color: var(--accent);
+  background: rgba(25, 227, 196, .07);
+  font-size: 25px;
+}
+
+.motor-dropzone strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.motor-dropzone > span {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.motor-clear-file {
+  border: 0;
+  color: var(--warn);
+  background: transparent;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.motor-analyze-button {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+  border: 0;
+  border-radius: 8px;
+  color: #04110f;
+  background: var(--accent);
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.motor-analyze-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.motor-privacy-note {
+  margin: 11px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.motor-error {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 77, 95, .25);
+  border-radius: 7px;
+  color: #ff8490;
+  background: rgba(255, 77, 95, .06);
+  font-size: 11px;
+}
+
+.motor-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(4, 17, 15, .25);
+  border-top-color: #04110f;
+  border-radius: 50%;
+  animation: motor-spin .7s linear infinite;
+}
+
+@keyframes motor-spin {
+  to { transform: rotate(360deg); }
+}
+
+.motor-results {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.motor-result-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 21px;
+  border: 1px solid rgba(25, 227, 196, .17);
+  border-radius: 12px;
+  background: linear-gradient(110deg, rgba(25, 227, 196, .07), rgba(19, 29, 39, .96) 60%);
+}
+
+.motor-result-banner h2 {
+  margin: 7px 0 5px;
+  color: var(--text);
+  font-size: 20px;
+}
+
+.motor-result-banner p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.motor-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.motor-metrics-pro {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.motor-metrics-pro .motor-metric {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.motor-metric > span {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.motor-metric > strong {
+  display: block;
+  margin-top: 10px;
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 750;
+}
+
+.motor-metric > small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.motor-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.motor-result-card {
+  padding: 21px;
+}
+
+.motor-result-card h3 {
+  margin: 9px 0 10px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.motor-result-card > p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.motor-feature-chart {
+  margin-top: 16px;
+}
+
+.motor-feature-chart-row {
+  margin: 13px 0;
+}
+
+.motor-feature-chart-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.motor-feature-chart-row strong {
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+.motor-feature-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #1b2a35;
+}
+
+.motor-feature-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.motor-events-card,
+.motor-history-card {
+  width: 100%;
+}
+
+.motor-interpretation {
+  white-space: pre-wrap;
+}
+
+.motor-result-card h4 {
+  margin-top: 18px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+/* Keep Stetho's existing Listen experience usable on wide screens */
+
+@media (max-width: 900px) {
+  .dash-main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .app {
+    padding: 0 14px 90px;
+  }
+
+  .industrial-dashboard,
+  .industrial-motor-screen {
+    padding-top: 21px;
+  }
+
+  .dash-welcome,
+  .motor-heading,
+  .motor-result-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dash-welcome .dash-primary {
+    width: 100%;
+  }
+
+  .dash-metrics {
+    gap: 9px;
+  }
+
+  .dash-metric {
+    padding: 14px;
+  }
+
+  .dash-metric > strong {
+    font-size: 25px;
+  }
+
+  .dash-panel,
+  .motor-upload-pro,
+  .motor-result-card {
+    padding: 16px;
+  }
+
+  .dash-result-stats {
+    gap: 8px;
+  }
+
+  .dash-result-stats strong {
+    font-size: 18px;
+  }
+
+  .motor-metrics-pro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .motor-result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .motor-report-actions {
+    width: 100%;
+  }
+
+  .motor-report-actions button {
+    flex: 1;
+  }
+
+  .tabs {
+    justify-content: space-around;
+    gap: 2px;
+    padding: 9px 5px;
+  }
+
+  .tabs button {
+    min-width: 0;
+    flex: 1;
+    padding: 10px 5px;
+    font-size: 10px;
+  }
+
+  .dash-table th,
+  .dash-table td {
+    padding: 11px 9px;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    color: #111 !important;
+    background: white !important;
+  }
+
+  .top,
+  .tabs,
+  .motor-upload-pro,
+  .motor-history-card,
+  .motor-report-actions,
+  .dash-primary,
+  .dash-secondary {
+    display: none !important;
+  }
+
+  .app,
+  .industrial-motor-screen {
+    max-width: none;
+    padding: 0;
+    color: #111;
+    background: white;
+  }
+
+  .motor-result-card,
+  .motor-metric,
+  .motor-result-banner {
+    break-inside: avoid;
+    color: #111;
+    border: 1px solid #bbb;
+    background: white;
+    box-shadow: none;
+  }
+
+  .motor-result-card h3,
+  .motor-result-banner h2,
+  .motor-metric > strong,
+  .motor-result-card h4 {
+    color: #111;
+  }
+
+  .motor-result-card p,
+  .motor-limitations,
+  .motor-metric > span,
+  .motor-metric > small {
+    color: #333;
+  }
+
+  .dash-table th,
+  .dash-table td {
+    color: #111;
+    border-color: #ccc;
+  }
+}
+
+/* =========================================================
+   ACOUSTIQ AI - PROFESSIONAL APPLICATION SHELL
+   Responsive industrial condition-monitoring interface
+   ========================================================= */
+
+.acoustiq-app {
+  --ac-sidebar: #09121b;
+  --ac-surface: #0d1721;
+  --ac-surface-raised: #111e29;
+  --ac-border: #223341;
+  --ac-text-soft: #a6b5c2;
+  --ac-accent: #23d9bd;
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  color: var(--text, #e8edf2);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ac-sidebar {
+  position: fixed;
+  z-index: 50;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 252px;
+  flex-direction: column;
+  padding: 25px 17px 18px;
+  border-right: 1px solid var(--ac-border);
+  background: var(--ac-sidebar);
+}
+
+.ac-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 8px;
+}
+
+.ac-brand-mark {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid rgba(35, 217, 189, .3);
+  border-radius: 10px;
+  background: rgba(35, 217, 189, .07);
+}
+
+.ac-brand-mark span {
+  width: 3px;
+  border-radius: 4px;
+  background: var(--ac-accent);
+}
+
+.ac-brand-mark span:nth-child(1) { height: 12px; opacity: .65; }
+.ac-brand-mark span:nth-child(2) { height: 21px; }
+.ac-brand-mark span:nth-child(3) { height: 15px; opacity: .8; }
+
+.ac-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ac-brand-copy strong {
+  color: #f1f6fa;
+  font-size: 17px;
+  font-weight: 850;
+  letter-spacing: .035em;
+}
+
+.ac-brand-copy strong span {
+  color: var(--ac-accent);
+}
+
+.ac-brand-copy small {
+  color: #718391;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.ac-sidebar-divider {
+  height: 1px;
+  margin: 25px 5px 24px;
+  background: var(--ac-border);
+}
+
+.ac-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ac-nav-label {
+  margin: 0 10px 12px;
+  color: #718391;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.ac-nav-item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 45px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #91a1ae;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.ac-nav-item:hover {
+  color: #edf6fa;
+  background: rgba(255, 255, 255, .035);
+}
+
+.ac-nav-item.active {
+  border-color: rgba(35, 217, 189, .13);
+  color: var(--ac-accent);
+  background: rgba(35, 217, 189, .075);
+}
+
+.ac-nav-icon {
+  display: grid;
+  width: 21px;
+  flex: 0 0 21px;
+  place-items: center;
+  color: inherit;
+  font-size: 17px;
+}
+
+.ac-nav-indicator {
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--ac-accent);
+  box-shadow: 0 0 10px rgba(35, 217, 189, .55);
+}
+
+.ac-sidebar-bottom {
+  margin-top: auto;
+}
+
+.ac-platform-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 10px;
+  border: 1px solid var(--ac-border);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .018);
+}
+
+.ac-status-indicator {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--ac-accent);
+  box-shadow: 0 0 9px rgba(35, 217, 189, .4);
+}
+
+.ac-platform-status div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ac-platform-status strong {
+  color: #dce6ed;
+  font-size: 10px;
+}
+
+.ac-platform-status small {
+  color: #748592;
+  font-size: 9px;
+}
+
+.ac-developer-credit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 17px 4px 0;
+  padding: 15px 7px 0;
+  border-top: 1px solid var(--ac-border);
+}
+
+.ac-developer-credit span {
+  color: #637584;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.ac-developer-credit strong {
+  color: #a9b7c2;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .015em;
+}
+
+.ac-main {
+  display: flex;
+  width: calc(100% - 252px);
+  min-width: 0;
+  min-height: 100vh;
+  flex-direction: column;
+  margin-left: 252px;
+}
+
+.ac-topbar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  min-height: 83px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 34px;
+  border-bottom: 1px solid var(--ac-border);
+  background: rgba(7, 11, 16, .94);
+  backdrop-filter: blur(18px);
+}
+
+.ac-topbar-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ac-topbar-kicker {
+  color: #718391;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.ac-topbar-heading h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.ac-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.ac-platform-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ac-text-soft);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.ac-asset-selector {
+  display: flex;
+  min-width: 170px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ac-asset-selector > span {
+  color: #748592;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+.ac-asset-selector select {
+  max-width: 240px;
+  min-height: 31px;
+  padding: 0 27px 0 9px;
+  border: 1px solid var(--ac-border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--ac-surface);
+  font: inherit;
+  font-size: 10px;
+}
+
+.ac-content {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  padding: 0 34px;
+  min-width: 0;
+}
+
+.ac-page {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 30px 0 45px;
+}
+
+.ac-page-eyebrow {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.ac-asset-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 9px 0 23px;
+}
+
+.ac-asset-heading h2 {
+  margin: 9px 0 6px;
+  color: var(--text);
+  font-size: clamp(23px, 3vw, 30px);
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+
+.ac-asset-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ac-monitor-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(250px, .55fr);
+  gap: 22px;
+  align-items: center;
+  padding: 23px;
+  border: 1px solid var(--ac-border);
+  border-radius: 13px;
+  background: linear-gradient(145deg, var(--ac-surface-raised), var(--ac-surface));
+  border-color: var(--ops-panel-border);
+  border-radius: var(--ops-radius);
+}
+
+.ac-monitor-visual {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ac-border);
+  border-radius: 9px;
+  background: #080e14;
+  border-radius: var(--ops-radius-small);
+}
+
+.ac-monitor-control {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ac-monitor-control .hint {
+  max-width: 300px;
+  margin: 15px auto 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.ac-monitor-control .chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.ac-monitor-control .chip {
+  padding: 7px 9px;
+  border: 1px solid var(--ac-border);
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 9px;
+  cursor: pointer;
+  transition:
+    border-color .18s ease,
+    color .18s ease,
+    background .18s ease;
+}
+
+.ac-monitor-control .chip.sel {
+  border-color: rgba(35, 217, 189, .3);
+  color: var(--ac-accent);
+  background: rgba(35, 217, 189, .07);
+}
+
+.ac-monitor-control .listen {
+  transform: scale(.88);
+}
+
+.ac-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ac-section-heading h3 {
+  margin: 7px 0 0;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.ac-mobile-credit,
+.ac-mobile-navigation {
+  display: none;
+}
+
+/* Dashboard alignment inside the new application shell */
+
+.ac-content .industrial-dashboard,
+.ac-content .industrial-motor-screen {
+  max-width: 1360px;
+  padding-top: 29px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.ac-content .industrial-dashboard {
+  padding-bottom: 45px;
+}
+
+.ac-content .dash-welcome {
+  margin-top: 3px;
+}
+
+.ac-content .motor-heading {
+  margin-top: 3px;
+}
+
+.ac-content .screen {
+  max-width: 1100px;
+}
+
+/* Preserve existing cards while aligning them with the product shell */
+
+.ac-page > .card,
+.ac-page .result > .card {
+  margin-bottom: 16px;
+}
+
+.ac-page .onboard {
+  max-width: 720px;
+  margin: 35px auto;
+  padding: 30px;
+  box-sizing: border-box;
+  border-radius: var(--ops-radius);
+}
+
+.ac-page .onboard h2 {
+  margin: 9px 0;
+  color: var(--text);
+  font-size: 23px;
+  letter-spacing: -.035em;
+}
+
+.ac-page .onboard > p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Responsive tablet layout */
+
+@media (max-width: 1050px) {
+  .ac-sidebar {
+    width: 218px;
+  }
+
+  .ac-main {
+    width: calc(100% - 218px);
+    margin-left: 218px;
+  }
+
+  .ac-content {
+    padding-right: 23px;
+    padding-left: 23px;
+  }
+
+  .ac-topbar {
+    padding-right: 23px;
+    padding-left: 23px;
+  }
+
+  .ac-monitor-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-monitor-control {
+    padding: 8px 0;
+  }
+}
+
+/* Mobile application layout */
+
+@media (max-width: 760px) {
+  .acoustiq-app {
+    display: block;
+    min-height: 100vh;
+    padding-bottom: 73px;
+  }
+
+  .ac-sidebar {
+    display: none;
+  }
+
+  .ac-main {
+    display: flex;
+    width: 100%;
+    min-height: calc(100vh - 73px);
+    margin: 0;
+  }
+
+  .ac-topbar {
+    position: relative;
+    min-height: 69px;
+    padding: 12px 16px;
+  }
+
+  .ac-topbar-kicker {
+    font-size: 7px;
+  }
+
+  .ac-topbar-heading h1 {
+    font-size: 15px;
+  }
+
+  .ac-platform-chip {
+    display: none;
+  }
+
+  .ac-topbar-actions {
+    gap: 0;
+  }
+
+  .ac-asset-selector {
+    min-width: 105px;
+    max-width: 145px;
+  }
+
+  .ac-asset-selector select {
+    width: 100%;
+    max-width: 145px;
+  }
+
+  .ac-content {
+    padding: 0 15px;
+  }
+
+  .ac-content .industrial-dashboard,
+  .ac-content .industrial-motor-screen {
+    padding-top: 21px;
+  }
+
+  .ac-page {
+    padding-top: 22px;
+  }
+
+  .ac-asset-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ac-monitor-workspace {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .ac-monitor-visual .stage,
+  .ac-monitor-visual {
+    min-height: 180px;
+  }
+
+  .ac-mobile-navigation {
+    position: fixed;
+    z-index: 100;
+    inset: auto 0 0;
+    display: block;
+    padding: 7px 5px max(7px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--ac-border);
+    background: rgba(8, 15, 22, .97);
+    backdrop-filter: blur(18px);
+  }
+
+  .ac-mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .ac-mobile-nav .ac-nav-item {
+    display: flex;
+    min-width: 0;
+    min-height: 52px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 7px;
+    font-size: 8px;
+    text-align: center;
+  }
+
+  .ac-mobile-nav .ac-nav-item.active {
+    background: rgba(35, 217, 189, .075);
+  }
+
+  .ac-mobile-nav .ac-nav-icon {
+    width: auto;
+    font-size: 16px;
+  }
+
+  .ac-mobile-nav .ac-nav-indicator {
+    display: none;
+  }
+
+  .ac-mobile-credit {
+    display: block;
+    padding: 16px 0 12px;
+    color: #748592;
+    font-size: 9px;
+    text-align: center;
+  }
+
+  .ac-mobile-credit strong {
+    color: #a9b7c2;
+    font-weight: 700;
+  }
+
+  .ac-page .onboard {
+    margin: 22px 0;
+    padding: 20px;
+  }
+
+  .ac-content .dash-welcome {
+    margin-bottom: 20px;
+  }
+
+  .ac-content .motor-heading {
+    margin-bottom: 19px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ac-content {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .ac-topbar {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .ac-asset-selector {
+    max-width: 115px;
+  }
+
+  .ac-asset-selector select {
+    max-width: 115px;
+    font-size: 9px;
+  }
+
+  .ac-content .dash-metrics {
+    gap: 8px;
+  }
+
+  .ac-content .dash-panel {
+    padding: 14px;
+  }
+
+  .ac-content .motor-metrics-pro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Accessibility and motion preferences */
+
+.acoustiq-app button:focus-visible,
+.acoustiq-app select:focus-visible,
+.acoustiq-app input:focus-visible {
+  outline: 2px solid var(--ac-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acoustiq-app *,
+  .acoustiq-app *::before,
+  .acoustiq-app *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Print report: remove application navigation */
+
+@media print {
+  .ac-sidebar,
+  .ac-topbar,
+  .ac-mobile-navigation,
+  .ac-mobile-credit {
+    display: none !important;
+  }
+
+  .ac-main {
+    width: 100%;
+    margin: 0;
+  }
+
+  .ac-content {
+    padding: 0;
+  }
+}
+
+/* =========================================================
+   ACOUSTIQ AI - PROFESSIONAL OPERATIONS INTERFACE
+   ========================================================= */
+
+.ops-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  color: var(--text, #e8edf2);
+  gap: 19px;
+}
+
+.ops-welcome {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 27px 29px;
+  border: 1px solid rgba(110,155,170,.17);
+  border-radius: 12px;
+  background: linear-gradient(110deg, rgba(21,49,60,.48), rgba(15,26,37,.94));
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  border-color: var(--ops-panel-border);
+  border-radius: var(--ops-radius);
+  background:
+    linear-gradient(115deg, rgba(30,91,94,.18), transparent 58%),
+    var(--ops-panel-background);
+}
+
+.ops-welcome h2 {
+  margin: 8px 0;
+  font-size: clamp(23px,3vw,30px);
+  font-weight: 650;
+  letter-spacing: -.7px;
+  line-height: 1.2;
+}
+
+.ops-welcome p {
+  max-width: 650px;
+  margin: 0;
+  color: var(--muted,#91a0ae);
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 620px;
+}
+
+.ops-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.ops-button {
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .18s ease;
+  min-height: 37px;
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    transform .18s ease;
+}
+
+.ops-button.primary {
+  background: #167f7b;
+  color: white;
+}
+
+.ops-button.primary:hover {
+  background: #19958f;
+}
+
+.ops-button.secondary {
+  color: #dce5eb;
+  background: rgba(255,255,255,.035);
+  border-color: rgba(150,175,190,.2);
+}
+
+.ops-button.secondary:hover {
+  background: rgba(255,255,255,.08);
+}
+
+.ops-metrics {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 13px;
+}
+
+.ops-metric {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line,rgba(150,175,190,.14));
+  border-radius: 10px;
+  background: var(--panel,#111e2a);
+  transition: border-color .18s ease, background .18s ease;
+  min-width: 0;
+  border-color: var(--ops-panel-border);
+  border-radius: var(--ops-radius);
+  box-shadow: 0 5px 18px rgba(0,0,0,.08);
+}
+
+.ops-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted,#91a0ae);
+  font-size: 11px;
+}
+
+.ops-metric-icon {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 7px;
+  color: #61c7be;
+  background: rgba(42,165,153,.11);
+  font-size: 16px;
+}
+
+.ops-metric > strong {
+  display: block;
+  margin-top: 14px;
+  font-size: 29px;
+  font-weight: 650;
+  letter-spacing: -.8px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.ops-metric > small {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted,#91a0ae);
+  font-size: 10px;
+}
+
+.ops-main-grid,
+.ops-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.35fr) minmax(290px,.85fr);
+  gap: 15px;
+}
+
+.ops-panel {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line,rgba(150,175,190,.14));
+  border-radius: 10px;
+  background: var(--panel,#111e2a);
+  background: var(--ops-panel-background);
+  min-width: 0;
+  border-color: var(--ops-panel-border);
+  border-radius: var(--ops-radius);
+  box-shadow: 0 5px 18px rgba(0,0,0,.08);
+}
+
+.ops-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  min-height: 34px;
+}
+
+.ops-panel-heading h3 {
+  margin: 5px 0 0;
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 1.35;
+}
+
+.ops-text-button {
+  padding: 5px;
+  border: 0;
+  color: #6bc8c0;
+  background: transparent;
+  font-size: 11px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.ops-muted {
+  color: var(--muted,#91a0ae);
+}
+
+.ops-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line,rgba(150,175,190,.14));
+  flex-wrap: wrap;
+}
+
+.ops-result-heading h4 {
+  margin: 6px 0 0;
+  font-size: 19px;
+  font-weight: 630;
+  line-height: 1.3;
+}
+
+.ops-result-heading .ops-muted {
+  font-size: 11px;
+}
+
+.ops-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  white-space: nowrap;
+}
+
+.ops-status.success {
+  color: #67d3a5;
+  border-color: rgba(65,190,135,.2);
+  background: rgba(65,190,135,.08);
+}
+
+.ops-status.warning {
+  color: #e7bd69;
+  border-color: rgba(220,170,75,.2);
+  background: rgba(220,170,75,.08);
+}
+
+.ops-status.danger {
+  color: #ed8888;
+  border-color: rgba(225,90,90,.2);
+  background: rgba(225,90,90,.08);
+}
+
+.ops-status.neutral {
+  color: #a7b6c2;
+  border-color: rgba(150,175,190,.2);
+  background: rgba(150,175,190,.07);
+}
+
+.ops-result-details {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 15px;
+  padding: 18px 0;
+  align-items: start;
+}
+
+.ops-result-details div {
+  min-width: 0;
+}
+
+.ops-result-details span,
+.ops-result-details strong {
+  display: block;
+}
+
+.ops-result-details span {
+  margin-bottom: 7px;
+  color: var(--muted,#91a0ae);
+  font-size: 10px;
+}
+
+.ops-result-details strong {
+  font-size: 14px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.ops-disclaimer {
+  margin: 0;
+  padding: 11px 13px;
+  border-left: 2px solid #b88b43;
+  color: #aeb8c1;
+  background: rgba(190,145,65,.065);
+  font-size: 10px;
+  line-height: 1.7;
+  border-radius: 0 6px 6px 0;
+}
+
+.ops-asset-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ops-asset-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line,rgba(150,175,190,.12));
+}
+
+.ops-asset-row:last-child {
+  border-bottom: 0;
+}
+
+.ops-asset-icon,
+.ops-workspace-symbol {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(75,180,170,.16);
+  border-radius: 7px;
+  color: #6bc8c0;
+  background: rgba(42,165,153,.08);
+}
+
+.ops-asset-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ops-asset-info strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ops-asset-info small {
+  color: var(--muted,#91a0ae);
+  font-size: 10px;
+}
+
+.ops-more {
+  margin: 12px 0 0;
+}
+
+.ops-empty {
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  text-align: center;
+}
+
+.ops-empty.compact {
+  min-height: 150px;
+}
+
+.ops-empty-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 10px;
+  place-items: center;
+  border: 1px solid rgba(75,180,170,.2);
+  border-radius: 10px;
+  color: #6bc8c0;
+  background: rgba(42,165,153,.08);
+  font-size: 20px;
+}
+
+.ops-empty h4 {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.ops-empty p {
+  max-width: 330px;
+  margin: 5px 0 15px;
+  color: var(--muted,#91a0ae);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ops-workflow {
+  display: flex;
+  flex-direction: column;
+}
+
+.ops-workflow-step {
+  display: flex;
+  gap: 13px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line,rgba(150,175,190,.12));
+}
+
+.ops-workflow-step:last-child {
+  border-bottom: 0;
+}
+
+.ops-workflow-step > span {
+  display: grid;
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 6px;
+  color: #6bc8c0;
+  background: rgba(42,165,153,.1);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ops-workflow-step strong {
+  font-size: 11px;
+}
+
+.ops-workflow-step p {
+  margin: 4px 0 0;
+  color: var(--muted,#91a0ae);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.ops-workspace-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line,rgba(150,175,190,.12));
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  min-height: 58px;
+  border-radius: 5px;
+  transition: background .18s ease;
+}
+
+.ops-workspace-link:last-child {
+  border-bottom: 0;
+}
+
+.ops-workspace-link:hover {
+  background: rgba(255,255,255,.025);
+}
+
+.ops-workspace-link > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ops-workspace-link strong {
+  font-size: 11px;
+}
+
+.ops-workspace-link small {
+  color: var(--muted,#91a0ae);
+  font-size: 10px;
+}
+
+.ops-workspace-link > span:last-child {
+  color: #6bc8c0;
+}
+
+.ops-footnote {
+  padding: 10px 0 2px;
+  color: var(--muted,#91a0ae);
+  font-size: 9px;
+  letter-spacing: .3px;
+}
+
+/* Asset register */
+
+.asset-register-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.asset-register-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line,rgba(150,175,190,.12));
+  min-width: 0;
+  border-color: var(--ops-panel-border);
+  transition: background .18s ease;
+}
+
+.asset-register-item:last-child {
+  border-bottom: 0;
+}
+
+.asset-register-symbol {
+  display: grid;
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border: 1px solid rgba(75,180,170,.2);
+  border-radius: 8px;
+  color: #6bc8c0;
+  background: rgba(42,165,153,.08);
+  flex-shrink: 0;
+}
+
+.asset-register-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.asset-register-details strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.asset-register-details span,
+.asset-register-details small {
+  color: var(--muted,#91a0ae);
+  font-size: 10px;
+}
+
+.asset-register-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .ops-metrics {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .ops-main-grid,
+  .ops-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ops-welcome {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .ops-welcome-actions {
+    width: 100%;
+  }
+
+  .ops-welcome-actions .ops-button {
+    flex: 1;
+  }
+
+  .ops-metrics {
+    gap: 9px;
+  }
+
+  .ops-metric {
+    padding: 14px;
+  }
+
+  .ops-metric > strong {
+    font-size: 24px;
+  }
+
+  .ops-result-details {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ops-asset-row {
+    flex-wrap: wrap;
+  }
+
+  .asset-register-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .asset-register-details {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .asset-register-item > .dash-status {
+    margin-left: 52px;
+  }
+
+  .asset-register-actions {
+    width: 100%;
+    margin-left: 52px;
+  }
+}
+
+/* =========================================================
+   ACOUSTIQ AI - PROFESSIONAL POLISH V2
+   Consistency, responsive layout and interaction refinement
+   ========================================================= */
+
+/* Consistent application rendering */
+
+.ac-page,
+.ac-content .industrial-dashboard,
+.ac-content .industrial-motor-screen {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Dashboard welcome area */
+
+.ops-welcome > div,
+.ops-welcome-actions {
+  position: relative;
+  z-index: 1;
+}
+
+/* Unified dashboard panels */
+
+.ops-metric:hover {
+  border-color: rgba(75,190,175,.3);
+}
+
+/* Consistent buttons and interactive elements */
+
+.ops-button,
+.ops-text-button,
+.ops-workspace-link,
+.ac-nav-item,
+.ac-mobile-nav .ac-nav-item {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ops-button:active {
+  transform: translateY(1px);
+}
+
+.ops-button:focus-visible,
+.ops-text-button:focus-visible,
+.ops-workspace-link:focus-visible {
+  outline: 2px solid var(--ops-accent);
+  outline-offset: 3px;
+}
+
+/* Assessment result hierarchy */
+
+/* Asset register refinement */
+
+.asset-register-item:hover {
+  background: rgba(255,255,255,.015);
+}
+
+.asset-register-actions button {
+  min-height: 32px;
+}
+
+/* Acoustic monitor consistency */
+
+.ac-monitor-control .chip:hover {
+  border-color: rgba(35,217,189,.4);
+}
+
+/* Consistent headings */
+
+.ac-asset-heading,
+.ac-section-heading {
+  min-width: 0;
+}
+
+/* Tablet and smaller desktop */
+
+@media (max-width: 1050px) {
+  .ops-welcome {
+    padding: 23px;
+  }
+
+  .ops-main-grid,
+  .ops-bottom-grid {
+    gap: 13px;
+  }
+}
+
+/* Mobile refinement */
+
+@media (max-width: 760px) {
+  .ops-dashboard {
+    gap: 13px;
+    padding-bottom: 14px;
+  }
+
+  .ops-welcome {
+    gap: 15px;
+    padding: 18px;
+  }
+
+  .ops-welcome h2 {
+    font-size: 22px;
+  }
+
+  .ops-welcome p {
+    font-size: 12px;
+  }
+
+  .ops-metrics {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 9px;
+  }
+
+  .ops-metric {
+    padding: 13px;
+  }
+
+  .ops-metric-top {
+    align-items: flex-start;
+    font-size: 10px;
+  }
+
+  .ops-metric > strong {
+    margin-top: 11px;
+    font-size: 23px;
+  }
+
+  .ops-panel {
+    padding: 15px;
+  }
+
+  .ops-panel-heading {
+    margin-bottom: 13px;
+  }
+
+  .ops-result-details {
+    gap: 13px;
+  }
+
+  .asset-register-item {
+    gap: 10px;
+    padding: 13px 0;
+  }
+
+  .asset-register-actions {
+    margin-left: 49px;
+  }
+
+  .ac-monitor-workspace {
+    gap: 13px;
+  }
+
+  .ac-mobile-navigation {
+    padding-left: max(5px, env(safe-area-inset-left));
+    padding-right: max(5px, env(safe-area-inset-right));
+  }
+}
+
+/* Very narrow mobile screens */
+
+@media (max-width: 380px) {
+  .ops-welcome {
+    padding: 15px;
+  }
+
+  .ops-welcome h2 {
+    font-size: 20px;
+  }
+
+  .ops-metric {
+    padding: 11px;
+  }
+
+  .ops-metric > strong {
+    font-size: 21px;
+  }
+
+  .ops-metric-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .ops-panel {
+    padding: 12px;
+  }
+
+  .ops-result-details {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  }
+
+  .ac-mobile-nav .ac-nav-item {
+    font-size: 7px;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-metric,
+  .ops-button,
+  .ops-workspace-link,
+  .asset-register-item,
+  .ac-monitor-control .chip {
+    transition: none !important;
+  }
+
+  .ops-button:active {
+    transform: none;
+  }
+}
+
+/* Print layout */
+
+@media print {
+  .ops-welcome,
+  .ops-metric,
+  .ops-panel {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .ops-dashboard {
+    gap: 12px;
+  }
+}
+
+/* End: ACOUSTIQ AI - PROFESSIONAL POLISH V2 */
+
+
+/* Monitoring Workflow */
+.workflow-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-bottom: 36px;
+}
+.workflow-intro {
+  padding: 26px 28px;
+  margin-bottom: 22px;
+  border: 1px solid var(--border, #293746);
+  border-radius: 12px;
+  background: var(--panel, #111d29);
+}
+.workflow-eyebrow, .workflow-stage-label {
+  display: block;
+  color: var(--accent, #5aa6a0);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+.workflow-intro h2 {
+  margin: 10px 0 8px;
+  font-size: 25px;
+  font-weight: 650;
+}
+.workflow-intro p, .workflow-step-content p, .workflow-note p {
+  color: var(--muted, #9aa9b7);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.workflow-intro p { max-width: 760px; margin: 0; }
+.workflow-steps { display: grid; gap: 12px; }
+.workflow-step {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 18px;
+  padding: 22px 24px;
+  border: 1px solid var(--border, #293746);
+  border-radius: 11px;
+  background: var(--panel, #111d29);
+}
+.workflow-step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border, #354657);
+  border-radius: 9px;
+  color: var(--accent, #70b8ad);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.workflow-step-content h3 { margin: 7px 0; font-size: 17px; font-weight: 650; }
+.workflow-step-content p { max-width: 780px; margin: 0 0 14px; }
+.workflow-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.workflow-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid var(--accent, #438f87);
+  border-radius: 6px;
+  background: rgba(55, 130, 119, 0.12);
+  color: var(--text, #e5edf2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.workflow-action:hover { background: rgba(55, 130, 119, 0.23); }
+.workflow-action.secondary {
+  border-color: var(--border, #354657);
+  background: transparent;
+}
+.workflow-note {
+  margin-top: 18px;
+  padding: 17px 20px;
+  border-left: 3px solid var(--accent, #438f87);
+  background: var(--panel, #111d29);
+}
+.workflow-note strong { font-size: 12px; }
+.workflow-note p { margin: 5px 0 0; }
+@media (max-width: 640px) {
+  .workflow-intro { padding: 20px; }
+  .workflow-step {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 12px;
+    padding: 17px 14px;
+  }
+  .workflow-step-number { width: 36px; height: 36px; font-size: 12px; }
+  .workflow-intro h2 { font-size: 21px; }
+  .workflow-step-content h3 { font-size: 15px; }
+}
+
+/* ACOUSTIQ AI - Overview industrial equipment gallery */
+
+.ops-visual-gallery {
+  margin-top: 26px;
+  width: 100%;
+}
+
+.ops-gallery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.ops-gallery-heading h3 {
+  margin: 5px 0 0;
+  color: var(--text-primary, #e8edf3);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.ops-gallery-heading > span {
+  color: var(--text-muted, #8793a2);
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+
+.ops-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ops-gallery-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(148, 163, 184, .16));
+  border-radius: 10px;
+  background: var(--surface, #111c29);
+}
+
+.ops-gallery-card img {
+  display: block;
+  width: 100%;
+  height: 172px;
+  object-fit: cover;
+  object-position: center;
+  background: #101b28;
+  transition: transform .25s ease;
+}
+
+.ops-gallery-card:hover img {
+  transform: scale(1.025);
+}
+
+.ops-gallery-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 13px 14px;
+}
+
+.ops-gallery-caption span {
+  color: var(--text-muted, #8b9aaa);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .11em;
+}
+
+.ops-gallery-caption strong {
+  color: var(--text-primary, #e8edf3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .ops-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .ops-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ops-gallery-card img {
+    height: 190px;
+  }
+}
+
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\audio\capture.js =====
+
+// Audio sources. Both expose { analyser, done: Promise<Float32Array @16 kHz>, stop() }.
+import { decodeWav } from './wav.js'
+
+const TARGET_SR = 16000
+
+const WORKLET = `
+class Tap extends AudioWorkletProcessor {
+  process(inputs) { const ch = inputs[0][0]; if (ch) this.port.postMessage(ch.slice()); return true }
+}
+registerProcessor('stetho-tap', Tap)`
+
+async function resample(x, srIn) {
+  if (srIn === TARGET_SR) return x
+  const oc = new OfflineAudioContext(1, Math.ceil((x.length * TARGET_SR) / srIn), TARGET_SR)
+  const b = oc.createBuffer(1, x.length, srIn)
+  b.copyToChannel(x, 0)
+  const s = oc.createBufferSource()
+  s.buffer = b
+  s.connect(oc.destination)
+  s.start()
+  return (await oc.startRendering()).getChannelData(0)
+}
+
+function makeAnalyser(ctx) {
+  const a = ctx.createAnalyser()
+  a.fftSize = 4096
+  a.smoothingTimeConstant = 0.55
+  a.minDecibels = -95
+  a.maxDecibels = -12
+  return a
+}
+
+/** Raw microphone capture: all voice processing disabled so machine tones survive. */
+export async function listenMic(seconds = 10, onProgress) {
+  const ctx = new AudioContext()
+  await ctx.resume()
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
+  })
+  const src = ctx.createMediaStreamSource(stream)
+  const analyser = makeAnalyser(ctx)
+  src.connect(analyser)
+  const need = Math.round(seconds * ctx.sampleRate)
+  const chunks = []
+  let got = 0, node
+
+  const finish = () => {
+    stream.getTracks().forEach((t) => t.stop())
+    node?.disconnect()
+  }
+  const done = new Promise((resolve, reject) => {
+    const push = (ch) => {
+      if (got >= need) return
+      chunks.push(ch); got += ch.length
+      onProgress?.(Math.min(1, got / need))
+      if (got >= need) {
+        finish()
+        const x = new Float32Array(need)
+        let o = 0
+        for (const c of chunks) { x.set(c.subarray(0, Math.min(c.length, need - o)), o); o += c.length; if (o >= need) break }
+        resample(x, ctx.sampleRate).then(resolve, reject).finally(() => ctx.close())
+      }
+    }
+    const silent = ctx.createGain()
+    silent.gain.value = 0
+    silent.connect(ctx.destination)
+    if (ctx.audioWorklet) {
+      const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }))
+      ctx.audioWorklet.addModule(url).then(() => {
+        node = new AudioWorkletNode(ctx, 'stetho-tap')
+        node.port.onmessage = (e) => push(e.data)
+        src.connect(node).connect(silent)
+      }, reject)
+    } else {
+      node = ctx.createScriptProcessor(4096, 1, 1)
+      node.onaudioprocess = (e) => push(e.inputBuffer.getChannelData(0).slice())
+      src.connect(node).connect(silent)
+    }
+  })
+  const settings = stream.getAudioTracks()[0]?.getSettings?.() ?? {}
+  return { analyser, done, stop: finish, settings, sampleRate: ctx.sampleRate }
+}
+
+/** Demo rig: plays a recorded clip (audible) and analyses its exact samples. */
+export async function listenFile(url, seconds = 10, onProgress) {
+  const ctx = new AudioContext()
+  await ctx.resume()
+  const { samples, sampleRate } = decodeWav(await (await fetch(url)).arrayBuffer())
+  const n = Math.min(samples.length, Math.round(seconds * sampleRate))
+  const buf = ctx.createBuffer(1, n, sampleRate)
+  buf.copyToChannel(samples.subarray(0, n), 0)
+  const src = ctx.createBufferSource()
+  src.buffer = buf
+  const analyser = makeAnalyser(ctx)
+  const vol = ctx.createGain()
+  vol.gain.value = 0.35
+  src.connect(analyser)
+  analyser.connect(vol).connect(ctx.destination)
+  const t0 = ctx.currentTime
+  src.start()
+  let timer
+  const done = new Promise((resolve) => {
+    timer = setInterval(() => {
+      const k = (ctx.currentTime - t0) / (n / sampleRate)
+      onProgress?.(Math.min(1, k))
+      if (k >= 1) { clearInterval(timer); ctx.close(); resolve(samples.subarray(0, n)) }
+    }, 50)
+  })
+  return { analyser, done, stop: () => { clearInterval(timer); src.stop(); ctx.close() }, settings: {}, sampleRate }
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\audio\wav.js =====
+
+// Minimal RIFF/WAVE reader (PCM16 / float32, first channel) and PCM16 writer.
+export function decodeWav(buf) {
+  const v = new DataView(buf instanceof ArrayBuffer ? buf : buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength))
+  let p = 12, fmt = null
+  while (p + 8 <= v.byteLength) {
+    const id = String.fromCharCode(v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3))
+    const size = v.getUint32(p + 4, true)
+    if (id === 'fmt ') {
+      fmt = { tag: v.getUint16(p + 8, true), ch: v.getUint16(p + 10, true),
+        sr: v.getUint32(p + 12, true), bits: v.getUint16(p + 22, true) }
+    } else if (id === 'data' && fmt) {
+      const bytes = fmt.bits / 8, n = Math.floor(size / (bytes * fmt.ch))
+      const out = new Float32Array(n)
+      for (let i = 0; i < n; i++) {
+        const o = p + 8 + i * bytes * fmt.ch
+        out[i] = fmt.bits === 16 ? v.getInt16(o, true) / 32768 : v.getFloat32(o, true)
+      }
+      return { sampleRate: fmt.sr, samples: out }
+    }
+    p += 8 + size + (size & 1)
+  }
+  throw new Error('unsupported wav')
+}
+
+export function encodeWav(samples, sr) {
+  const b = new ArrayBuffer(44 + samples.length * 2), v = new DataView(b)
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ')
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true)
+  w(36, 'data'); v.setUint32(40, samples.length * 2, true)
+  for (let i = 0; i < samples.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, samples[i])) * 32767, true)
+  return b
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\components\HealthDial.jsx =====
+
+import { useEffect, useState } from 'react'
+
+const START = 135, SWEEP = 270, R = 92, C = 110
+
+const polar = (deg, r = R) => {
+  const a = (deg * Math.PI) / 180
+  return [C + r * Math.cos(a), C + r * Math.sin(a)]
+}
+const arc = (a0, a1, r = R) => {
+  const [x0, y0] = polar(a0, r), [x1, y1] = polar(a1, r)
+  return `M ${x0} ${y0} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`
+}
+export const bandColor = (h) => (h >= 80 ? 'var(--ok)' : h >= 50 ? 'var(--warn)' : 'var(--bad)')
+
+/** 0-100 health gauge: red < 50 <= yellow < 80 <= green. */
+export default function HealthDial({ value, label, sub }) {
+  const [shown, setShown] = useState(0)
+  useEffect(() => {
+    let raf, t0
+    const step = (t) => {
+      t0 ??= t
+      const k = Math.min(1, (t - t0) / 1100)
+      setShown(value * (1 - Math.pow(1 - k, 3)))
+      if (k < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [value])
+
+  const end = START + (SWEEP * shown) / 100
+  const [nx, ny] = polar(end, R)
+  return (
+    <svg viewBox="0 0 220 200" className="dial" role="img" aria-label={`Health ${Math.round(value)} of 100`}>
+      <path d={arc(START, START + SWEEP)} className="dial-track" />
+      <path d={arc(START, START + SWEEP * 0.5)} className="dial-zone" stroke="var(--bad)" />
+      <path d={arc(START + SWEEP * 0.5, START + SWEEP * 0.8)} className="dial-zone" stroke="var(--warn)" />
+      <path d={arc(START + SWEEP * 0.8, START + SWEEP)} className="dial-zone" stroke="var(--ok)" />
+      {shown > 0.5 && <path d={arc(START, end)} className="dial-value" stroke={bandColor(shown)} />}
+      <circle cx={nx} cy={ny} r="7" fill={bandColor(shown)} className="dial-knob" />
+      <text x={C} y={C + 6} className="dial-num" fill={bandColor(shown)}>{Math.round(shown)}</text>
+      <text x={C} y={C + 32} className="dial-label">{label}</text>
+      {sub && <text x={C} y={C + 52} className="dial-sub">{sub}</text>}
+      <text x={polar(START, R + 2)[0] - 2} y={polar(START)[1] + 22} className="dial-tick">0</text>
+      <text x={polar(START + SWEEP, R + 2)[0] + 2} y={polar(START)[1] + 22} className="dial-tick">100</text>
+    </svg>
+  )
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\components\History.jsx =====
+
+import { bandColor } from './HealthDial.jsx'
+
+const NAMES = { healthy: 'Healthy', imbalance: 'Imbalance', misalignment: 'Misalignment', looseness: 'Looseness',
+  bearing: 'Bearing wear', airflow: 'Airflow blocked', anomaly: 'Anomaly' }
+
+/** Health timeline for one machine. */
+export default function History({ checks }) {
+  if (!checks.length) return <p className="muted">No checks yet. Run one and it will show up here.</p>
+  const W = 340, H = 150, P = { l: 28, r: 10, t: 10, b: 22 }
+  const t0 = checks[0].ts, t1 = checks.at(-1).ts
+  const x = (t, i) => P.l + (W - P.l - P.r) * (checks.length === 1 ? 0.5 : t1 === t0 ? i / (checks.length - 1) : (t - t0) / (t1 - t0))
+  const y = (h) => P.t + (H - P.t - P.b) * (1 - h / 100)
+  const pts = checks.map((c, i) => [x(c.ts, i), y(c.health)])
+  const first = checks[0], last = checks.at(-1)
+  const days = Math.max(1, Math.round((t1 - t0) / 864e5))
+  return (
+    <div>
+      {checks.length > 1 && (
+        <p className="trend">
+          Health {last.health < first.health ? 'dropped' : 'went'} from <b>{Math.round(first.health)}</b> to{' '}
+          <b style={{ color: bandColor(last.health) }}>{Math.round(last.health)}</b>{' '}
+          over {t1 - t0 < 864e5 ? `${checks.length} checks` : `${days} day${days > 1 ? 's' : ''}`}.
+        </p>
+      )}
+      <svg viewBox={`0 0 ${W} ${H}`} className="history">
+        <rect x={P.l} y={y(100)} width={W - P.l - P.r} height={y(80) - y(100)} fill="rgba(25,227,196,.06)" />
+        <rect x={P.l} y={y(80)} width={W - P.l - P.r} height={y(50) - y(80)} fill="rgba(255,176,32,.05)" />
+        <rect x={P.l} y={y(50)} width={W - P.l - P.r} height={y(0) - y(50)} fill="rgba(255,77,95,.05)" />
+        {[0, 50, 80, 100].map((v) => (
+          <text key={v} x={P.l - 6} y={y(v) + 3} className="axis" textAnchor="end">{v}</text>
+        ))}
+        <polyline points={pts.map((p) => p.join(',')).join(' ')} className="history-line" />
+        {checks.map((c, i) => (
+          <circle key={c.id ?? i} cx={pts[i][0]} cy={pts[i][1]} r="4.5" fill={bandColor(c.health)} />
+        ))}
+      </svg>
+      <ul className="checks">
+        {[...checks].reverse().slice(0, 8).map((c) => (
+          <li key={c.id ?? c.ts}>
+            <span className="dot" style={{ background: bandColor(c.health) }} />
+            <span>{NAMES[c.label] ?? c.label}</span>
+            <span className="mono">{Math.round(c.health)}</span>
+            <span className="muted">{new Date(c.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\components\SpectrumPlot.jsx =====
+
+import { useEffect, useRef } from 'react'
+
+/** Envelope (modulation) spectrum with shaft-order markers, current vs baseline. */
+export default function SpectrumPlot({ env, baseEnv, f1, height = 150 }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const cv = ref.current
+    const dpr = Math.min(window.devicePixelRatio, 2)
+    const W = cv.clientWidth, H = height
+    cv.width = W * dpr; cv.height = H * dpr
+    const g = cv.getContext('2d')
+    g.scale(dpr, dpr)
+    const fMax = Math.min(11.5 * f1, 240)
+    const pad = { l: 8, r: 8, t: 14, b: 22 }
+    const x = (f) => pad.l + ((W - pad.l - pad.r) * f) / fMax
+    const toDb = (v) => 20 * Math.log10(v + 1e-5)
+    const lo = -80, hi = -10
+    const y = (v) => pad.t + (H - pad.t - pad.b) * (1 - (Math.min(hi, Math.max(lo, toDb(v))) - lo) / (hi - lo))
+
+    g.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace'
+    for (let h = 1; h <= 10; h++) {
+      const xx = x(h * f1)
+      g.strokeStyle = h <= 3 ? 'rgba(255,176,32,.35)' : 'rgba(255,255,255,.08)'
+      g.setLineDash([3, 4]); g.beginPath(); g.moveTo(xx, pad.t); g.lineTo(xx, H - pad.b); g.stroke()
+      g.setLineDash([])
+      if (h <= 3 || h % 2 === 0) { g.fillStyle = h <= 3 ? '#ffb020' : '#5c6b7a'; g.fillText(`${h}Ã—`, xx - 6, H - 7) }
+    }
+    const line = (spec, color, width, fill) => {
+      // max per pixel column: peaks survive, the 0.03 Hz-resolution noise does not
+      const cols = Math.floor(W - pad.l - pad.r), mx = new Float64Array(cols)
+      for (let i = 0; i < spec.f.length && spec.f[i] <= fMax; i++) {
+        const c = Math.min(cols - 1, Math.floor(((x(spec.f[i]) - pad.l) / (W - pad.l - pad.r)) * cols))
+        if (spec.s[i] > mx[c]) mx[c] = spec.s[i]
+      }
+      g.beginPath()
+      for (let c = 0; c < cols; c++) {
+        const yy = y(mx[c])
+        c ? g.lineTo(pad.l + c, yy) : g.moveTo(pad.l, yy)
+      }
+      g.strokeStyle = color; g.lineWidth = width; g.stroke()
+      if (fill) {
+        g.lineTo(x(fMax), H - pad.b); g.lineTo(x(0), H - pad.b); g.closePath()
+        const gr = g.createLinearGradient(0, pad.t, 0, H)
+        gr.addColorStop(0, 'rgba(25,227,196,.28)'); gr.addColorStop(1, 'rgba(25,227,196,0)')
+        g.fillStyle = gr; g.fill()
+      }
+    }
+    if (baseEnv) line(baseEnv, 'rgba(160,175,190,.45)', 1, false)
+    line(env, '#19e3c4', 1.4, true)
+  }, [env, baseEnv, f1, height])
+  return <canvas ref={ref} className="spectrum" style={{ height }} aria-label="Envelope spectrum" />
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\components\Waterfall.jsx =====
+
+import { useEffect, useRef } from 'react'
+import * as THREE from 'three'
+
+const BINS = 128, ROWS = 96
+
+const vertexShader = /* glsl */ `
+  uniform sampler2D uTex; uniform float uHead, uRows, uAmp;
+  varying float vH; varying float vFog; varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    // uv.y = 0 is the front edge (newest row), 1 the back (oldest)
+    float r = mod(uHead - 1.0 - uv.y * (uRows - 1.0), uRows);
+    float h = texture2D(uTex, vec2(uv.x, (r + 0.5) / uRows)).r;
+    h *= smoothstep(0.0, 0.05, uv.x) * smoothstep(1.0, 0.95, uv.x);
+    vH = h;
+    vec3 p = position; p.z = h * uAmp;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    vFog = smoothstep(1.6, 4.2, -mv.z);
+    gl_Position = projectionMatrix * mv;
+  }`
+
+const fragmentShader = /* glsl */ `
+  precision mediump float;
+  uniform vec3 uFog; varying float vH, vFog; varying vec2 vUv;
+  vec3 heat(float t) {
+    vec3 a = vec3(0.02, 0.07, 0.10), b = vec3(0.05, 0.85, 0.78), c = vec3(1.0, 0.70, 0.12), d = vec3(1.0, 0.22, 0.25);
+    return t < .4 ? mix(a, b, t / .4) : t < .75 ? mix(b, c, (t - .4) / .35) : mix(c, d, (t - .75) / .25);
+  }
+  void main() {
+    vec3 col = heat(vH);
+    col += col * pow(vH, 3.0) * 0.9;
+    vec2 g = abs(fract(vUv * vec2(127., 95.) - 0.5) - 0.5);
+    col *= 0.7 + 0.3 * smoothstep(0.0, 0.1, min(g.x, g.y));
+    gl_FragColor = vec4(mix(col, uFog, vFog), 1.0);
+  }`
+
+/** Live 3D spectrogram waterfall fed by a Web Audio AnalyserNode. */
+export default function Waterfall({ analyser, frozen = false, height = 260 }) {
+  const host = useRef(null)
+  const frozenRef = useRef(frozen)
+  frozenRef.current = frozen
+
+  useEffect(() => {
+    const el = host.current
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    el.appendChild(renderer.domElement)
+    const scene = new THREE.Scene()
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 20)
+    camera.position.set(0, 1.25, 2.35)
+    camera.lookAt(0, 0.05, -0.25)
+
+    const data = new Uint8Array(BINS * ROWS)
+    const tex = new THREE.DataTexture(data, BINS, ROWS, THREE.RedFormat, THREE.UnsignedByteType)
+    tex.minFilter = tex.magFilter = THREE.LinearFilter
+    tex.needsUpdate = true
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uTex: { value: tex }, uHead: { value: 0 }, uRows: { value: ROWS }, uAmp: { value: 0.55 },
+        uFog: { value: new THREE.Color(0x070b10) } },
+      vertexShader, fragmentShader,
+    })
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.4, BINS - 1, ROWS - 1), mat)
+    mesh.rotation.x = -Math.PI / 2
+    scene.add(mesh)
+
+    let fft = null, map = null
+    if (analyser) {
+      fft = new Uint8Array(analyser.frequencyBinCount)
+      const nyq = analyser.context.sampleRate / 2, fMin = 40, fMax = 8000
+      map = Uint16Array.from({ length: BINS }, (_, i) =>
+        Math.min(fft.length - 1, Math.round(((fMin * Math.pow(fMax / fMin, i / (BINS - 1))) / nyq) * fft.length)))
+    }
+    let head = 0, last = 0
+    const resize = () => {
+      const w = el.clientWidth, h = el.clientHeight
+      renderer.setSize(w, h, false)
+      renderer.domElement.style.width = '100%'
+      renderer.domElement.style.height = '100%'
+      camera.aspect = w / h
+      camera.updateProjectionMatrix()
+    }
+    const ro = new ResizeObserver(resize)
+    ro.observe(el)
+    resize()
+
+    renderer.setAnimationLoop((t) => {
+      if (analyser && !frozenRef.current && t - last > 28) {
+        last = t
+        analyser.getByteFrequencyData(fft)
+        const row = head * BINS
+        for (let i = 0; i < BINS; i++) {
+          const a = map[i], b = i < BINS - 1 ? Math.max(a, map[i + 1] - 1) : a
+          let m = fft[a]
+          for (let k = a + 1; k <= b; k++) if (fft[k] > m) m = fft[k]
+          data[row + i] = m
+        }
+        tex.needsUpdate = true
+        head = (head + 1) % ROWS
+        mat.uniforms.uHead.value = head
+      }
+      mesh.rotation.z = Math.sin(t / 4000) * 0.06
+      renderer.render(scene, camera)
+    })
+    return () => {
+      renderer.setAnimationLoop(null)
+      ro.disconnect()
+      mesh.geometry.dispose(); mat.dispose(); tex.dispose(); renderer.dispose()
+      el.removeChild(renderer.domElement)
+    }
+  }, [analyser])
+
+  return <div ref={host} className="waterfall" style={{ height }} aria-label="Live 3D spectrogram" />
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\dsp\fft.js =====
+
+// In-place iterative radix-2 complex FFT. `re`/`im` are Float64Arrays of length 2^k.
+const twiddleCache = new Map()
+
+function twiddles(n) {
+  let t = twiddleCache.get(n)
+  if (!t) {
+    const c = new Float64Array(n / 2), s = new Float64Array(n / 2)
+    for (let k = 0; k < n / 2; k++) {
+      c[k] = Math.cos((-2 * Math.PI * k) / n)
+      s[k] = Math.sin((-2 * Math.PI * k) / n)
+    }
+    t = { c, s }
+    twiddleCache.set(n, t)
+  }
+  return t
+}
+
+export function fft(re, im, inverse = false) {
+  const n = re.length
+  for (let i = 1, j = 0; i < n; i++) {
+    let b = n >> 1
+    for (; j & b; b >>= 1) j ^= b
+    j ^= b
+    if (i < j) {
+      let t = re[i]; re[i] = re[j]; re[j] = t
+      t = im[i]; im[i] = im[j]; im[j] = t
+    }
+  }
+  const { c, s } = twiddles(n)
+  const sign = inverse ? -1 : 1
+  for (let len = 2; len <= n; len <<= 1) {
+    const half = len >> 1, step = n / len
+    for (let i = 0; i < n; i += len) {
+      for (let k = 0; k < half; k++) {
+        const wr = c[k * step], wi = sign * s[k * step]
+        const u = i + k, v = u + half
+        const tr = re[v] * wr - im[v] * wi
+        const ti = re[v] * wi + im[v] * wr
+        re[v] = re[u] - tr; im[v] = im[u] - ti
+        re[u] += tr; im[u] += ti
+      }
+    }
+  }
+  if (inverse) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n }
+}
+
+export const nextPow2 = (n) => 1 << Math.ceil(Math.log2(n))
+
+// periodic Hann, same as scipy.signal.get_window('hann', n, fftbins=True)
+export function hann(n) {
+  const w = new Float64Array(n)
+  for (let i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n)
+  return w
+}
+
+// |rfft(x * w, n)|^2 for the first n/2+1 bins
+export function powerSpectrum(x, offset, w, n, out) {
+  const re = new Float64Array(n), im = new Float64Array(n)
+  for (let i = 0; i < w.length; i++) re[i] = x[offset + i] * w[i]
+  fft(re, im)
+  for (let k = 0; k <= n / 2; k++) out[k] = re[k] * re[k] + im[k] * im[k]
+  return out
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\dsp\health.js =====
+
+// Port of ml/stetho/health.py: AE evidence + physics rules -> 0-100 health.
+export const Z0 = 6.0, K = 1.6, WIN = 31, FAULT_SEV = 0.5, UNCLASSIFIED_H = 65
+
+function windowMeans(e, win = WIN) {
+  const n = Math.floor(e.length / win), out = []
+  for (let i = 0; i < n; i++) {
+    let s = 0
+    for (let j = i * win; j < (i + 1) * win; j++) s += e[j]
+    out.push(s / win)
+  }
+  return out
+}
+
+function median(a) {
+  const s = [...a].sort((x, y) => x - y), h = s.length >> 1
+  return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2
+}
+
+export function baselineStats(errors) {
+  const w = windowMeans(errors)
+  const m = median(w)
+  const mad = median(w.map((v) => Math.abs(v - m)))
+  return { m, sd: Math.max(1.4826 * mad, 0.08 * m, 1e-6) }
+}
+
+export function aeHealth(errors, base) {
+  let s = 0
+  for (const v of errors) s += v
+  s /= errors.length
+  const z = (s - base.m) / base.sd
+  return { h: 100 / (1 + Math.exp((z - Z0) / K)), z, score: s }
+}
+
+export function fuse(errors, baseAe, rules) {
+  const { h: hAe, z, score } = aeHealth(errors, baseAe)
+  const top = rules[0], sec = rules[1]?.severity ?? 0
+  const h = Math.min(hAe, 100 - 70 * top.severity)
+  let label, conf
+  if (top.severity >= FAULT_SEV) {
+    label = top.id
+    conf = top.severity * (1 - (0.5 * sec) / (top.severity + 1e-9))
+    conf = hAe < 80 ? 0.5 * conf + 0.5 * (1 - hAe / 100) : 0.8 * conf
+  } else if (h < UNCLASSIFIED_H) {
+    label = 'anomaly'
+    conf = 1 - h / 100
+  } else {
+    label = 'healthy'
+    conf = (h / 100) * (1 - top.severity)
+  }
+  const band = h >= 80 ? 'green' : h >= 50 ? 'yellow' : 'red'
+  return { health: Math.round(h * 10) / 10, healthAe: hAe, z, aeScore: score, label, band,
+    confidence: Math.min(1, Math.max(0, conf)) }
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\dsp\mel.js =====
+
+// Log-mel front end matching librosa.feature.melspectrogram defaults used in
+// ml/stetho/features.py: sr 16 kHz, n_fft 1024, hop 512, 128 Slaney mels,
+// periodic Hann, center=True with zero padding, then 10*log10(mel + eps).
+import { hann, powerSpectrum } from './fft.js'
+
+export const SR = 16000, N_FFT = 1024, HOP = 512, N_MELS = 128, CONTEXT = 5
+const EPS = 2.220446049250313e-16
+
+const F_SP = 200 / 3, MIN_LOG_HZ = 1000, MIN_LOG_MEL = MIN_LOG_HZ / F_SP, LOGSTEP = Math.log(6.4) / 27
+const hzToMel = (f) => (f >= MIN_LOG_HZ ? MIN_LOG_MEL + Math.log(f / MIN_LOG_HZ) / LOGSTEP : f / F_SP)
+const melToHz = (m) => (m >= MIN_LOG_MEL ? MIN_LOG_HZ * Math.exp(LOGSTEP * (m - MIN_LOG_MEL)) : F_SP * m)
+
+let filterCache = null
+export function melFilterbank() {
+  if (filterCache) return filterCache
+  const nb = N_FFT / 2 + 1
+  const lo = hzToMel(0), hi = hzToMel(SR / 2)
+  const mf = Array.from({ length: N_MELS + 2 }, (_, i) => melToHz(lo + ((hi - lo) * i) / (N_MELS + 1)))
+  const rows = []
+  for (let i = 0; i < N_MELS; i++) {
+    const w = new Float64Array(nb)
+    const enorm = 2 / (mf[i + 2] - mf[i])
+    let first = -1, last = -1
+    for (let k = 0; k < nb; k++) {
+      const f = (k * SR) / N_FFT
+      const lower = (f - mf[i]) / (mf[i + 1] - mf[i])
+      const upper = (mf[i + 2] - f) / (mf[i + 2] - mf[i + 1])
+      const v = Math.max(0, Math.min(lower, upper)) * enorm
+      w[k] = v
+      if (v > 0) { if (first < 0) first = k; last = k }
+    }
+    rows.push({ w, first: Math.max(first, 0), last })
+  }
+  filterCache = rows
+  return rows
+}
+
+/** y: Float32Array at 16 kHz -> Array<Float32Array(128)> frames (dB) */
+export function logMel(y) {
+  const pad = N_FFT / 2
+  const x = new Float64Array(y.length + 2 * pad)
+  x.set(y, pad)
+  const win = hann(N_FFT)
+  const nF = 1 + Math.floor(y.length / HOP)
+  const P = new Float64Array(N_FFT / 2 + 1)
+  const fb = melFilterbank()
+  const out = []
+  for (let t = 0; t < nF; t++) {
+    powerSpectrum(x, t * HOP, win, N_FFT, P)
+    const m = new Float32Array(N_MELS)
+    for (let i = 0; i < N_MELS; i++) {
+      const { w, first, last } = fb[i]
+      let s = 0
+      for (let k = first; k <= last; k++) s += w[k] * P[k]
+      m[i] = 10 * Math.log10(s + EPS)
+    }
+    out.push(m)
+  }
+  return out
+}
+
+/** sliding 5-frame context -> Float32Array(N * 640) */
+export function stackFrames(frames, context = CONTEXT) {
+  const n = frames.length - context + 1
+  const out = new Float32Array(n * N_MELS * context)
+  for (let i = 0; i < n; i++)
+    for (let c = 0; c < context; c++) out.set(frames[i + c], (i * context + c) * N_MELS)
+  return { data: out, n }
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\dsp\physics.js =====
+
+// Port of ml/stetho/physics.py. Keep the two in lockstep: tests/parity.test.js
+// compares both on the same WAV files.
+import { fft, hann, nextPow2 } from './fft.js'
+
+const FS = 16000
+const WELCH_N = 32768
+const ENV_DEC = 32
+const ENV_NFFT = 16384
+const MID_BAND = [300, 3000]
+const HF_BAND = [2500, 7500]
+const F1_RANGE = [8, 50]
+const BLADES = [3, 4, 5, 7, 9]
+
+// numpy.searchsorted(side='left') on an ascending array
+function searchsorted(a, v) {
+  let lo = 0, hi = a.length
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (a[mid] < v) lo = mid + 1; else hi = mid }
+  return lo
+}
+
+function median(a, i0, i1) {
+  const s = Array.prototype.slice.call(a, i0, i1).sort((x, y) => x - y)
+  const n = s.length, h = n >> 1
+  return n % 2 ? s[h] : (s[h - 1] + s[h]) / 2
+}
+
+function maxRange(a, i0, i1) {
+  let m = -Infinity
+  for (let i = i0; i < i1; i++) if (a[i] > m) m = a[i]
+  return m
+}
+
+const pyRound = (x) => { const r = Math.round(x); return Math.abs(x % 1) === 0.5 && r % 2 ? r - 1 : r }
+
+function rfftfreq(n, d) {
+  const val = 1 / (n * d), f = new Float64Array(n / 2 + 1)
+  for (let i = 0; i < f.length; i++) f[i] = i * val
+  return f
+}
+
+export function welchDb(x, n = WELCH_N) {
+  const w = hann(n), hop = n / 2
+  const acc = new Float64Array(n / 2 + 1)
+  let cnt = 0, w2 = 0
+  for (let i = 0; i < n; i++) w2 += w[i] * w[i]
+  const re = new Float64Array(n), im = new Float64Array(n)
+  for (let s = 0; s + n <= x.length; s += hop) {
+    for (let i = 0; i < n; i++) { re[i] = x[s + i] * w[i]; im[i] = 0 }
+    fft(re, im)
+    for (let k = 0; k <= n / 2; k++) acc[k] += re[k] * re[k] + im[k] * im[k]
+    cnt++
+  }
+  const db = new Float64Array(n / 2 + 1)
+  for (let k = 0; k < db.length; k++) db[k] = 10 * Math.log10(acc[k] / Math.max(cnt, 1) / w2 + 1e-12)
+  return { f: rfftfreq(n, 1 / FS), db }
+}
+
+// analytic signal of x restricted to [lo, hi] Hz (FFT brick-wall)
+export function bandAnalytic(x, lo, hi) {
+  const n = nextPow2(x.length)
+  const re = new Float64Array(n), im = new Float64Array(n)
+  re.set(x)
+  fft(re, im)
+  const df = FS / n
+  for (let k = 0; k < n; k++) {
+    const f = k < n / 2 ? k * df : (k - n) * df   // numpy.fft.fftfreq
+    const h = f >= lo && f <= hi ? 2 : 0
+    re[k] *= h; im[k] *= h
+  }
+  fft(re, im, true)
+  return { re: re.subarray(0, x.length), im: im.subarray(0, x.length) }
+}
+
+export function envelopeSpectrum(z) {
+  const m = Math.floor(z.re.length / ENV_DEC)
+  const env = new Float64Array(m)
+  for (let i = 0; i < m; i++) {
+    let s = 0
+    for (let j = i * ENV_DEC; j < (i + 1) * ENV_DEC; j++) s += Math.hypot(z.re[j], z.im[j])
+    env[i] = s / ENV_DEC
+  }
+  let dc = 0
+  for (let i = 0; i < m; i++) dc += env[i]
+  dc = dc / m + 1e-12
+  const w = hann(m)
+  let wsum = 0
+  for (let i = 0; i < m; i++) wsum += w[i]
+  const re = new Float64Array(ENV_NFFT), im = new Float64Array(ENV_NFFT)
+  for (let i = 0; i < m; i++) re[i] = (env[i] - dc) * w[i]
+  fft(re, im)
+  const spec = new Float64Array(ENV_NFFT / 2 + 1)
+  for (let k = 0; k < spec.length; k++) spec[k] = (Math.hypot(re[k], im[k]) * 2) / wsum / dc
+  return { f: rfftfreq(ENV_NFFT, ENV_DEC / FS), s: spec }
+}
+
+function peak(f, s, f0, tol = 0.015) {
+  const half = Math.max(f0 * tol, 0.25)
+  const i0 = searchsorted(f, f0 - half), i1 = searchsorted(f, f0 + half)
+  const wdt = Math.max(4.0, 0.15 * f0)
+  const j0 = searchsorted(f, f0 - wdt), j1 = searchsorted(f, f0 + wdt)
+  if (i1 <= i0 || j1 <= j0) return [0, 0]
+  const pk = maxRange(s, i0, i1)
+  const floor = median(s, j0, j1) + 1e-12
+  return [pk, 20 * Math.log10(pk / floor + 1e-12)]
+}
+
+function peakDb(f, sdb, f0, tol = 0.015) {
+  const half = Math.max(f0 * tol, 0.5)
+  const i0 = searchsorted(f, f0 - half), i1 = searchsorted(f, f0 + half)
+  const wdt = Math.max(8.0, 0.15 * f0)
+  const j0 = searchsorted(f, f0 - wdt), j1 = searchsorted(f, f0 + wdt)
+  const pk = maxRange(sdb, i0, i1)
+  return [pk, pk - median(sdb, j0, j1)]
+}
+
+export function estimateF1(env, psd, hint = null, blades = null) {
+  const [lo, hi] = hint ? [hint * 0.92, hint * 1.08] : F1_RANGE
+  const n = Math.ceil((hi - lo) / 0.05)
+  let best = [-1e9, lo, BLADES[0]]
+  const bl = blades ? [blades] : BLADES
+  for (let c = 0; c < n; c++) {
+    const f1 = lo + c * 0.05
+    const envPnr = [1, 2, 3].map((h) => Math.max(peak(env.f, env.s, h * f1)[1], 0))
+    for (const B of bl) {
+      const bpf = B * f1
+      if (bpf * 4 > FS / 2 || bpf < 30) continue
+      let ps = 0
+      for (const k of [1, 2, 3, 4]) ps += Math.max(peakDb(psd.f, psd.db, k * bpf)[1], 0)
+      let sb = 0
+      for (const d of [-1, 1]) sb += Math.max(peakDb(psd.f, psd.db, bpf + d * f1, 0.01)[1], 0)
+      sb *= 0.5
+      let e = 0
+      for (let h = 1; h <= 3; h++) if (h % B !== 0) e += envPnr[h - 1]
+      e *= 2.0
+      let sub = 0
+      for (const k of [1, 3]) sub += Math.max(peakDb(psd.f, psd.db, (k * bpf) / 2)[1], 0)
+      const sc = ps + sb + e - 1.5 * sub
+      if (sc > best[0]) best = [sc, f1, B]
+    }
+  }
+  return { f1: best[1], blades: best[2], score: best[0] }
+}
+
+function kurtosis(v) {
+  let mu = 0
+  for (let i = 0; i < v.length; i++) mu += v[i]
+  mu /= v.length
+  let m2 = 0, m4 = 0
+  for (let i = 0; i < v.length; i++) { const d = v[i] - mu, d2 = d * d; m2 += d2; m4 += d2 * d2 }
+  m2 /= v.length; m4 /= v.length
+  return m4 / (m2 * m2 + 1e-20)
+}
+
+/** Measure physical quantities of one 16 kHz recording. Also returns spectra for plotting. */
+export function analyze(y32, hint = null) {
+  const N = y32.length
+  let mean = 0
+  for (let i = 0; i < N; i++) mean += y32[i]
+  mean /= N
+  const y = new Float64Array(N)
+  let pow = 0
+  for (let i = 0; i < N; i++) { y[i] = y32[i] - mean; pow += y[i] * y[i] }
+  const totalDb = 10 * Math.log10(pow / N + 1e-12)
+
+  const psd = welchDb(y)
+  const zm = bandAnalytic(y, ...MID_BAND)
+  const env = envelopeSpectrum(zm)
+  const zh = bandAnalytic(y, ...HF_BAND)
+  const envH = envelopeSpectrum(zh)
+
+  const { f1, blades: B } = estimateF1(env, psd, hint?.f1 ?? null, hint?.blades ?? null)
+
+  const ORD = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10]
+  const orders = {}
+  for (const h of ORD) orders[h] = peak(env.f, env.s, h * f1)
+  let nHarm = 0
+  for (let h = 1; h <= 10; h++) if (orders[h][1] > 6.0 && h % B !== 0) nHarm++
+  const half = Math.max(orders[0.5][1], orders[1.5][1], orders[2.5][1])
+  let hm = 0
+  for (let h = 4; h <= 10; h++) if (h % B !== 0) hm += orders[h][0] ** 2
+  const harmMod = Math.sqrt(hm)
+  const halfMod = Math.sqrt(orders[0.5][0] ** 2 + orders[1.5][0] ** 2 + orders[2.5][0] ** 2)
+
+  let nsBest = 0, nsFreq = 0
+  const loI = searchsorted(envH.f, 1.8 * f1), hiI = searchsorted(envH.f, 12 * f1)
+  const sh = envH.s
+  for (let i = loI + 1; i < hiI - 1; i++) {
+    if (!(sh[i] >= sh[i - 1] && sh[i] >= sh[i + 1])) continue
+    const order = envH.f[i] / f1
+    if (Math.abs(order - pyRound(order)) < 0.06 || Math.abs(order - pyRound(order * 2) / 2) < 0.03) continue
+    const pnr = peak(envH.f, sh, envH.f[i], 0.004)[1]
+    if (pnr > nsBest) { nsBest = pnr; nsFreq = envH.f[i] }
+  }
+
+  let hp = 0
+  const hfBand = new Float64Array(N)
+  for (let i = 0; i < N; i++) { hfBand[i] = zh.re[i] / 2; hp += hfBand[i] * hfBand[i] }
+  const hfDb = 10 * Math.log10(hp / N + 1e-12) - totalDb
+
+  const bpf = B * f1
+  const bpfPnr = peakDb(psd.f, psd.db, bpf)[1]
+  const floorDb = median(psd.db, searchsorted(psd.f, 200), searchsorted(psd.f, 2000)) - totalDb
+
+  return {
+    measures: {
+      f1_hz: f1, rpm: f1 * 60, blades: B, bpf_hz: bpf,
+      mod_1x: orders[1][0], mod_2x: orders[2][0], mod_3x: orders[3][0],
+      pnr_1x: orders[1][1], pnr_2x: orders[2][1], pnr_3x: orders[3][1],
+      n_harmonics: nHarm, half_order_pnr: half, harm_mod: harmMod, half_mod: halfMod,
+      hf_db: hfDb, hf_kurtosis: kurtosis(hfBand),
+      nonsync_pnr: nsBest, nonsync_order: nsFreq ? nsFreq / f1 : 0,
+      bpf_tonality_db: bpfPnr, floor_db: floorDb,
+    },
+    spectra: { psd, env },
+  }
+}
+
+const db = (a, b) => 20 * Math.log10((a + 1e-6) / (b + 1e-6))
+const ramp = (v, lo, hi) => Math.min(1, Math.max(0, (v - lo) / (hi - lo)))
+
+export const FAULTS = {
+  imbalance: 'Imbalance',
+  misalignment: 'Misalignment',
+  looseness: 'Mechanical looseness',
+  bearing: 'Bearing wear',
+  airflow: 'Airflow blockage',
+}
+
+/** Compare measurement m against healthy baseline b -> rules sorted by severity. */
+export function diagnose(m, b) {
+  const d1 = db(m.mod_1x, b.mod_1x), d2 = db(m.mod_2x, b.mod_2x), d3 = db(m.mod_3x, b.mod_3x)
+  const r21 = m.mod_2x / (m.mod_1x + 1e-9), r21b = b.mod_2x / (b.mod_1x + 1e-9)
+  const dhf = m.hf_db - b.hf_db
+  const dk = m.hf_kurtosis - b.hf_kurtosis
+  const dfloor = m.floor_db - b.floor_db
+  const dton = m.bpf_tonality_db - b.bpf_tonality_db
+  const drpm = (100 * (m.rpm - b.rpm)) / b.rpm
+  const dharm = db(m.harm_mod, b.harm_mod), dhalf = db(m.half_mod, b.half_mod)
+
+  const out = []
+  const loose = ramp(dharm, 2, 7) * (0.5 + 0.5 * ramp(dhalf, 2, 7))
+  out.push({ id: 'looseness', severity: loose, evidence: [
+    ['4x-10x harmonic modulation change', dharm, 0, 'dB'],
+    ['half-order (0.5x, 1.5x, 2.5x) change', dhalf, 0, 'dB'],
+    ['shaft harmonics present', m.n_harmonics, b.n_harmonics, 'count']] })
+
+  const imb = ramp(d1, 4, 12) * (1 - 0.6 * ramp(r21, 0.8, 1.5)) * (1 - Math.max(ramp(dharm, 3, 8), ramp(dhalf, 3, 8)))
+  out.push({ id: 'imbalance', severity: imb, evidence: [
+    ['1x shaft modulation change', d1, 0, 'dB'],
+    ['2x/1x ratio', r21, r21b, 'ratio']] })
+
+  const mis = ramp(d2, 4, 12) * ramp(r21, 0.5, 1.0) * (1 - ramp(dharm, 3, 8))
+  out.push({ id: 'misalignment', severity: mis, evidence: [
+    ['2x shaft modulation change', d2, 0, 'dB'],
+    ['3x shaft modulation change', d3, 0, 'dB'],
+    ['2x/1x ratio', r21, r21b, 'ratio']] })
+
+  const brg = Math.max(ramp(dhf, 3, 10), ramp(dk, 1.0, 6.0), ramp(m.nonsync_pnr - b.nonsync_pnr, 4, 12))
+  out.push({ id: 'bearing', severity: brg, evidence: [
+    ['2.5-7.5 kHz energy change', dhf, 0, 'dB'],
+    ['high-band kurtosis', m.hf_kurtosis, b.hf_kurtosis, ''],
+    ['non-synchronous tone prominence', m.nonsync_pnr, b.nonsync_pnr, 'dB']] })
+
+  const air = ramp(-dton, 4, 10) * (0.6 + 0.4 * Math.max(ramp(dfloor, 1, 4), ramp(Math.abs(drpm), 2.5, 5)))
+  out.push({ id: 'airflow', severity: air, evidence: [
+    ['broadband noise floor change', dfloor, 0, 'dB'],
+    ['blade-pass tonality change', dton, 0, 'dB'],
+    ['speed change', drpm, 0, '%']] })
+
+  for (const r of out) r.name = FAULTS[r.id]
+  return out.sort((a, b2) => b2.severity - a.severity)
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\dsp\report.js =====
+
+// Grounded report. The writer (template or LLM) only ever sees the evidence
+// object; a verifier rejects any text containing a number or fault name that
+// is not in that evidence. The template is the offline default and fallback.
+
+export const ADVICE = {
+  imbalance: 'Check the blades for dust build-up, a chip or a bent blade, and make sure the blade hub is seated straight.',
+  misalignment: 'Check that the motor shaft and blade hub sit in line and that the guard or housing is not twisted.',
+  looseness: 'Tighten the mounting screws, the guard clips and the blade-retaining nut; look for a cracked base.',
+  bearing: 'Listen at the motor housing for grinding; clean and lubricate the bearing or plan a bearing/motor replacement.',
+  airflow: 'Remove anything blocking the inlet or outlet, clean the grille, and check the filter if there is one.',
+  anomaly: 'The sound changed but matches no known fault pattern. Re-record in a quiet room; if it persists, inspect the machine.',
+  healthy: 'No action needed. Keep checking regularly to track the trend.',
+}
+
+const LABELS = {
+  imbalance: 'imbalance', misalignment: 'misalignment', looseness: 'mechanical looseness',
+  bearing: 'bearing wear', airflow: 'airflow blockage', anomaly: 'an unclassified anomaly', healthy: 'healthy',
+}
+const LEXICON = {
+  imbalance: ['imbalance', 'unbalance', 'unbalanced'],
+  misalignment: ['misalign'],
+  looseness: ['loose'],
+  bearing: ['bearing'],
+  airflow: ['blockage', 'blocked', 'airflow', 'clog'],
+}
+
+const fmt = (v, d = 1) => Number(v).toFixed(d)
+
+/** Compact, number-rounded evidence: the ONLY input a report writer gets. */
+export function buildEvidence(res, machineName) {
+  const top = res.rules[0]
+  return {
+    machine: machineName,
+    health: Math.round(res.fused.health),
+    band: res.fused.band,
+    label: res.fused.label,
+    confidence_pct: Math.round(res.fused.confidence * 100),
+    ae_z: Number(fmt(res.fused.z)),
+    rpm: Math.round(res.measures.rpm),
+    fired: res.rules.filter((r) => r.severity >= 0.5).map((r) => r.id),
+    top_rule: {
+      id: top.id, severity_pct: Math.round(top.severity * 100),
+      evidence: top.evidence.map(([name, now, base, unit]) => ({
+        name, now: Number(fmt(now)), baseline: Number(fmt(base)), unit })),
+    },
+  }
+}
+
+export function templateReport(ev) {
+  const t = ev.top_rule
+  const lead = ev.label === 'healthy'
+    ? `${ev.machine} sounds healthy: health ${ev.health}/100, running at about ${ev.rpm} RPM.`
+    : ev.label === 'anomaly'
+      ? `${ev.machine} sounds different from its healthy baseline (health ${ev.health}/100), but no specific fault pattern matched.`
+      : `Health ${ev.health}/100. Most likely cause: ${LABELS[ev.label]} (confidence ${ev.confidence_pct}%).`
+  let why = ''
+  if (ev.label !== 'healthy' && ev.label !== 'anomaly') {
+    const e = t.evidence[0]
+    const change = e.unit === 'dB' && e.baseline === 0
+      ? `${e.name} is ${e.now > 0 ? '+' : ''}${e.now} dB versus baseline`
+      : `${e.name} is ${e.now}${e.unit && e.unit !== 'count' ? ' ' + e.unit : ''} (baseline ${e.baseline})`
+    why = ` Evidence: ${change}.`
+  } else if (ev.label === 'anomaly') {
+    why = ` The autoencoder's error is ${ev.ae_z} standard deviations above this machine's baseline.`
+  }
+  return { text: `${lead}${why} ${ADVICE[ev.label]}`, source: 'on-device template' }
+}
+
+/** Reject text that cites numbers or faults not present in the evidence. */
+export function verify(text, ev) {
+  const allowed = new Set()
+  const walk = (o) => {
+    if (typeof o === 'number') { allowed.add(Math.abs(o)); allowed.add(Math.abs(Math.round(o))) }
+    else if (o && typeof o === 'object') Object.values(o).forEach(walk)
+  }
+  walk(ev)
+  ;[0, 1, 2, 3, 4, 5, 10, 100, 50, 80].forEach((v) => allowed.add(v))
+  const problems = []
+  for (const m of text.matchAll(/\d+(?:\.\d+)?/g)) {
+    const v = parseFloat(m[0])
+    if (![...allowed].some((a) => Math.abs(a - v) < 0.051)) problems.push(`number ${m[0]} not in evidence`)
+  }
+  const lower = text.toLowerCase()
+  const permitted = new Set([...ev.fired, ev.label])
+  for (const [id, words] of Object.entries(LEXICON)) {
+    if (permitted.has(id)) continue
+    if (words.some((w) => lower.includes(w)) && !/\bno\b|\bnot\b/.test(lower)) problems.push(`mentions ${id}, which did not fire`)
+  }
+  return problems
+}
+
+const SYSTEM = `You write short machine-health reports for non-experts.
+Use ONLY the numbers in EVIDENCE and copy them exactly. Name only faults listed in "fired" or "label".
+Never guess causes, costs or timelines. Three sentences max: the verdict, the key evidence, what to check.`
+
+export async function llmReport(ev, signal) {
+  const r = await fetch('/api/report', {
+    method: 'POST', signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: [
+      { role: 'system', content: SYSTEM },
+      { role: 'user', content: `EVIDENCE=${JSON.stringify(ev)}\nSuggested check: ${ADVICE[ev.label]}` },
+    ] }),
+  })
+  if (!r.ok) throw new Error(`report api ${r.status}`)
+  const j = await r.json()
+  const text = j.choices?.[0]?.message?.content?.trim()
+  if (!text) throw new Error('empty report')
+  const problems = verify(text, ev)
+  if (problems.length) throw new Error('verifier rejected: ' + problems.join('; '))
+  return { text, source: 'LLM (verified against evidence)' }
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\ml\ae.js =====
+
+// Autoencoder inference with ONNX Runtime Web (WASM, single thread: the model
+// is ~266k weights, so threads would cost more than they save).
+import * as ort from 'onnxruntime-web/wasm'
+
+// Vite fingerprints and serves the WASM binary itself (self-hosted, offline-safe).
+const BASE = import.meta.env.BASE_URL
+ort.env.wasm.numThreads = 1
+
+let session = null
+export async function loadModel() {
+  session ??= await ort.InferenceSession.create(`${BASE}models/stetho_ae.onnx`, {
+    executionProviders: ['wasm'], graphOptimizationLevel: 'all',
+  })
+  return session
+}
+
+/** (n x 640) stacked log-mel windows -> Float32Array(n) reconstruction errors */
+export async function reconstructionErrors({ data, n }) {
+  const s = await loadModel()
+  const out = await s.run({ x: new ort.Tensor('float32', data, [n, 640]) })
+  return out.err.data
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\store\db.js =====
+
+// Per-machine baselines and check history live in IndexedDB on the device.
+import { openDB } from 'idb'
+
+const dbp = openDB('stetho', 1, {
+  upgrade(db) {
+    db.createObjectStore('machines', { keyPath: 'id' })
+    const c = db.createObjectStore('checks', { keyPath: 'id', autoIncrement: true })
+    c.createIndex('byMachine', ['machineId', 'ts'])
+  },
+})
+
+export const listMachines = async () => (await dbp).getAll('machines')
+export const saveMachine = async (m) => (await dbp).put('machines', m)
+export const deleteMachine = async (id) => {
+  const db = await dbp
+  const tx = db.transaction(['machines', 'checks'], 'readwrite')
+  await tx.objectStore('machines').delete(id)
+  const idx = tx.objectStore('checks').index('byMachine')
+  for await (const cur of idx.iterate(IDBKeyRange.bound([id, 0], [id, Infinity]))) await cur.delete()
+  await tx.done
+}
+export const addCheck = async (c) => (await dbp).add('checks', c)
+export const machineHistory = async (id) =>
+  (await dbp).getAllFromIndex('checks', 'byMachine', IDBKeyRange.bound([id, 0], [id, Infinity]))
+
+if (navigator.storage?.persist) navigator.storage.persist().catch(() => {})
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\package.json =====
+
+{
+  "name": "stetho",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A stethoscope for machines: on-device acoustic fault detection.",
+  "author": "Amartya Vikram Singh",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "idb": "8.0.4",
+    "onnxruntime-web": "1.31.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.1.2",
+    "vite": "^8.3.7",
+    "vite-plugin-pwa": "2.0.0"
+  }
+}

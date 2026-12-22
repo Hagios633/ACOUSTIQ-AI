@@ -1,0 +1,2544 @@
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\App.jsx =====
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Waterfall from './components/Waterfall.jsx'
+import HealthDial, { bandColor } from './components/HealthDial.jsx'
+import SpectrumPlot from './components/SpectrumPlot.jsx'
+import History from './components/History.jsx'
+import { listenFile, listenMic } from './audio/capture.js'
+import { makeBaseline, runCheck } from './pipeline.js'
+import { addCheck, deleteMachine, listMachines, machineHistory, saveMachine } from './store/db.js'
+import { llmReport } from './dsp/report.js'
+import { loadModel } from './ml/ae.js'
+import PrototypePanel from './PrototypePanel.jsx'
+import IndustrialDashboard from './IndustrialDashboard.jsx'
+
+const SECONDS = 10
+
+const DEMO = [
+  { id: 'healthy', label: 'Normal' },
+  { id: 'imbalance', label: 'Coin on a blade' },
+  { id: 'looseness', label: 'Loose screw' },
+  { id: 'blocked', label: 'Airflow blocked' },
+  { id: 'bearing', label: 'Worn bearing' },
+  { id: 'misalignment', label: 'Bent shaft' },
+]
+
+const VERDICT = {
+  healthy: 'Healthy',
+  imbalance: 'Imbalance',
+  misalignment: 'Misalignment',
+  looseness: 'Looseness',
+  bearing: 'Bearing wear',
+  airflow: 'Airflow blocked',
+  anomaly: 'Abnormal sound',
+}
+
+const NAVIGATION = [
+  { id: 'dashboard', label: 'Overview', icon: '◫', group: 'WORKSPACE' },  { id: 'workflow', label: 'Monitoring Workflow', icon: '?', group: 'MONITORING' },
+
+  { id: 'listen', label: 'Acoustic Monitor', icon: '◉', group: 'MONITORING' },
+  { id: 'prototype', label: 'Motor Intelligence', icon: '⌁', group: 'INTELLIGENCE' },
+  { id: 'history', label: 'Assessment History', icon: '▤', group: 'RECORDS' },
+  { id: 'assets', label: 'Asset Register', icon: '▦', group: 'RECORDS' },
+]
+
+const fmt = (value, digits = 1) =>
+  Number.isFinite(Number(value))
+    ? Math.abs(Number(value)) >= 100
+      ? Math.round(Number(value))
+      : Number(value).toFixed(digits)
+    : '—'
+
+function ListenButton({ mode, progress, onClick, disabled }) {
+  const radius = 86
+  const circumference = 2 * Math.PI * radius
+  const listening = mode === 'listening'
+
+  return (
+    <button
+      id="listen"
+      className={`listen ${listening ? 'on' : ''}`}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={listening ? 'Listening' : 'Listen'}
+    >
+      <span className="pulse" />
+      <span className="pulse p2" />
+      <svg viewBox="0 0 200 200" className="ring">
+        <circle cx="100" cy="100" r={radius} className="ring-track" />
+        {listening && (
+          <circle
+            cx="100"
+            cy="100"
+            r={radius}
+            className="ring-fill"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - progress)}
+          />
+        )}
+      </svg>
+      <span className="listen-inner">
+        <svg viewBox="0 0 24 24" className="steth" aria-hidden="true">
+          <path d="M6 3v6a5 5 0 0 0 10 0V3M6 3H4.5M16 3h1.5M11 14v2a5 5 0 0 0 10 0v-2.2" />
+          <circle cx="21" cy="11.5" r="2.3" />
+        </svg>
+        <b>
+          {listening
+            ? `${Math.ceil(SECONDS * (1 - progress))}s`
+            : mode === 'baseline'
+              ? 'Baseline'
+              : 'Listen'}
+        </b>
+      </span>
+    </button>
+  )
+}
+
+function Evidence({ res, baseline }) {
+  const top = res.rules[0]
+
+  return (
+    <section className="card">
+      <h3>Evidence</h3>
+      <div className="rules">
+        {res.rules.map((rule) => (
+          <div key={rule.id} className="rule">
+            <span>{rule.name}</span>
+            <div className="bar">
+              <i
+                style={{
+                  width: `${Math.max(2, rule.severity * 100)}%`,
+                  background:
+                    rule.severity >= 0.5
+                      ? 'var(--bad)'
+                      : rule.severity > 0.2
+                        ? 'var(--warn)'
+                        : 'var(--ok)',
+                }}
+              />
+            </div>
+            <span className="mono">{Math.round(rule.severity * 100)}%</span>
+          </div>
+        ))}
+      </div>
+
+      {top && (
+        <table className="ev">
+          <thead>
+            <tr>
+              <th>{top.name}: measured</th>
+              <th>Now</th>
+              <th>Baseline</th>
+            </tr>
+          </thead>
+          <tbody>
+            {top.evidence.map(([name, now, base, unit]) => (
+              <tr key={name}>
+                <td>{name}</td>
+                <td className="mono">
+                  {unit === 'dB' && base === 0 && now > 0 ? '+' : ''}
+                  {fmt(now)}
+                  {unit && unit !== 'count' && unit !== 'ratio' ? ` ${unit}` : ''}
+                </td>
+                <td className="mono muted">
+                  {base === 0 && (unit === 'dB' || unit === '%')
+                    ? '0'
+                    : fmt(base)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      <h4>
+        Envelope spectrum{' '}
+        <span className="muted">
+          · shaft orders of {fmt(res.measures.f1_hz)} Hz (
+          {Math.round(res.measures.rpm)} RPM)
+        </span>
+      </h4>
+      <SpectrumPlot
+        env={res.spectra.env}
+        baseEnv={baseline.env}
+        f1={res.measures.f1_hz}
+      />
+      <p className="legend">
+        <i className="sw now" /> now <i className="sw base" /> baseline
+      </p>
+    </section>
+  )
+}
+
+function Navigation({ tab, onNavigate, mobile = false }) {
+  return (
+    <nav className={mobile ? 'ac-mobile-nav' : 'ac-sidebar-nav'}>
+      {!mobile && <div className="ac-nav-label">WORKSPACE</div>}
+      {NAVIGATION.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={`ac-nav-item ${tab === item.id ? 'active' : ''}`}
+          onClick={() => onNavigate(item.id)}
+          aria-current={tab === item.id ? 'page' : undefined}
+        >
+          <span className="ac-nav-icon" aria-hidden="true">{item.icon}</span>
+          <span>{item.label}</span>
+          {tab === item.id && <span className="ac-nav-indicator" />}
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+function App() {
+  const [machines, setMachines] = useState([])
+  const [mid, setMid] = useState(null)
+  const [tab, setTab] = useState('dashboard')
+  const [state, setState] = useState('idle')
+  const [progress, setProgress] = useState(0)
+  const [analyser, setAnalyser] = useState(null)
+  const [res, setRes] = useState(null)
+  const [demoCond, setDemoCond] = useState('healthy')
+  const [checks, setChecks] = useState([])
+  const [err, setErr] = useState(null)
+  const [newName, setNewName] = useState('')
+  const [llm, setLlm] = useState(null)
+  const session = useRef(null)
+
+  const machine = machines.find((item) => item.id === mid)
+
+  const refresh = useCallback(async () => {
+    const items = (await listMachines()).sort(
+      (a, b) => a.created - b.created,
+    )
+    setMachines(items)
+    setMid((current) => current ?? items[0]?.id ?? null)
+  }, [])
+
+  useEffect(() => {
+    refresh()
+    loadModel().catch(() => {})
+  }, [refresh])
+
+  useEffect(() => {
+    if (mid) machineHistory(mid).then(setChecks)
+    else setChecks([])
+  }, [mid, res])
+
+  const navigate = (nextTab) => {
+    setTab(nextTab)
+    setErr(null)
+  }
+
+  const addMachine = async (name, demo = false) => {
+    const item = {
+      id: crypto.randomUUID(),
+      name: name || 'My machine',
+      demo,
+      created: Date.now(),
+      baseline: null,
+    }
+
+    await saveMachine(item)
+    await refresh()
+    setMid(item.id)
+    setState('idle')
+    setRes(null)
+    setNewName('')
+    setTab('listen')
+  }
+
+  const listen = async () => {
+    if (!machine || state === 'listening' || state === 'analyzing') return
+
+    setErr(null)
+    setRes(null)
+    setLlm(null)
+    setProgress(0)
+
+    const isBaseline = !machine.baseline
+
+    try {
+      const source = machine.demo
+        ? await listenFile(
+            `${import.meta.env.BASE_URL}demo/${isBaseline ? 'baseline' : demoCond}.wav`,
+            SECONDS,
+            setProgress,
+          )
+        : await listenMic(SECONDS, setProgress)
+
+      session.current = source
+      setAnalyser(source.analyser)
+      setState('listening')
+
+      const audio = await source.done
+      setState('analyzing')
+      await new Promise((resolve) => setTimeout(resolve, 30))
+
+      if (isBaseline) {
+        const baseline = await makeBaseline(audio)
+        await saveMachine({ ...machine, baseline })
+        await refresh()
+        setState('baseline-done')
+      } else {
+        const result = await runCheck(audio, machine)
+
+        await addCheck({
+          machineId: machine.id,
+          ts: result.ts,
+          health: result.fused.health,
+          label: result.fused.label,
+          confidence: result.fused.confidence,
+          demo: machine.demo ? demoCond : null,
+        })
+
+        setRes(result)
+        setState('result')
+      }
+    } catch (error) {
+      console.error(error)
+      setErr(
+        error.name === 'NotAllowedError'
+          ? 'Microphone permission was denied.'
+          : String(error.message || error),
+      )
+      setState('idle')
+    }
+  }
+
+  const rewrite = async () => {
+    if (!res) return
+    setLlm({ busy: true })
+
+    try {
+      setLlm(await llmReport(res.evidence))
+    } catch (error) {
+      setLlm({ error: String(error.message || error) })
+    }
+  }
+
+  const removeMachine = async (id) => {
+    await deleteMachine(id)
+    if (mid === id) {
+      setMid(null)
+      setState('idle')
+      setRes(null)
+    }
+    await refresh()
+  }
+
+  const mode =
+    state === 'listening'
+      ? 'listening'
+      : machine && !machine.baseline
+        ? 'baseline'
+        : 'listen'
+
+  const pageTitle = {
+    dashboard: 'Operations Overview',
+    workflow: 'Monitoring Workflow',
+    listen: 'Acoustic Monitor',
+    prototype: 'Motor Intelligence',
+    history: 'Assessment History',
+    assets: 'Asset Register',
+  }[tab]
+
+  return (
+    <div className="app acoustiq-app">
+      <aside className="ac-sidebar">
+        <div className="ac-brand">
+          <div className="ac-brand-mark">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="ac-brand-copy">
+            <strong>ACOUSTIQ<span> AI</span></strong>
+            <small>INDUSTRIAL INTELLIGENCE</small>
+          </div>
+        </div>
+
+        <div className="ac-sidebar-divider" />
+
+        <Navigation tab={tab} onNavigate={navigate} />
+
+        <div className="ac-sidebar-bottom">
+          <div className="ac-platform-status">
+            <span className="ac-status-indicator" />
+            <div>
+              <strong>Local platform</strong>
+              <small>Processing environment</small>
+            </div>
+          </div>
+          <div className="ac-developer-credit">
+            <span>ENGINEERED SOFTWARE</span>
+            <strong>Developed by Davitech</strong>
+          </div>
+        </div>
+      </aside>
+
+      <div className="ac-main">
+        <header className="ac-topbar">
+          <div className="ac-topbar-heading">
+            <span className="ac-topbar-kicker">ACOUSTIQ AI / WORKSPACE</span>
+            <h1>{pageTitle}</h1>
+          </div>
+
+          <div className="ac-topbar-actions">
+            <div className="ac-platform-chip">
+              <span className="ac-status-indicator" />
+              Local processing
+            </div>
+
+            {machines.length > 0 && (
+              <label className="ac-asset-selector">
+                <span>ACTIVE ASSET</span>
+                <select
+                  id="machine"
+                  value={mid ?? ''}
+                  onChange={(event) => {
+                    setMid(event.target.value)
+                    setState('idle')
+                    setRes(null)
+                    setErr(null)
+                  }}
+                >
+                  {machines.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}{item.demo ? ' (demo rig)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+        </header>
+
+        <main className="ac-content">
+          {tab === 'dashboard' && (
+            <IndustrialDashboard
+              machines={machines}
+              checks={checks}
+              onNavigate={navigate}
+            />
+          )}
+
+
+                {tab === 'workflow' && (
+
+
+                  <div className="ac-page workflow-page">
+
+
+                    <section className="workflow-intro">
+
+
+                      <span className="workflow-eyebrow">OPERATING PROCEDURE</span>
+
+
+                      <h2>Monitoring Workflow</h2>
+
+
+                      <p>Follow these four stages to register equipment, establish a reference recording, assess its acoustic condition and retain results for future review.</p>
+
+
+                    </section>
+
+
+          
+
+
+                    <section className="workflow-steps" aria-label="Monitoring workflow stages">
+
+
+                      <article className="workflow-step">
+
+
+                        <div className="workflow-step-number">01</div>
+
+
+                        <div className="workflow-step-content">
+
+
+                          <span className="workflow-stage-label">ASSET SETUP</span>
+
+
+                          <h3>Register Equipment</h3>
+
+
+                          <p>Add the motor, pump or fan you intend to monitor. Select the correct asset before recording.</p>
+
+
+                          <button type="button" className="workflow-action" onClick={() => navigate('assets')}>Open Asset Register ?</button>
+
+
+                        </div>
+
+
+                      </article>
+
+
+          
+
+
+                      <article className="workflow-step">
+
+
+                        <div className="workflow-step-number">02</div>
+
+
+                        <div className="workflow-step-content">
+
+
+                          <span className="workflow-stage-label">REFERENCE RECORDING</span>
+
+
+                          <h3>Establish Baseline</h3>
+
+
+                          <p>Record the equipment under normal, representative operating conditions. Keep recording distance, operating load and measurement conditions consistent during future recordings.</p>
+
+
+                          <button type="button" className="workflow-action" onClick={() => navigate('listen')}>Open Acoustic Monitor ?</button>
+
+
+                        </div>
+
+
+                      </article>
+
+
+          
+
+
+                      <article className="workflow-step">
+
+
+                        <div className="workflow-step-number">03</div>
+
+
+                        <div className="workflow-step-content">
+
+
+                          <span className="workflow-stage-label">CONDITION ASSESSMENT</span>
+
+
+                          <h3>Run Assessment</h3>
+
+
+                          <p>Capture a new recording using Acoustic Monitor. Use Motor Intelligence to examine motor acoustic characteristics and review available assessment evidence. Treat findings as engineering support, not a substitute for physical inspection.</p>
+
+
+                          <div className="workflow-actions">
+
+
+                            <button type="button" className="workflow-action" onClick={() => navigate('listen')}>Record Sound ?</button>
+
+
+                            <button type="button" className="workflow-action secondary" onClick={() => navigate('prototype')}>Motor Intelligence ?</button>
+
+
+                          </div>
+
+
+                        </div>
+
+
+                      </article>
+
+
+          
+
+
+                      <article className="workflow-step">
+
+
+                        <div className="workflow-step-number">04</div>
+
+
+                        <div className="workflow-step-content">
+
+
+                          <span className="workflow-stage-label">REVIEW & RECORDS</span>
+
+
+                          <h3>Review and Retain</h3>
+
+
+                          <p>Review assessment evidence and available equipment history. Retain results so future monitoring can be compared with previous observations.</p>
+
+
+                          <button type="button" className="workflow-action" onClick={() => navigate('history')}>Open Assessment History ?</button>
+
+
+                        </div>
+
+
+                      </article>
+
+
+                    </section>
+
+
+          
+
+
+                    <div className="workflow-note">
+
+
+                      <strong>Monitoring discipline</strong>
+
+
+                      <p>Consistent recording conditions improve the usefulness of comparisons. Investigate unusual findings with appropriate maintenance checks before making equipment decisions.</p>
+
+
+                    </div>
+
+
+                  </div>
+
+
+                )}
+
+
+          
+
+          {tab === 'listen' && (
+            <div className="ac-page">
+              {!machine && (
+                <section className="card onboard">
+                  <div className="ac-page-eyebrow">ASSET SETUP</div>
+                  <h2>Start monitoring your equipment</h2>
+                  <p>
+                    Create an asset profile to establish its normal acoustic
+                    baseline and monitor changes over time.
+                  </p>
+                  <div className="row">
+                    <input
+                      id="name"
+                      placeholder="Machine name, e.g. Cooling fan"
+                      value={newName}
+                      onChange={(event) => setNewName(event.target.value)}
+                    />
+                    <button
+                      className="btn"
+                      onClick={() => addMachine(newName)}
+                    >
+                      Add asset
+                    </button>
+                  </div>
+                  <button
+                    id="demo"
+                    className="btn ghost"
+                    onClick={() => addMachine('Table fan', true)}
+                  >
+                    Explore demo equipment
+                  </button>
+                  <p className="muted small">
+                    Acoustic monitoring is processed locally on this device.
+                  </p>
+                </section>
+              )}
+
+              {machine && (
+                <>
+                  <section className="ac-asset-heading">
+                    <div>
+                      <div className="ac-page-eyebrow">ACOUSTIC MONITORING</div>
+                      <h2>{machine.name}</h2>
+                      <p>
+                        {machine.demo
+                          ? 'Demonstration equipment'
+                          : 'Live equipment monitoring'}
+                        {' · '}
+                        {machine.baseline ? 'Baseline established' : 'Baseline required'}
+                      </p>
+                    </div>
+                    <span className={`dash-status ${machine.baseline ? 'success' : 'warning'}`}>
+                      {machine.baseline ? 'BASELINE AVAILABLE' : 'SETUP REQUIRED'}
+                    </span>
+                  </section>
+
+                  {(state === 'listening' || state === 'analyzing' || state === 'idle' || state === 'baseline-done') && (
+                    <section className="ac-monitor-workspace">
+                      <div className="ac-monitor-visual">
+                        {state === 'listening' || state === 'analyzing' ? (
+                          <Waterfall
+                            analyser={analyser}
+                            frozen={state === 'analyzing'}
+                            height={250}
+                          />
+                        ) : (
+                          <div className="stage-idle">
+                            <div className="grid-floor" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="ac-monitor-control">
+                        <ListenButton
+                          mode={mode}
+                          progress={progress}
+                          onClick={listen}
+                          disabled={state === 'analyzing'}
+                        />
+
+                        <p className="hint">
+                          {state === 'analyzing'
+                            ? 'Analyzing acoustic recording…'
+                            : state === 'listening'
+                              ? 'Recording in progress. Keep the device still and maintain a consistent distance.'
+                              : state === 'baseline-done'
+                                ? <>Baseline saved: <b>{Math.round(machine.baseline.measures.rpm)} RPM</b>, {machine.baseline.measures.blades} blades detected. You can now run an assessment.</>
+                                : !machine.baseline
+                                  ? 'Record the equipment while it is operating normally to establish its baseline.'
+                                  : 'Start a recording to compare the current sound with the established baseline.'}
+                        </p>
+
+                        {machine.demo && machine.baseline && state !== 'listening' && state !== 'analyzing' && (
+                          <div className="chips" role="radiogroup" aria-label="Demo condition">
+                            {DEMO.map((item) => (
+                              <button
+                                key={item.id}
+                                type="button"
+                                className={`chip ${demoCond === item.id ? 'sel' : ''}`}
+                                onClick={() => setDemoCond(item.id)}
+                                role="radio"
+                                aria-checked={demoCond === item.id}
+                              >
+                                {item.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </section>
+                  )}
+
+                  {err && <p className="error">{err}</p>}
+
+                  {machine && state === 'result' && res && (
+                    <div className="result">
+                      <section className="card center">
+                        <HealthDial
+                          value={res.fused.health}
+                          label={VERDICT[res.fused.label]}
+                          sub={`confidence ${Math.round(res.fused.confidence * 100)}%`}
+                        />
+                        <p className="report" id="report">
+                          {llm?.text ?? res.report.text}
+                        </p>
+                        <p className="muted small">
+                          {llm?.source ?? res.report.source}
+                          {' · '}Analyzed in {Math.round(res.timing.totalMs)} ms on this device
+                          {llm?.error && (
+                            <>. LLM unavailable ({llm.error}). Showing the on-device report.</>
+                          )}
+                        </p>
+                        <div className="row">
+                          <button
+                            id="again"
+                            className="btn"
+                            onClick={() => {
+                              setState('idle')
+                              setRes(null)
+                            }}
+                          >
+                            Check again
+                          </button>
+                          <button
+                            className="btn ghost"
+                            onClick={rewrite}
+                            disabled={llm?.busy}
+                          >
+                            {llm?.busy ? 'Writing…' : 'Generate report'}
+                          </button>
+                        </div>
+                      </section>
+                      <Evidence res={res} baseline={machine.baseline} />
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {tab === 'prototype' && <PrototypePanel />}
+
+          {tab === 'history' && (
+            <div className="ac-page">
+              <section className="ac-asset-heading">
+                <div>
+                  <div className="ac-page-eyebrow">EQUIPMENT RECORDS</div>
+                  <h2>Monitoring history</h2>
+                  <p>Review recorded on-device acoustic monitoring results.</p>
+                </div>
+              </section>
+
+              <section className="card">
+                <h3>{machine?.name ?? 'Selected asset'}</h3>
+                <History checks={checks} />
+              </section>
+
+              <section className="card">
+                <div className="ac-section-heading">
+                  <div>
+                    <div className="ac-page-eyebrow">ASSET REGISTER</div>
+                    <h3>Registered equipment</h3>
+                  </div>
+                  <span className="dash-status info">{machines.length} ASSETS</span>
+                </div>
+
+                {machines.length === 0 && (
+                  <p className="dash-muted">No equipment has been registered yet.</p>
+                )}
+
+                {machines.map((item) => (
+                  <div key={item.id} className="mrow">
+                    <span>
+                      {item.name}
+                      {item.demo && <span className="tag">demo</span>}
+                    </span>
+                    <span className="muted small">
+                      {item.baseline
+                        ? `${Math.round(item.baseline.measures.rpm)} RPM baseline`
+                        : 'No baseline'}
+                    </span>
+                    <button
+                      className="link"
+                      onClick={() => removeMachine(item.id)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+
+                <div className="row">
+                  <input
+                    placeholder="New equipment name"
+                    value={newName}
+                    onChange={(event) => setNewName(event.target.value)}
+                  />
+                  <button
+                    className="btn"
+                    onClick={() => addMachine(newName)}
+                  >
+                    Add asset
+                  </button>
+                </div>
+
+                {!machines.some((item) => item.demo) && (
+                  <button
+                    className="btn ghost"
+                    onClick={() => addMachine('Table fan', true)}
+                  >
+                    Add demo equipment
+                  </button>
+                )}
+              </section>
+            </div>
+          )}
+
+          {tab === 'assets' && (
+            <div className="ac-page">
+              <section className="ac-asset-heading">
+                <div>
+                  <div className="ac-page-eyebrow">
+                    EQUIPMENT MANAGEMENT
+                  </div>
+                  <h2>Asset register</h2>
+                  <p>
+                    Register equipment, establish acoustic baselines
+                    and manage monitoring profiles.
+                  </p>
+                </div>
+
+                <span className="dash-status info">
+                  {machines.length} ASSETS
+                </span>
+              </section>
+
+              <section className="card">
+                <div className="ac-section-heading">
+                  <div>
+                    <div className="ac-page-eyebrow">
+                      REGISTERED EQUIPMENT
+                    </div>
+                    <h3>Equipment profiles</h3>
+                  </div>
+                </div>
+
+                {machines.length === 0 ? (
+                  <div className="ops-empty">
+                    <h4>No equipment registered</h4>
+                    <p>
+                      Register your first machine to begin condition monitoring.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="asset-register-list">
+                    {machines.map((item) => (
+                      <article
+                        className="asset-register-item"
+                        key={item.id}
+                      >
+                        <div className="asset-register-symbol">
+                          ▦
+                        </div>
+
+                        <div className="asset-register-details">
+                          <strong>{item.name}</strong>
+
+                          <span>
+                            {item.demo
+                              ? 'Demonstration equipment'
+                              : 'Registered equipment'}
+                          </span>
+
+                          <small>
+                            {item.baseline
+                              ? `Baseline established · ${Math.round(item.baseline.measures.rpm)} RPM`
+                              : 'Baseline not established'}
+                          </small>
+                        </div>
+
+                        <span
+                          className={`dash-status ${
+                            item.baseline ? 'success' : 'warning'
+                          }`}
+                        >
+                          {item.baseline
+                            ? 'BASELINE AVAILABLE'
+                            : 'SETUP REQUIRED'}
+                        </span>
+
+                        <div className="asset-register-actions">
+                          <button
+                            className="btn ghost"
+                            onClick={() => {
+                              setMid(item.id)
+                              setState('idle')
+                              setRes(null)
+                              setErr(null)
+                              navigate('listen')
+                            }}
+                          >
+                            Monitor
+                          </button>
+
+                          <button
+                            className="link"
+                            onClick={() => removeMachine(item.id)}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section className="card">
+                <div className="ac-page-eyebrow">
+                  NEW EQUIPMENT
+                </div>
+
+                <h3>Register an asset</h3>
+
+                <p className="muted">
+                  Create an equipment profile before recording its
+                  normal operating sound.
+                </p>
+
+                <div className="row">
+                  <input
+                    placeholder="Equipment name, e.g. Main drive motor"
+                    value={newName}
+                    onChange={(event) => setNewName(event.target.value)}
+                  />
+
+                  <button
+                    className="btn"
+                    disabled={!newName.trim()}
+                    onClick={() => addMachine(newName.trim())}
+                  >
+                    Register asset
+                  </button>
+                </div>
+
+                {!machines.some((item) => item.demo) && (
+                  <button
+                    className="btn ghost"
+                    onClick={() => addMachine('Table fan', true)}
+                  >
+                    Add demo equipment
+                  </button>
+                )}
+              </section>
+            </div>
+          )}
+        </main>
+
+        <footer className="ac-mobile-credit">
+          Developed by <strong>Davitech</strong>
+        </footer>
+      </div>
+
+      <div className="ac-mobile-navigation">
+        <Navigation tab={tab} onNavigate={navigate} mobile />
+      </div>
+    </div>
+  )
+}
+
+export default App
+
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\IndustrialDashboard.jsx =====
+
+import React, { useMemo } from 'react'
+
+function formatDate(value) {
+  if (!value) return 'â€”'
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) return 'â€”'
+
+  return date.toLocaleString([], {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+function getCondition(value) {
+  const health = Number(value)
+
+  if (!Number.isFinite(health)) {
+    return { label: 'Not available', status: 'neutral' }
+  }
+
+  if (health >= 80) {
+    return { label: 'Healthy', status: 'success' }
+  }
+
+  if (health >= 60) {
+    return { label: 'Monitor', status: 'warning' }
+  }
+
+  return { label: 'Review required', status: 'danger' }
+}
+
+function Metric({ label, value, description, symbol }) {
+  return (
+    <article className="ops-metric">
+      <div className="ops-metric-top">
+        <span>{label}</span>
+        <span className="ops-metric-icon" aria-hidden="true">
+          {symbol}
+        </span>
+      </div>
+
+      <strong>{value}</strong>
+      <small>{description}</small>
+    </article>
+  )
+}
+
+export default function IndustrialDashboard({
+  machines = [],
+  checks = [],
+  onNavigate,
+}) {
+  const latestChecks = useMemo(
+    () => [...checks].sort((a, b) => Number(b.ts) - Number(a.ts)),
+    [checks],
+  )
+
+  const latest = latestChecks[0]
+
+  const baselineReady = machines.filter(
+    (machine) => Boolean(machine.baseline),
+  ).length
+
+  const pendingBaseline = machines.length - baselineReady
+
+  const condition = latest
+    ? getCondition(latest.health)
+    : { label: 'No assessment', status: 'neutral' }
+
+  return (
+    <div className="ops-dashboard">
+
+      <section className="ops-welcome">
+        <div className="ops-welcome-copy">
+          <div className="ac-page-eyebrow">
+            INDUSTRIAL CONDITION MONITORING
+          </div>
+
+          <h2>Operations overview</h2>
+
+          <p>
+            Monitor equipment acoustics, review condition assessments
+            and maintain a structured record of changes across your
+            registered equipment.
+          </p>
+        </div>
+
+        <div className="ops-welcome-actions">
+          <button
+            className="ops-button secondary"
+            onClick={() => onNavigate('assets')}
+          >
+            Asset register
+          </button>
+
+          <button
+            className="ops-button primary"
+            onClick={() => onNavigate('listen')}
+          >
+            Open acoustic monitor
+          </button>
+        </div>
+      </section>
+
+      <section className="ops-metrics">
+        <Metric
+          label="Registered assets"
+          value={machines.length}
+          description="Equipment profiles"
+          symbol="â–¦"
+        />
+
+        <Metric
+          label="Baselines established"
+          value={baselineReady}
+          description="Equipment ready for comparison"
+          symbol="âŒ"
+        />
+
+        <Metric
+          label="Pending setup"
+          value={pendingBaseline}
+          description="Equipment requiring a baseline"
+          symbol="â—·"
+        />
+
+        <Metric
+          label="Available records"
+          value={latestChecks.length}
+          description="Records for the selected asset"
+          symbol="â–¤"
+        />
+      </section>
+
+      <section className="ops-main-grid">
+
+        <article className="ops-panel">
+          <div className="ops-panel-heading">
+            <div>
+              <div className="ac-page-eyebrow">
+                LATEST RECORDED RESULT
+              </div>
+              <h3>Assessment activity</h3>
+            </div>
+
+            <button
+              className="ops-text-button"
+              onClick={() => onNavigate('history')}
+            >
+              View history â†’
+            </button>
+          </div>
+
+          {latest ? (
+            <div className="ops-latest-content">
+
+              <div className="ops-result-heading">
+                <div>
+                  <span className="ops-muted">
+                    Latest acoustic assessment
+                  </span>
+
+                  <h4>{latest.label || 'Assessment completed'}</h4>
+                </div>
+
+                <span className={`ops-status ${condition.status}`}>
+                  {condition.label}
+                </span>
+              </div>
+
+              <div className="ops-result-details">
+                <div>
+                  <span>Condition index</span>
+                  <strong>
+                    {Number.isFinite(Number(latest.health))
+                      ? `${Math.round(Number(latest.health))}%`
+                      : 'â€”'}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Confidence</span>
+                  <strong>
+                    {Number.isFinite(Number(latest.confidence))
+                      ? `${Math.round(Number(latest.confidence) * 100)}%`
+                      : 'â€”'}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Recorded</span>
+                  <strong>{formatDate(latest.ts)}</strong>
+                </div>
+              </div>
+
+              <p className="ops-disclaimer">
+                This is an acoustic assessment result. Interpret it
+                alongside engineering inspection and other relevant
+                condition-monitoring evidence.
+              </p>
+            </div>
+          ) : (
+            <div className="ops-empty">
+              <span className="ops-empty-icon">â–¤</span>
+              <h4>No assessment records yet</h4>
+              <p>
+                Complete an acoustic assessment to display the
+                recorded result here.
+              </p>
+
+              <button
+                className="ops-button primary"
+                onClick={() => onNavigate('listen')}
+              >
+                Start acoustic monitoring
+              </button>
+            </div>
+          )}
+        </article>
+
+        <article className="ops-panel">
+          <div className="ops-panel-heading">
+            <div>
+              <div className="ac-page-eyebrow">EQUIPMENT</div>
+              <h3>Registered assets</h3>
+            </div>
+
+            <button
+              className="ops-text-button"
+              onClick={() => onNavigate('assets')}
+            >
+              View all â†’
+            </button>
+          </div>
+
+          {machines.length > 0 ? (
+            <div className="ops-asset-list">
+              {machines.slice(0, 5).map((machine) => (
+                <div className="ops-asset-row" key={machine.id}>
+                  <span className="ops-asset-icon">â–¦</span>
+
+                  <div className="ops-asset-info">
+                    <strong>{machine.name}</strong>
+                    <small>
+                      {machine.demo
+                        ? 'Demonstration equipment'
+                        : 'Registered equipment'}
+                    </small>
+                  </div>
+
+                  <span
+                    className={`ops-status ${
+                      machine.baseline ? 'success' : 'warning'
+                    }`}
+                  >
+                    {machine.baseline ? 'Ready' : 'Setup needed'}
+                  </span>
+                </div>
+              ))}
+
+              {machines.length > 5 && (
+                <p className="ops-muted ops-more">
+                  Showing 5 of {machines.length} registered assets.
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="ops-empty compact">
+              <h4>No equipment registered</h4>
+              <p>
+                Create an equipment profile to begin monitoring.
+              </p>
+
+              <button
+                className="ops-button primary"
+                onClick={() => onNavigate('assets')}
+              >
+                Register equipment
+              </button>
+            </div>
+          )}
+        </article>
+      </section>
+
+            <section className="ops-visual-gallery" aria-label="Industrial equipment gallery">
+        <div className="ops-gallery-heading">
+          <div>
+            <div className="ac-page-eyebrow">INDUSTRIAL EQUIPMENT</div>
+            <h3>Acoustic condition monitoring</h3>
+          </div>
+          <span>Equipment insights</span>
+        </div>
+
+        <div className="ops-gallery-grid">
+          <article className="ops-gallery-card">
+            <img
+              src="/images/acoustiq-overview/motor-monitoring-primary.png"
+              alt="Industrial electric motor for acoustic condition monitoring"
+              loading="lazy"
+            />
+            <div className="ops-gallery-caption">
+              <span>MOTOR SYSTEMS</span>
+              <strong>Electric motor monitoring</strong>
+            </div>
+          </article>
+
+          <article className="ops-gallery-card">
+            <img
+              src="/images/acoustiq-overview/motor-monitoring-secondary.png"
+              alt="Industrial motor machinery"
+              loading="lazy"
+            />
+            <div className="ops-gallery-caption">
+              <span>ROTATING EQUIPMENT</span>
+              <strong>Machine sound analysis</strong>
+            </div>
+          </article>
+
+          <article className="ops-gallery-card">
+            <img
+              src="/images/acoustiq-overview/bearing-monitoring-primary.png"
+              alt="Precision industrial bearing assembly"
+              loading="lazy"
+            />
+            <div className="ops-gallery-caption">
+              <span>BEARING SYSTEMS</span>
+              <strong>Bearing condition monitoring</strong>
+            </div>
+          </article>
+
+          <article className="ops-gallery-card">
+            <img
+              src="/images/acoustiq-overview/bearing-monitoring-secondary.png"
+              alt="Industrial precision mechanical bearing"
+              loading="lazy"
+            />
+            <div className="ops-gallery-caption">
+              <span>MECHANICAL COMPONENTS</span>
+              <strong>Precision rotating components</strong>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer className="ops-footnote">
+        ACOUSTIQ AI Â· Industrial Intelligence &amp; Acoustic Condition Monitoring
+      </footer>
+    </div>
+  )
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\main.jsx =====
+
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App.jsx'
+import './styles.css'
+
+createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\pipeline.js =====
+
+// recording (16 kHz) -> log-mel -> AE errors + physics measures -> fused verdict
+import { logMel, stackFrames } from './dsp/mel.js'
+import { analyze, diagnose } from './dsp/physics.js'
+import { baselineStats, fuse } from './dsp/health.js'
+import { reconstructionErrors } from './ml/ae.js'
+import { buildEvidence, templateReport } from './dsp/report.js'
+
+const tick = () => new Promise((r) => setTimeout(r, 0))
+
+function quality(y) {
+  let s = 0, clip = 0
+  for (const v of y) { s += v * v; if (Math.abs(v) > 0.99) clip++ }
+  const rms = Math.sqrt(s / y.length)
+  return { rms, rmsDb: 20 * Math.log10(rms + 1e-9), clipped: clip / y.length,
+    ok: rms > 0.002 && clip / y.length < 0.001 }
+}
+
+async function measure(y, hint) {
+  const t0 = performance.now()
+  const errors = await reconstructionErrors(stackFrames(logMel(y)))
+  const t1 = performance.now()
+  await tick()
+  const { measures, spectra } = analyze(y, hint)
+  const t2 = performance.now()
+  return { errors, measures, spectra, timing: { aeMs: t1 - t0, physicsMs: t2 - t1 } }
+}
+
+/** Learn what this machine sounds like when healthy. */
+export async function makeBaseline(y) {
+  const q = quality(y)
+  const { errors, measures, spectra, timing } = await measure(y, null)
+  return {
+    ts: Date.now(), quality: q, timing,
+    ae: baselineStats(errors),
+    measures,
+    env: { f: Array.from(spectra.env.f.subarray(0, 8000)), s: Array.from(spectra.env.s.subarray(0, 8000)) },
+  }
+}
+
+/** Compare a new recording against the machine's baseline. */
+export async function runCheck(y, machine) {
+  const t0 = performance.now()
+  const b = machine.baseline
+  const q = quality(y)
+  const { errors, measures, spectra, timing } = await measure(y, { f1: b.measures.f1_hz, blades: b.measures.blades })
+  const rules = diagnose(measures, b.measures)
+  const fused = fuse(errors, b.ae, rules)
+  if (!q.ok) fused.confidence *= 0.5
+  const res = { ts: Date.now(), quality: q, measures, spectra, rules, fused }
+  res.evidence = buildEvidence(res, machine.name)
+  res.report = templateReport(res.evidence)
+  res.timing = { ...timing, totalMs: performance.now() - t0 }
+  return res
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\PrototypePanel.jsx =====
+
+import { useRef, useState } from 'react'
+
+const STORAGE_KEY = 'acoustiq_motor_assessments_v1'
+
+function number(value, digits = 2) {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed.toLocaleString(undefined, { maximumFractionDigits: digits }) : '—'
+}
+
+function readHistory() {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
+    return Array.isArray(value) ? value : []
+  } catch {
+    return []
+  }
+}
+
+function saveHistory(item) {
+  const history = [item, ...readHistory()].slice(0, 100)
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(history))
+  window.dispatchEvent(new Event('acoustiq-assessments-updated'))
+}
+
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
+function Metric({ label, value, detail }) {
+  return (
+    <div className="motor-metric">
+      <span>{label}</span>
+      <strong>{value}</strong>
+      {detail && <small>{detail}</small>}
+    </div>
+  )
+}
+
+function FeatureBar({ label, value, max }) {
+  const width = Number.isFinite(Number(value)) && max > 0
+    ? Math.max(2, Math.min(100, Number(value) / max * 100))
+    : 2
+  return (
+    <div className="motor-feature-chart-row">
+      <div><span>{label}</span><strong>{number(value, 4)}</strong></div>
+      <div className="motor-feature-track"><i style={{ width: `${width}%` }} /></div>
+    </div>
+  )
+}
+
+export default function PrototypePanel() {
+  const [file, setFile] = useState(null)
+  const [machineName, setMachineName] = useState('')
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [history, setHistory] = useState(readHistory)
+  const [dragging, setDragging] = useState(false)
+  const inputRef = useRef(null)
+
+  const chooseFile = (candidate) => {
+    if (!candidate) return
+    if (candidate.size > 100 * 1024 * 1024) {
+      setError('File exceeds the 100 MB upload limit.')
+      return
+    }
+    setFile(candidate)
+    setResult(null)
+    setError('')
+  }
+
+  const analyze = async () => {
+    if (!file || busy) return
+    setBusy(true)
+    setError('')
+    setResult(null)
+
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const response = await fetch('/api/analyze', { method: 'POST', body })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.detail || data.error || `Analysis failed (${response.status})`)
+
+      setResult(data)
+
+      const signature = data.motor_signature || {}
+      const temporal = data.temporal || {}
+      const item = {
+        id: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+        fileName: file.name,
+        machineName: machineName.trim() || file.name.replace(/\.[^.]+$/, ''),
+        duration: data.duration_seconds ?? data.duration,
+        segments: data.segment_count ?? data.segments,
+        median: signature.median,
+        p90: signature.p90,
+        occupancy: temporal.occupancy_pct ?? temporal.occupancy_percent ?? temporal.occupancy,
+        eventCount: temporal.event_count ?? temporal.events?.length ?? data.temporal_events?.length,
+        comparison: data.evidence_comparison?.label || data.evidence_comparison || data.comparison || 'Assessment completed',
+        features: signature.features || {},
+        raw: data,
+      }
+      saveHistory(item)
+      setHistory(readHistory())
+    } catch (e) {
+      setError(String(e.message || e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const exportReport = () => {
+    if (!result) return
+    const report = {
+      product: 'ACOUSTIQ AI Motor Assessment V1',
+      exported_at: new Date().toISOString(),
+      machine: machineName.trim() || file?.name || 'Unassigned motor',
+      source_file: file?.name,
+      result,
+      limitations: [
+        'Experimental acoustic screening; not a confirmed fault diagnosis.',
+        'Current reference data consists of two healthy recordings and one faulty-labelled recording.',
+        'The faulty label has not been independently verified by inspection or vibration analysis.',
+        'No validated universal alarm threshold, sensitivity, specificity or false-alarm rate is established.',
+        'Motor anomaly index is exploratory and is not a probability.',
+      ],
+    }
+    downloadFile('acoustiq-motor-assessment.json', JSON.stringify(report, null, 2), 'application/json')
+  }
+
+  const exportHistory = () => {
+    const rows = [
+      ['Date', 'Machine', 'File', 'Signature median', 'Signature P90', 'Temporal occupancy %', 'Temporal events', 'Evidence comparison'],
+      ...history.map((item) => [
+        item.createdAt, item.machineName, item.fileName, item.median, item.p90,
+        item.occupancy, item.eventCount, item.comparison,
+      ]),
+    ]
+    const csv = rows.map((row) => row.map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n')
+    downloadFile('acoustiq-motor-assessment-history.csv', csv, 'text/csv;charset=utf-8')
+  }
+
+  const signature = result?.motor_signature || {}
+  const temporal = result?.temporal || {}
+  const features = signature.features || {}
+  const events = temporal.events || result?.temporal_events || []
+  const comparison = result?.evidence_comparison?.label || result?.evidence_comparison || result?.comparison || 'Not supplied'
+  const occupancy = temporal.occupancy_pct ?? temporal.occupancy_percent ?? temporal.occupancy
+  const duration = result?.duration_seconds ?? result?.duration
+  const segments = result?.segment_count ?? result?.segments
+  const median = signature.median
+  const p90 = signature.p90
+  const elevatedMotor = result?.evidence_comparison?.motor_signature_elevated ?? result?.motor_signature?.elevated
+  const elevatedTemporal = result?.evidence_comparison?.temporal_elevated ?? temporal.elevated
+
+  return (
+    <main className="motor-screen industrial-motor-screen">
+      <section className="motor-heading">
+        <div>
+          <div className="dash-eyebrow"><span className="dash-live-dot" /> ACOUSTIC DIAGNOSTICS</div>
+          <h1>Motor assessment</h1>
+          <p>Analyze recorded motor sound using the frozen Motor Signature V1.1 and normalized temporal evidence models.</p>
+        </div>
+        <span className="motor-version">ENGINE V1.1 · EXPERIMENTAL</span>
+      </section>
+
+      <section className="motor-upload motor-upload-pro">
+        <div className="motor-section-title">
+          <div><span className="dash-eyebrow">RECORDING INPUT</span><h2>Upload motor recording</h2></div>
+          <span className="motor-file-limit">MAX 100 MB</span>
+        </div>
+
+        <label className="motor-field-label" htmlFor="motor-machine-name">Machine / asset name</label>
+        <input id="motor-machine-name" className="motor-machine-input" value={machineName}
+          onChange={(event) => setMachineName(event.target.value)} placeholder="e.g. 30 kW drive motor — Line 2" />
+
+        <div className={`motor-dropzone ${dragging ? 'dragging' : ''}`}
+          onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => { event.preventDefault(); setDragging(false); chooseFile(event.dataTransfer.files?.[0]) }}
+          onClick={() => inputRef.current?.click()} role="button" tabIndex={0}
+          onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') inputRef.current?.click() }}>
+          <input ref={inputRef} type="file" accept=".wav,.m4a,.mp3,.flac,.ogg,audio/*"
+            onChange={(event) => chooseFile(event.target.files?.[0])} hidden />
+          <div className="motor-upload-symbol">↑</div>
+          <strong>{file ? file.name : 'Drop an audio recording here'}</strong>
+          <span>{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB · Ready for analysis` : 'or click to browse WAV, M4A, MP3, FLAC or OGG'}</span>
+          {file && <button type="button" className="motor-clear-file" onClick={(event) => { event.stopPropagation(); setFile(null); setResult(null) }}>Remove file</button>}
+        </div>
+
+        {error && <div className="motor-error">{error}</div>}
+        <button className="motor-analyze-button" onClick={analyze} disabled={!file || busy}>
+          {busy ? <><span className="motor-spinner" /> Analyzing recording…</> : 'Run motor assessment →'}
+        </button>
+        <p className="motor-privacy-note">The selected recording is sent to your local ACOUSTIQ AI service at /api/analyze. It is not sent to a cloud AI provider.</p>
+      </section>
+
+      {result && (
+        <div className="motor-results">
+          <section className="motor-result-banner">
+            <div>
+              <span className="dash-eyebrow">ANALYSIS COMPLETE</span>
+              <h2>Acoustic assessment results</h2>
+              <p>{file?.name}</p>
+            </div>
+            <div className="motor-report-actions">
+              <button className="dash-secondary" onClick={exportReport}>Export JSON</button>
+              <button className="dash-secondary" onClick={() => window.print()}>Print report</button>
+            </div>
+          </section>
+
+          <section className="motor-metrics motor-metrics-pro">
+            <Metric label="RECORDING DURATION" value={`${number(duration)} s`} />
+            <Metric label="ANALYZED SEGMENTS" value={number(segments, 0)} />
+            <Metric label="SIGNATURE MEDIAN" value={number(median)} detail="Exploratory anomaly index" />
+            <Metric label="SIGNATURE P90" value={number(p90)} detail="90th percentile" />
+            <Metric label="TEMPORAL OCCUPANCY" value={`${number(occupancy)}%`} detail="Normalized band-RMS event occupancy" />
+            <Metric label="TEMPORAL EVENTS" value={number(temporal.event_count ?? events.length, 0)} />
+          </section>
+
+          <section className="motor-result-grid">
+            <article className="motor-result-card">
+              <span className="dash-eyebrow">EVIDENCE COMPARISON</span>
+              <h3>{typeof comparison === 'string' ? comparison : 'Evidence comparison returned'}</h3>
+              <p>These channels are compared with the current experimental healthy reference. This is not a universal pass/fail threshold.</p>
+              <div className="motor-evidence-row">
+                <span>Motor Signature elevated</span>
+                <strong>{elevatedMotor === undefined ? 'Not supplied' : elevatedMotor ? 'Yes' : 'No'}</strong>
+              </div>
+              <div className="motor-evidence-row">
+                <span>Temporal evidence elevated</span>
+                <strong>{elevatedTemporal === undefined ? 'Not supplied' : elevatedTemporal ? 'Yes' : 'No'}</strong>
+              </div>
+            </article>
+
+            <article className="motor-result-card">
+              <span className="dash-eyebrow">MEASURED ACOUSTIC FEATURES</span>
+              <h3>Feature profile</h3>
+              <div className="motor-feature-chart">
+                {Object.keys(features).length ? Object.entries(features).map(([key, value]) => (
+                  <FeatureBar key={key} label={key.replaceAll('_', ' ')} value={value}
+                    max={Math.max(...Object.values(features).map(Number).filter(Number.isFinite), 0.0001)} />
+                )) : <p className="dash-muted">No feature breakdown was returned.</p>}
+              </div>
+            </article>
+          </section>
+
+          <section className="motor-result-card motor-events-card">
+            <div className="motor-section-title">
+              <div><span className="dash-eyebrow">TEMPORAL ANALYSIS</span><h3>Detected events</h3></div>
+              <span className="motor-file-limit">{events.length} EVENTS</span>
+            </div>
+            {events.length ? (
+              <div className="motor-events-table-wrap">
+                <table className="dash-table">
+                  <thead><tr><th>#</th><th>Start (s)</th><th>End (s)</th><th>Duration (s)</th><th>Peak</th></tr></thead>
+                  <tbody>{events.map((event, index) => (
+                    <tr key={`${event.start ?? event.start_s ?? index}-${index}`}>
+                      <td>{index + 1}</td>
+                      <td>{number(event.start ?? event.start_s)}</td>
+                      <td>{number(event.end ?? event.end_s)}</td>
+                      <td>{number(event.duration ?? event.duration_s)}</td>
+                      <td>{number(event.peak ?? event.peak_value ?? event.peak_ratio, 4)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            ) : <p className="dash-muted">No individual event records were returned.</p>}
+          </section>
+
+          <section className="motor-result-card">
+            <span className="dash-eyebrow">INTERPRETATION</span>
+            <h3>Assessment report</h3>
+            <p className="motor-interpretation">{result.interpretation || result.report || result.summary || 'Assessment completed. Review the acoustic features and temporal evidence above.'}</p>
+            {Array.isArray(result.limitations) && result.limitations.length > 0 && (
+              <>
+                <h4>Analysis limitations</h4>
+                <ul className="motor-limitations">{result.limitations.map((item, index) => <li key={index}>{typeof item === 'string' ? item : JSON.stringify(item)}</li>)}</ul>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+
+      <section className="motor-result-card motor-history-card">
+        <div className="motor-section-title">
+          <div><span className="dash-eyebrow">LOCAL RECORDS</span><h2>Assessment history</h2></div>
+          <button className="dash-secondary" onClick={exportHistory} disabled={!history.length}>Export CSV</button>
+        </div>
+        {history.length ? (
+          <div className="motor-events-table-wrap">
+            <table className="dash-table">
+              <thead><tr><th>Date</th><th>Machine</th><th>Signature median</th><th>Occupancy</th><th>Events</th></tr></thead>
+              <tbody>{history.map((item) => (
+                <tr key={item.id}>
+                  <td>{new Date(item.createdAt).toLocaleString()}</td>
+                  <td>{item.machineName}</td>
+                  <td>{number(item.median)}</td>
+                  <td>{number(item.occupancy)}%</td>
+                  <td>{number(item.eventCount, 0)}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : <p className="dash-muted">Completed assessments will be saved in this browser. Audio files are not stored in assessment history.</p>}
+      </section>
+
+      <section className="dash-disclaimer">
+        <strong>Important engineering limitations</strong>
+        <ul>
+          <li>This is an experimental acoustic screening tool, not a confirmed fault diagnosis.</li>
+          <li>The current comparison dataset contains two healthy recordings and one faulty-labelled recording.</li>
+          <li>The faulty label has not been independently verified by inspection or vibration analysis.</li>
+          <li>No universal alarm threshold, sensitivity, specificity, false-alarm rate or generalization performance has been established.</li>
+          <li>The Motor Anomaly Index is exploratory, not a probability. Temporal occupancy is normalized band-RMS event occupancy, not raw energy occupancy.</li>
+        </ul>
+      </section>
+    </main>
+  )
+}
+
+
+
+===== C:\Development\ACOUSTIQ-AI\web\src\styles.css =====
+
+:root {
+  --bg: #070b10;
+  --panel: #0e151d;
+  --panel-2: #131d27;
+  --line: #1d2a36;
+  --text: #e6eef5;
+  --muted: #7d8d9c;
+  --accent: #19e3c4;
+  --ok: #19e3c4;
+  --warn: #ffb020;
+  --bad: #ff4d5f;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+  --ops-radius: 11px;
+  --ops-radius-small: 7px;
+  --ops-panel-border: var(--ac-border, rgba(140,165,180,.15));
+  --ops-panel-background: var(--panel, #111e2a);
+  --ops-text-muted: var(--muted, #91a0ae);
+  --ops-accent: var(--ac-accent, #23d9bd);
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(120% 70% at 50% -10%, #0f2a2b 0%, var(--bg) 55%) fixed, var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 0 16px;
+  width: 100%;
+  max-width: 1500px;
+  min-height: 100vh;
+  padding: 0 28px 100px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 8px;
+  min-height: 76px;
+  border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; letter-spacing: .2px; font-size: 19px; display: flex; align-items: center; gap: 10px;
+  font-weight: 800;
+  letter-spacing: .04em; }
+.logo { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--accent);
+  box-shadow: 0 0 14px rgba(25, 227, 196, .55), inset 0 0 8px rgba(25, 227, 196, .5); }
+select { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; max-width: 60%; }
+.screen { flex: 1; padding-bottom: 88px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto; }
+
+.stage { position: relative; margin: 4px -16px 0; height: 250px; overflow: hidden; }
+.stage::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, var(--bg) 0%, transparent 18%, transparent 80%, var(--bg) 100%); }
+.waterfall { width: 100%; }
+.stage-idle { height: 100%; perspective: 420px; }
+.grid-floor { position: absolute; left: -20%; right: -20%; bottom: -10%; height: 90%;
+  background-image: linear-gradient(rgba(25, 227, 196, .16) 1px, transparent 1px), linear-gradient(90deg, rgba(25, 227, 196, .16) 1px, transparent 1px);
+  background-size: 28px 28px; transform: rotateX(62deg); transform-origin: bottom;
+  mask-image: linear-gradient(0deg, #000 10%, transparent 90%); animation: drift 6s linear infinite; }
+@keyframes drift { to { background-position: 0 28px; } }
+
+.listen { position: relative; display: block; margin: -70px auto 0; width: 200px; height: 200px; border-radius: 50%;
+  border: none; background: transparent; cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent; }
+.listen:disabled { opacity: .6; }
+.listen-inner { position: absolute; inset: 22px; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 4px;
+  background: radial-gradient(circle at 50% 35%, #173a3a, #0b1418 70%); border: 1px solid rgba(25, 227, 196, .35);
+  box-shadow: 0 0 40px rgba(25, 227, 196, .25), inset 0 0 30px rgba(25, 227, 196, .12); }
+.listen-inner b { font-size: 22px; letter-spacing: .5px; }
+.steth { width: 38px; height: 38px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; }
+.pulse { position: absolute; inset: 22px; border-radius: 50%; border: 2px solid rgba(25, 227, 196, .5); animation: pulse 2.4s ease-out infinite; }
+.pulse.p2 { animation-delay: 1.2s; }
+.listen.on .pulse { animation-duration: 1.1s; border-color: rgba(255, 176, 32, .6); }
+@keyframes pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
+.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: rgba(255, 255, 255, .06); stroke-width: 4; }
+.ring-fill { fill: none; stroke: var(--warn); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .1s linear; }
+.hint { text-align: center; color: var(--muted); margin: 10px 12px 14px; min-height: 48px; }
+.hint b { color: var(--text); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: 13.5px; }
+.chip.sel { border-color: var(--accent); color: var(--accent); background: rgba(25, 227, 196, .08); }
+
+.card { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line);
+  border-radius: 18px; padding: 16px; margin: 12px 0; }
+.card.center { text-align: center; }
+.card h2 { margin: 4px 0 6px; font-size: 22px; }
+.card h3 { margin: 0 0 10px; font-size: 16px; }
+.card h4 { margin: 16px 0 6px; font-size: 13.5px; font-weight: 600; }
+.onboard { margin-top: 30px; }
+.row { display: flex; gap: 8px; margin: 12px 0; justify-content: center; }
+input { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.btn { background: var(--accent); color: #032320; border: none; border-radius: 12px; padding: 10px 16px; font-weight: 650; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid rgba(25, 227, 196, .45); }
+.btn:disabled { opacity: .5; }
+.link { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.error { color: var(--bad); text-align: center; }
+
+.dial { width: 250px; max-width: 80%; display: block; margin: 0 auto -8px; }
+.dial-track { fill: none; stroke: rgba(255, 255, 255, .05); stroke-width: 16; stroke-linecap: round; }
+.dial-zone { fill: none; stroke-width: 3; opacity: .45; }
+.dial-value { fill: none; stroke-width: 12; stroke-linecap: round; filter: drop-shadow(0 0 6px currentColor); }
+.dial-knob { stroke: var(--bg); stroke-width: 3; }
+.dial-num { font: 700 54px var(--mono); text-anchor: middle; }
+.dial-label { fill: var(--text); font-size: 17px; font-weight: 650; text-anchor: middle; }
+.dial-sub { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.dial-tick { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+.report { font-size: 15.5px; text-align: left; background: rgba(0, 0, 0, .25); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; margin: 14px 0 6px; }
+
+.rules { display: grid; gap: 7px; }
+.rule { display: grid; grid-template-columns: 150px 1fr 40px; align-items: center; gap: 10px; font-size: 13.5px; }
+.bar { height: 7px; background: rgba(255, 255, 255, .05); border-radius: 9px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 9px; transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+.rule .mono { text-align: right; color: var(--muted); }
+table.ev { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+.ev th { text-align: left; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--line); padding: 4px 0; }
+.ev td { padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .03); }
+.ev td:not(:first-child), .ev th:not(:first-child) { text-align: right; }
+.spectrum { width: 100%; display: block; }
+.legend { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin: 0 4px 0 8px; }
+.sw.now { background: var(--accent); }
+.sw.base { background: #8a99a8; }
+
+.history { width: 100%; }
+.history-line { fill: none; stroke: rgba(230, 238, 245, .55); stroke-width: 1.6; }
+.axis { fill: var(--muted); font-size: 9.5px; font-family: var(--mono); }
+.trend { margin: 0 0 8px; }
+.checks { list-style: none; margin: 10px 0 0; padding: 0; }
+.checks li { display: grid; grid-template-columns: 14px 1fr 36px auto; gap: 8px; align-items: center; padding: 7px 0;
+  border-top: 1px solid rgba(255, 255, 255, .04); font-size: 13.5px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; }
+.mrow { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, .04); }
+.tag { font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; color: var(--muted); }
+
+.tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 8px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(7, 11, 16, .86);
+  backdrop-filter: blur(12px); border-top: 1px solid var(--line); z-index: 5;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: rgba(7, 11, 16, .94);
+  border-top: 1px solid var(--line);
+  backdrop-filter: blur(16px); }
+.tabs button { flex: 1; max-width: 220px; background: none; border: 1px solid transparent; border-radius: 12px; padding: 9px; color: var(--muted); cursor: pointer;
+  min-width: 100px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+  font-weight: 650;
+  cursor: pointer; }
+.tabs button.on { color: var(--text); border-color: var(--line); background: var(--panel);
+  color: var(--accent);
+  border-color: rgba(25, 227, 196, .2);
+  background: rgba(25, 227, 196, .08); }
+.badge { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+
+/* ACOUSTIQ AI motor assessment prototype */
+.motor-screen { padding-top: 8px; }
+.motor-upload {
+  display: block;
+  padding: 15px;
+  margin: 14px 0;
+  border: 1px dashed rgba(25, 227, 196, .5);
+  border-radius: 12px;
+  background: rgba(25, 227, 196, .04);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.motor-upload input {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.motor-submit { width: 100%; }
+.motor-result-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.motor-result-heading h3 { margin-bottom: 3px; }
+.motor-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.motor-metric {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .16);
+}
+.motor-metric span,
+.motor-metric small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.motor-metric strong {
+  display: block;
+  margin: 5px 0;
+  font: 650 21px var(--mono);
+  overflow-wrap: anywhere;
+}
+.motor-metric small { font-size: 11px; }
+.motor-agreement {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(25, 227, 196, .05);
+  font-weight: 650;
+}
+.motor-evidence-row,
+.motor-feature {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, .05);
+}
+.motor-evidence-row strong,
+.motor-feature strong {
+  text-align: right;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.motor-feature { flex-wrap: wrap; }
+.motor-feature span { flex: 1 1 40%; }
+.motor-feature small {
+  flex-basis: 100%;
+  color: var(--muted);
+  text-align: right;
+}
+.motor-limitations {
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+.motor-limitations li { margin: 7px 0; }
+@media (max-width: 360px) {
+  .motor-metrics { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   ACOUSTIQ AI â€” INDUSTRIAL DASHBOARD
+   Additive styles: existing Stetho styles remain available.
+   ========================================================= */
+
+.industrial-dashboard,
+.industrial-motor-screen {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 30px 0 42px;
+  text-align: left;
+}
+
+.dash-welcome {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 8px 0 28px;
+}
+
+.dash-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.dash-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(25, 227, 196, .6);
+}
+
+.dash-welcome h1,
+.motor-heading h1 {
+  margin: 12px 0 8px;
+  color: var(--text);
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 750;
+  letter-spacing: -.045em;
+}
+
+.dash-welcome p,
+.motor-heading p {
+  max-width: 680px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.dash-primary,
+.dash-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid rgba(25, 227, 196, .28);
+  border-radius: 8px;
+  color: #04110f;
+  background: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.dash-primary:hover,
+.dash-secondary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.dash-secondary {
+  color: var(--accent);
+  background: rgba(25, 227, 196, .07);
+}
+
+.dash-primary:disabled,
+.dash-secondary:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.dash-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.dash-metric,
+.dash-panel,
+.motor-result-card,
+.motor-upload-pro {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(19, 29, 39, .96), rgba(12, 19, 27, .98));
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .12);
+}
+
+.dash-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 19px;
+}
+
+.dash-label,
+.dash-metric > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .11em;
+}
+
+.dash-metric > strong {
+  color: var(--text);
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+
+.dash-metric small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dash-warning-text {
+  color: var(--warn) !important;
+}
+
+.dash-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(330px, .8fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dash-panel {
+  padding: 22px;
+}
+
+.dash-panel-heading,
+.motor-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dash-panel-heading h2,
+.motor-section-title h2 {
+  margin: 7px 0 0;
+  color: var(--text);
+  font-size: 18px;
+  letter-spacing: -.025em;
+}
+
+.dash-text-button {
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.dash-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, .025);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.dash-status.success {
+  color: var(--ok);
+  border-color: rgba(25, 227, 196, .2);
+  background: rgba(25, 227, 196, .06);
+}
+
+.dash-status.warning {
+  color: var(--warn);
+  border-color: rgba(255, 176, 32, .24);
+  background: rgba(255, 176, 32, .06);
+}
+
+.dash-status.info {
+  color: #8bbcff;
+  border-color: rgba(139, 188, 255, .2);
+  background: rgba(139, 188, 255, .06);
+}
+
+.dash-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.dash-result-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dash-result-heading strong {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.dash-result-heading small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dash-result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 19px 0;
+}
+
+.dash-result-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dash-result-stats span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.dash-result-stats strong {
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.dash-feature-list {
+  margin: 0 0 17px;
+  border-top: 1px solid var(--line);
+}
+
+.dash-feature-row,
+.motor-evidence-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(29, 42, 54, .7);
+  font-size: 11px;
+}
+
+.dash-feature-row span,
+.motor-evidence-row span {
+  color: var(--muted);
+}
+
+.dash-feature-row strong,
+.motor-evidence-row strong {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.dash-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 245px;
+  padding: 18px 0;
+}
+
+.dash-empty.compact {
+  min-height: 170px;
+}
+
+.dash-empty-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(25, 227, 196, .2);
+  border-radius: 11px;
+  color: var(--accent);
+  background: rgba(25, 227, 196, .06);
+  font-size: 25px;
+}
+
+.dash-empty h3 {
+  margin: 15px 0 5px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.dash-empty p,
+.dash-muted {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dash-machine-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-machine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(29, 42, 54, .8);
+}
+
+.dash-machine:first-child {
+  padding-top: 0;
+}
+
+.dash-machine-icon {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--accent);
+  background: rgba(25, 227, 196, .05);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.dash-machine-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dash-machine-info strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-machine-info small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.dash-history-panel {
+  margin-bottom: 16px;
+}
+
+.dash-table-wrap,
+.motor-events-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dash-table th {
+  padding: 12px 13px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, .018);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.dash-table td {
+  padding: 13px;
+  border-top: 1px solid rgba(29, 42, 54, .75);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.dash-disclaimer {
+  padding: 17px 19px;
+  border: 1px solid rgba(255, 176, 32, .17);
+  border-radius: 10px;
+  background: rgba(255, 176, 32, .035);
+}
+
+.dash-disclaimer strong {
+  color: var(--warn);
+  font-size: 11px;
+}
+
+.dash-disclaimer p,
+.dash-disclaimer li {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.dash-disclaimer p {
+  margin: 7px 0 0;
+}
+
+.dash-disclaimer ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+
+/* Motor assessment workspace */
+
+.motor-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 23px;
+}
+
+.motor-version,
+.motor-file-limit {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+
+.motor-upload-pro {
+  padding: 23px;
+  margin-bottom: 20px;
+}
+
+.motor-section-title h2,
+.motor-section-title h3 {
+  margin: 7px 0 0;
+  color: var(--text);
+  font-size: 18px;
+}
+
+.motor-field-label {
+  display: block;
+  margin: 14px 0 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.motor-machine-input {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  color: var(--text);
+  background: rgba(0, 0, 0, .16);
+  font: inherit;
+  font-size: 12px;
+}
+
+.motor-machine-input:focus {
+  border-color: rgba(25, 227, 196, .5);
+}
+
+.motor-dropzone {
+  display: flex;
+  min-height: 185px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 20px;
+  border: 1px dashed #344654;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .12);
+ 

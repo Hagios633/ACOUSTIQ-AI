@@ -1,0 +1,103 @@
+ACOUSTIQ AI - FULL RECORDING TEMPORAL ANALYSIS
+============================================================
+
+Healthy-only thresholds:
+upper_1000_2500: 0.02122424
+high_2500_7500: 0.01539295
+
+RECORDING SUMMARY
+
+HEALTHY - good motor.m4a
+Band: upper_1000_2500
+Median RMS: 0.00594171
+P95 RMS: 0.00950755
+Maximum RMS: 0.01643116
+Event count: 0
+Total event duration: 0.000s
+Longest event: 0.000s
+Top 10% energy share: 0.2260
+
+HEALTHY - good motor.m4a
+Band: high_2500_7500
+Median RMS: 0.00532502
+P95 RMS: 0.00748576
+Maximum RMS: 0.03783251
+Event count: 1
+Total event duration: 0.400s
+Longest event: 0.400s
+Top 10% energy share: 0.3547
+
+HEALTHY - good motor1.m4a
+Band: upper_1000_2500
+Median RMS: 0.01563021
+P95 RMS: 0.01997933
+Maximum RMS: 0.02730425
+Event count: 2
+Total event duration: 1.500s
+Longest event: 1.275s
+Top 10% energy share: 0.2018
+
+HEALTHY - good motor1.m4a
+Band: high_2500_7500
+Median RMS: 0.00919691
+P95 RMS: 0.01169474
+Maximum RMS: 0.01618224
+Event count: 2
+Total event duration: 0.250s
+Longest event: 0.125s
+Top 10% energy share: 0.1985
+
+FAULTY - faulty_30kw_drive_bearing.m4a
+Band: upper_1000_2500
+Median RMS: 0.01882570
+P95 RMS: 0.02559551
+Maximum RMS: 0.03078004
+Event count: 25
+Total event duration: 12.300s
+Longest event: 4.525s
+Top 10% energy share: 0.1816
+
+FAULTY - faulty_30kw_drive_bearing.m4a
+Band: high_2500_7500
+Median RMS: 0.01120969
+P95 RMS: 0.01324885
+Maximum RMS: 0.01494745
+Event count: 0
+Total event duration: 0.000s
+Longest event: 0.000s
+Top 10% energy share: 0.1443
+
+DETECTED EVENTS
+HEALTHY | good motor.m4a | high_2500_7500 | 28.600s - 29.000s | duration=0.400s | peak=0.03783251
+HEALTHY | good motor1.m4a | upper_1000_2500 | 1.550s - 2.825s | duration=1.275s | peak=0.02580376
+HEALTHY | good motor1.m4a | upper_1000_2500 | 8.450s - 8.675s | duration=0.225s | peak=0.02730425
+HEALTHY | good motor1.m4a | high_2500_7500 | 2.575s - 2.700s | duration=0.125s | peak=0.01561581
+HEALTHY | good motor1.m4a | high_2500_7500 | 8.475s - 8.600s | duration=0.125s | peak=0.01618224
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 1.500s - 1.675s | duration=0.175s | peak=0.02510649
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 2.200s - 2.550s | duration=0.350s | peak=0.02347077
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 2.625s - 2.925s | duration=0.300s | peak=0.02455437
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 4.625s - 4.775s | duration=0.150s | peak=0.02337101
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 5.100s - 5.275s | duration=0.175s | peak=0.02403564
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 5.425s - 5.600s | duration=0.175s | peak=0.02641661
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 7.850s - 8.675s | duration=0.825s | peak=0.02791035
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 10.700s - 11.775s | duration=1.075s | peak=0.02571319
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 12.250s - 12.400s | duration=0.150s | peak=0.02225908
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 12.725s - 13.350s | duration=0.625s | peak=0.02390890
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 13.525s - 13.950s | duration=0.425s | peak=0.02456938
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 14.075s - 14.250s | duration=0.175s | peak=0.02420879
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 15.825s - 15.975s | duration=0.150s | peak=0.02404784
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 16.300s - 16.725s | duration=0.425s | peak=0.02777343
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 18.450s - 18.800s | duration=0.350s | peak=0.02525132
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 20.150s - 20.325s | duration=0.175s | peak=0.02338582
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 20.475s - 20.950s | duration=0.475s | peak=0.02620924
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 21.075s - 21.400s | duration=0.325s | peak=0.02494076
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 21.550s - 21.700s | duration=0.150s | peak=0.02314171
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 22.050s - 22.525s | duration=0.475s | peak=0.02604514
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 22.700s - 27.225s | duration=4.525s | peak=0.03078004
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 27.600s - 27.775s | duration=0.175s | peak=0.02357790
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 28.225s - 28.325s | duration=0.100s | peak=0.02138784
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 28.425s - 28.650s | duration=0.225s | peak=0.02216233
+FAULTY | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | 30.250s - 30.400s | duration=0.150s | peak=0.02365749
+
+LIMITATIONS
+Only three recordings are available. Thresholds are exploratory, not calibrated diagnostic limits. Acoustic events do not prove a mechanical defect or identify a bearing fault frequency.

@@ -1,0 +1,107 @@
+{
+  "healthy": {
+    "file": "healthy_30kw_motor.m4a",
+    "duration_seconds": 30.66,
+    "segments": 29,
+    "median_features": {
+      "rms": 0.09519773845554996,
+      "rms_db": -20.427467374315043,
+      "crest_factor": 4.198315342612667,
+      "raw_kurtosis": 3.009794708156594,
+      "spectral_centroid_hz": 992.7439597523414,
+      "low_20_250_pct": 20.640563990228536,
+      "mid_250_1000_pct": 54.64670581995645,
+      "upper_1k_2k5_pct": 14.758699283301082,
+      "high_2k5_7k5_pct": 8.994672552591084,
+      "hf_envelope_peak_hz": 139.6484375,
+      "hf_envelope_peak_ratio_db": 6.972114019005216
+    }
+  },
+  "faulty": {
+    "file": "faulty_30kw_drive_bearing.m4a",
+    "duration_seconds": 31.91,
+    "segments": 30,
+    "median_features": {
+      "rms": 0.08303297929033221,
+      "rms_db": -21.615005598322977,
+      "crest_factor": 4.184637668511168,
+      "raw_kurtosis": 3.132883568692746,
+      "spectral_centroid_hz": 604.2931318880073,
+      "low_20_250_pct": 41.89147001411565,
+      "mid_250_1000_pct": 40.60721256481236,
+      "upper_1k_2k5_pct": 13.122521484330917,
+      "high_2k5_7k5_pct": 4.25713233694791,
+      "hf_envelope_peak_hz": 54.6875,
+      "hf_envelope_peak_ratio_db": 7.112674670850954
+    }
+  },
+  "comparison": {
+    "rms": {
+      "healthy": 0.09519773845554996,
+      "faulty": 0.08303297929033221,
+      "difference": -0.012164759165217753,
+      "percent_change_vs_healthy": -12.778411927188547
+    },
+    "rms_db": {
+      "healthy": -20.427467374315043,
+      "faulty": -21.615005598322977,
+      "difference": -1.187538224007934,
+      "percent_change_vs_healthy": -5.813438358497212
+    },
+    "crest_factor": {
+      "healthy": 4.198315342612667,
+      "faulty": 4.184637668511168,
+      "difference": -0.013677674101499449,
+      "percent_change_vs_healthy": -0.3257895842809095
+    },
+    "raw_kurtosis": {
+      "healthy": 3.009794708156594,
+      "faulty": 3.132883568692746,
+      "difference": 0.12308886053615176,
+      "percent_change_vs_healthy": 4.089609839587361
+    },
+    "spectral_centroid_hz": {
+      "healthy": 992.7439597523414,
+      "faulty": 604.2931318880073,
+      "difference": -388.4508278643341,
+      "percent_change_vs_healthy": -39.12900441733641
+    },
+    "low_20_250_pct": {
+      "healthy": 20.640563990228536,
+      "faulty": 41.89147001411565,
+      "difference": 21.25090602388711,
+      "percent_change_vs_healthy": 102.95700269598989
+    },
+    "mid_250_1000_pct": {
+      "healthy": 54.64670581995645,
+      "faulty": 40.60721256481236,
+      "difference": -14.039493255144095,
+      "percent_change_vs_healthy": -25.69138074196049
+    },
+    "upper_1k_2k5_pct": {
+      "healthy": 14.758699283301082,
+      "faulty": 13.122521484330917,
+      "difference": -1.6361777989701647,
+      "percent_change_vs_healthy": -11.086192404648008
+    },
+    "high_2k5_7k5_pct": {
+      "healthy": 8.994672552591084,
+      "faulty": 4.25713233694791,
+      "difference": -4.737540215643174,
+      "percent_change_vs_healthy": -52.67051343940739
+    },
+    "hf_envelope_peak_hz": {
+      "healthy": 139.6484375,
+      "faulty": 54.6875,
+      "difference": -84.9609375,
+      "percent_change_vs_healthy": -60.83916083916085
+    },
+    "hf_envelope_peak_ratio_db": {
+      "healthy": 6.972114019005216,
+      "faulty": 7.112674670850954,
+      "difference": 0.14056065184573718,
+      "percent_change_vs_healthy": 2.016040636492523
+    }
+  },
+  "interpretation": "Comparative acoustic measurements only. These two recordings do not establish a validated bearing diagnosis or a trained classifier. Recording position, gain, speed, load and other machinery can affect the measurements."
+}

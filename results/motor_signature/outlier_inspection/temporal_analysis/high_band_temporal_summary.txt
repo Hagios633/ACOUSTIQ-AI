@@ -1,0 +1,98 @@
+ACOUSTIQ AI - HIGH-BAND TRANSIENT INSPECTION
+=======================================================
+
+Sample rate: 16000 Hz
+Window length: 100 ms
+Hop length: 25 ms
+
+SELECTED RECORDINGS
+-------------------------------------------------------
+HEALTHY | good motor.m4a | segment 27 | 27.0-29.0s
+HEALTHY | good motor1.m4a | segment 28 | 28.0-30.0s
+FAULTY | faulty_30kw_drive_bearing.m4a | segment 0 | 0.0-2.0s
+
+TEMPORAL ENERGY SUMMARY
+-------------------------------------------------------
+
+HEALTHY - good motor.m4a
+Band: upper_1000_2500 (1000-2500 Hz)
+Window count: 77
+Median RMS: 0.00808822
+P90 RMS: 0.01267665
+P95 RMS: 0.01344328
+Maximum RMS: 0.01498757
+Coefficient of variation: 0.2328
+Maximum / median RMS: 1.8530
+Top 10% windows' share of band energy: 23.86%
+
+HEALTHY - good motor.m4a
+Band: high_2500_7500 (2500-7500 Hz)
+Window count: 77
+Median RMS: 0.00619692
+P90 RMS: 0.03413078
+P95 RMS: 0.04417175
+Maximum RMS: 0.05350368
+Coefficient of variation: 1.1087
+Maximum / median RMS: 8.6339
+Top 10% windows' share of band energy: 72.23%
+
+HEALTHY - good motor1.m4a
+Band: upper_1000_2500 (1000-2500 Hz)
+Window count: 77
+Median RMS: 0.00785453
+P90 RMS: 0.00890275
+P95 RMS: 0.00912991
+Maximum RMS: 0.00947891
+Coefficient of variation: 0.1063
+Maximum / median RMS: 1.2068
+Top 10% windows' share of band energy: 14.04%
+
+HEALTHY - good motor1.m4a
+Band: high_2500_7500 (2500-7500 Hz)
+Window count: 77
+Median RMS: 0.00495799
+P90 RMS: 0.00554068
+P95 RMS: 0.00562796
+Maximum RMS: 0.00588445
+Coefficient of variation: 0.0867
+Maximum / median RMS: 1.1869
+Top 10% windows' share of band energy: 13.51%
+
+FAULTY - faulty_30kw_drive_bearing.m4a
+Band: upper_1000_2500 (1000-2500 Hz)
+Window count: 77
+Median RMS: 0.01545987
+P90 RMS: 0.02561695
+P95 RMS: 0.02846047
+Maximum RMS: 0.03550582
+Coefficient of variation: 0.6100
+Maximum / median RMS: 2.2966
+Top 10% windows' share of band energy: 31.70%
+
+FAULTY - faulty_30kw_drive_bearing.m4a
+Band: high_2500_7500 (2500-7500 Hz)
+Window count: 77
+Median RMS: 0.00990228
+P90 RMS: 0.01318892
+P95 RMS: 0.01447251
+Maximum RMS: 0.01539466
+Coefficient of variation: 0.4998
+Maximum / median RMS: 1.5547
+Top 10% windows' share of band energy: 22.35%
+
+INTERPRETATION NOTES
+-------------------------------------------------------
+High top-10% energy concentration suggests that a small
+number of windows carry much of the band's energy.
+Lower concentration suggests more distributed energy.
+
+A high maximum-to-median ratio indicates peaks relative
+to typical window levels. It does not prove a mechanical
+impact or bearing defect.
+
+The 100 ms windows track energy changes over time.
+They are not intended to resolve narrow frequency lines
+or identify bearing characteristic frequencies.
+
+This is exploratory analysis of three selected segments.
+It is not a calibrated fault diagnosis.

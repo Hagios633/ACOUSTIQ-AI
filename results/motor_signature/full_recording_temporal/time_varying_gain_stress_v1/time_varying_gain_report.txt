@@ -1,0 +1,188 @@
+ACOUSTIQ AI - TIME-VARYING GAIN STRESS VALIDATION V1
+==============================================================================
+
+METHOD
+------------------------------------------------------------------------------
+Original recordings decoded to mono at 16 kHz.
+Candidate bands: 1000-1250 Hz and 1000-1500 Hz.
+Broadband reference: 20-7500 Hz.
+Fourth-order Butterworth bandpass filters.
+Window size: 100 ms.
+Hop size: 25 ms.
+Raw metric: candidate band RMS.
+Normalized metric: candidate band RMS / broadband RMS.
+Gain profiles:
+  Original: constant 0 dB.
+  Slow drift: sinusoidal +/- 6 dB at 0.08 Hz.
+  Slow drift: sinusoidal +/- 12 dB at 0.05 Hz.
+  Stepped gain: alternating -6 dB and +6 dB with 0.5-second ramps.
+Thresholds calculated from original healthy recordings only.
+Threshold factors: 1.00 and 1.25.
+
+INTERPRETATION
+------------------------------------------------------------------------------
+This is a synthetic time-varying gain stress test.
+It is not a recording from an actual microphone AGC system.
+Time-varying gain can alter spectral ratios through modulation
+and interactions with the analysis filters and window boundaries.
+A stable normalized feature under this test would be encouraging,
+but would not prove resistance to real microphone AGC.
+
+LIMITATIONS
+------------------------------------------------------------------------------
+Only two healthy recordings and one faulty recording are available.
+The gain profiles are simulated rather than measured from the camera.
+No specific mechanical fault is diagnosed.
+Results are exploratory, not validated alarm thresholds.
+
+NORMALIZED THRESHOLD SUMMARY
+------------------------------------------------------------------------------
+        band              metric baseline_recording  threshold_factor  threshold                test_recording condition     gain_profile  windows_above_threshold  windows_above_threshold_percent  median_window_value  maximum_window_value
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037                good motor.m4a   healthy         original                       44                         3.421462             0.108757              0.310431
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037                good motor.m4a   healthy   slow_drift_6db                       44                         3.421462             0.108632              0.310286
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037                good motor.m4a   healthy  slow_drift_12db                       44                         3.421462             0.108806              0.310282
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037                good motor.m4a   healthy stepped_gain_6db                       44                         3.421462             0.108831              0.310431
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037               good motor1.m4a   healthy         original                       36                         2.810304             0.124827              0.295804
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037               good motor1.m4a   healthy   slow_drift_6db                       36                         2.810304             0.124818              0.295797
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037               good motor1.m4a   healthy  slow_drift_12db                       36                         2.810304             0.124587              0.295797
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037               good motor1.m4a   healthy stepped_gain_6db                       36                         2.810304             0.124827              0.295804
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037 faulty_30kw_drive_bearing.m4a    faulty         original                     1186                        93.165750             0.271726              0.473951
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037 faulty_30kw_drive_bearing.m4a    faulty   slow_drift_6db                     1185                        93.087196             0.271733              0.474706
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037 faulty_30kw_drive_bearing.m4a    faulty  slow_drift_12db                     1185                        93.087196             0.271624              0.474121
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00   0.189037 faulty_30kw_drive_bearing.m4a    faulty stepped_gain_6db                     1185                        93.087196             0.271726              0.473951
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296                good motor.m4a   healthy         original                        7                         0.544323             0.108757              0.310431
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296                good motor.m4a   healthy   slow_drift_6db                        6                         0.466563             0.108632              0.310286
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296                good motor.m4a   healthy  slow_drift_12db                        6                         0.466563             0.108806              0.310282
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296                good motor.m4a   healthy stepped_gain_6db                        7                         0.544323             0.108831              0.310431
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296               good motor1.m4a   healthy         original                       10                         0.780640             0.124827              0.295804
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296               good motor1.m4a   healthy   slow_drift_6db                       10                         0.780640             0.124818              0.295797
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296               good motor1.m4a   healthy  slow_drift_12db                       10                         0.780640             0.124587              0.295797
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296               good motor1.m4a   healthy stepped_gain_6db                       10                         0.780640             0.124827              0.295804
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296 faulty_30kw_drive_bearing.m4a    faulty         original                      937                        73.605656             0.271726              0.473951
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296 faulty_30kw_drive_bearing.m4a    faulty   slow_drift_6db                      938                        73.684211             0.271733              0.474706
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296 faulty_30kw_drive_bearing.m4a    faulty  slow_drift_12db                      938                        73.684211             0.271624              0.474121
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25   0.236296 faulty_30kw_drive_bearing.m4a    faulty stepped_gain_6db                      937                        73.605656             0.271726              0.473951
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520                good motor.m4a   healthy         original                       11                         0.855365             0.108757              0.310431
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520                good motor.m4a   healthy   slow_drift_6db                       11                         0.855365             0.108632              0.310286
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520                good motor.m4a   healthy  slow_drift_12db                       11                         0.855365             0.108806              0.310282
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520                good motor.m4a   healthy stepped_gain_6db                       11                         0.855365             0.108831              0.310431
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520               good motor1.m4a   healthy         original                       11                         0.858704             0.124827              0.295804
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520               good motor1.m4a   healthy   slow_drift_6db                       11                         0.858704             0.124818              0.295797
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520               good motor1.m4a   healthy  slow_drift_12db                       11                         0.858704             0.124587              0.295797
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520               good motor1.m4a   healthy stepped_gain_6db                       11                         0.858704             0.124827              0.295804
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520 faulty_30kw_drive_bearing.m4a    faulty         original                     1009                        79.261587             0.271726              0.473951
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520 faulty_30kw_drive_bearing.m4a    faulty   slow_drift_6db                     1008                        79.183032             0.271733              0.474706
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520 faulty_30kw_drive_bearing.m4a    faulty  slow_drift_12db                     1008                        79.183032             0.271624              0.474121
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00   0.224520 faulty_30kw_drive_bearing.m4a    faulty stepped_gain_6db                     1010                        79.340141             0.271726              0.473951
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650                good motor.m4a   healthy         original                        4                         0.311042             0.108757              0.310431
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650                good motor.m4a   healthy   slow_drift_6db                        4                         0.311042             0.108632              0.310286
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650                good motor.m4a   healthy  slow_drift_12db                        4                         0.311042             0.108806              0.310282
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650                good motor.m4a   healthy stepped_gain_6db                        4                         0.311042             0.108831              0.310431
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650               good motor1.m4a   healthy         original                        3                         0.234192             0.124827              0.295804
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650               good motor1.m4a   healthy   slow_drift_6db                        3                         0.234192             0.124818              0.295797
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650               good motor1.m4a   healthy  slow_drift_12db                        3                         0.234192             0.124587              0.295797
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650               good motor1.m4a   healthy stepped_gain_6db                        3                         0.234192             0.124827              0.295804
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650 faulty_30kw_drive_bearing.m4a    faulty         original                      559                        43.912019             0.271726              0.473951
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650 faulty_30kw_drive_bearing.m4a    faulty   slow_drift_6db                      559                        43.912019             0.271733              0.474706
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650 faulty_30kw_drive_bearing.m4a    faulty  slow_drift_12db                      560                        43.990573             0.271624              0.474121
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25   0.280650 faulty_30kw_drive_bearing.m4a    faulty stepped_gain_6db                      561                        44.069128             0.271726              0.473951
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580                good motor.m4a   healthy         original                       50                         3.888025             0.115702              0.391446
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580                good motor.m4a   healthy   slow_drift_6db                       50                         3.888025             0.115727              0.390771
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580                good motor.m4a   healthy  slow_drift_12db                       50                         3.888025             0.115598              0.390806
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580                good motor.m4a   healthy stepped_gain_6db                       50                         3.888025             0.115771              0.391446
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580               good motor1.m4a   healthy         original                      501                        39.110070             0.195448              0.303881
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580               good motor1.m4a   healthy   slow_drift_6db                      499                        38.953942             0.195507              0.303971
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580               good motor1.m4a   healthy  slow_drift_12db                      499                        38.953942             0.195344              0.303733
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580               good motor1.m4a   healthy stepped_gain_6db                      502                        39.188134             0.195493              0.303881
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580 faulty_30kw_drive_bearing.m4a    faulty         original                     1223                        96.072270             0.300402              0.501010
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580 faulty_30kw_drive_bearing.m4a    faulty   slow_drift_6db                     1224                        96.150825             0.300001              0.500585
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580 faulty_30kw_drive_bearing.m4a    faulty  slow_drift_12db                     1223                        96.072270             0.300813              0.501581
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00   0.205580 faulty_30kw_drive_bearing.m4a    faulty stepped_gain_6db                     1223                        96.072270             0.300305              0.501010
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976                good motor.m4a   healthy         original                       11                         0.855365             0.115702              0.391446
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976                good motor.m4a   healthy   slow_drift_6db                       11                         0.855365             0.115727              0.390771
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976                good motor.m4a   healthy  slow_drift_12db                       11                         0.855365             0.115598              0.390806
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976                good motor.m4a   healthy stepped_gain_6db                       11                         0.855365             0.115771              0.391446
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976               good motor1.m4a   healthy         original                       53                         4.137393             0.195448              0.303881
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976               good motor1.m4a   healthy   slow_drift_6db                       52                         4.059329             0.195507              0.303971
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976               good motor1.m4a   healthy  slow_drift_12db                       51                         3.981265             0.195344              0.303733
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976               good motor1.m4a   healthy stepped_gain_6db                       53                         4.137393             0.195493              0.303881
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976 faulty_30kw_drive_bearing.m4a    faulty         original                     1002                        78.711705             0.300402              0.501010
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976 faulty_30kw_drive_bearing.m4a    faulty   slow_drift_6db                     1003                        78.790259             0.300001              0.500585
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976 faulty_30kw_drive_bearing.m4a    faulty  slow_drift_12db                     1002                        78.711705             0.300813              0.501581
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25   0.256976 faulty_30kw_drive_bearing.m4a    faulty stepped_gain_6db                     1001                        78.633150             0.300305              0.501010
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128                good motor.m4a   healthy         original                        4                         0.311042             0.115702              0.391446
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128                good motor.m4a   healthy   slow_drift_6db                        4                         0.311042             0.115727              0.390771
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128                good motor.m4a   healthy  slow_drift_12db                        4                         0.311042             0.115598              0.390806
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128                good motor.m4a   healthy stepped_gain_6db                        4                         0.311042             0.115771              0.391446
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128               good motor1.m4a   healthy         original                        0                         0.000000             0.195448              0.303881
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128               good motor1.m4a   healthy   slow_drift_6db                        0                         0.000000             0.195507              0.303971
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128               good motor1.m4a   healthy  slow_drift_12db                        0                         0.000000             0.195344              0.303733
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128               good motor1.m4a   healthy stepped_gain_6db                        0                         0.000000             0.195493              0.303881
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128 faulty_30kw_drive_bearing.m4a    faulty         original                      454                        35.663786             0.300402              0.501010
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128 faulty_30kw_drive_bearing.m4a    faulty   slow_drift_6db                      458                        35.978005             0.300001              0.500585
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128 faulty_30kw_drive_bearing.m4a    faulty  slow_drift_12db                      451                        35.428123             0.300813              0.501581
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00   0.321128 faulty_30kw_drive_bearing.m4a    faulty stepped_gain_6db                      455                        35.742341             0.300305              0.501010
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409                good motor.m4a   healthy         original                        0                         0.000000             0.115702              0.391446
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409                good motor.m4a   healthy   slow_drift_6db                        0                         0.000000             0.115727              0.390771
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409                good motor.m4a   healthy  slow_drift_12db                        0                         0.000000             0.115598              0.390806
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409                good motor.m4a   healthy stepped_gain_6db                        0                         0.000000             0.115771              0.391446
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409               good motor1.m4a   healthy         original                        0                         0.000000             0.195448              0.303881
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409               good motor1.m4a   healthy   slow_drift_6db                        0                         0.000000             0.195507              0.303971
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409               good motor1.m4a   healthy  slow_drift_12db                        0                         0.000000             0.195344              0.303733
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409               good motor1.m4a   healthy stepped_gain_6db                        0                         0.000000             0.195493              0.303881
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409 faulty_30kw_drive_bearing.m4a    faulty         original                       57                         4.477612             0.300402              0.501010
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409 faulty_30kw_drive_bearing.m4a    faulty   slow_drift_6db                       58                         4.556167             0.300001              0.500585
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409 faulty_30kw_drive_bearing.m4a    faulty  slow_drift_12db                       56                         4.399057             0.300813              0.501581
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25   0.401409 faulty_30kw_drive_bearing.m4a    faulty stepped_gain_6db                       57                         4.477612             0.300305              0.501010
+
+FEATURE INVARIANCE SUMMARY
+------------------------------------------------------------------------------
+                    recording condition         band              metric     gain_profile  mean_absolute_difference  median_absolute_difference  p95_absolute_difference  maximum_absolute_difference  p95_relative_difference_percent
+               good motor.m4a   healthy 1000_1250_hz        raw_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+               good motor.m4a   healthy 1000_1250_hz        raw_band_rms   slow_drift_6db                  0.002272                1.946480e-03                 0.005400                     0.007890                        98.210397
+               good motor.m4a   healthy 1000_1250_hz        raw_band_rms  slow_drift_12db                  0.005710                3.513302e-03                 0.015251                     0.019275                       293.635489
+               good motor.m4a   healthy 1000_1250_hz        raw_band_rms stepped_gain_6db                  0.003133                2.772636e-03                 0.005425                     0.009782                        99.526231
+               good motor.m4a   healthy 1000_1250_hz normalized_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+               good motor.m4a   healthy 1000_1250_hz normalized_band_rms   slow_drift_6db                  0.000166                1.071634e-04                 0.000500                     0.001361                         0.426386
+               good motor.m4a   healthy 1000_1250_hz normalized_band_rms  slow_drift_12db                  0.000212                1.447536e-04                 0.000644                     0.001493                         0.542076
+               good motor.m4a   healthy 1000_1250_hz normalized_band_rms stepped_gain_6db                  0.000172                1.020017e-15                 0.001375                     0.006598                         1.259096
+               good motor.m4a   healthy 1000_1500_hz        raw_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+               good motor.m4a   healthy 1000_1500_hz        raw_band_rms   slow_drift_6db                  0.002466                2.102032e-03                 0.005916                     0.008159                        98.214231
+               good motor.m4a   healthy 1000_1500_hz        raw_band_rms  slow_drift_12db                  0.006254                3.768256e-03                 0.017542                     0.021102                       293.654908
+               good motor.m4a   healthy 1000_1500_hz        raw_band_rms stepped_gain_6db                  0.003427                3.126537e-03                 0.005859                     0.011771                        99.526231
+               good motor.m4a   healthy 1000_1500_hz normalized_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+               good motor.m4a   healthy 1000_1500_hz normalized_band_rms   slow_drift_6db                  0.000161                9.917265e-05                 0.000497                     0.001574                         0.385111
+               good motor.m4a   healthy 1000_1500_hz normalized_band_rms  slow_drift_12db                  0.000203                1.371133e-04                 0.000611                     0.001725                         0.479891
+               good motor.m4a   healthy 1000_1500_hz normalized_band_rms stepped_gain_6db                  0.000171                1.110223e-15                 0.001219                     0.006558                         1.112876
+              good motor1.m4a   healthy 1000_1250_hz        raw_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+              good motor1.m4a   healthy 1000_1250_hz        raw_band_rms   slow_drift_6db                  0.003722                3.307510e-03                 0.009066                     0.014073                        98.235374
+              good motor1.m4a   healthy 1000_1250_hz        raw_band_rms  slow_drift_12db                  0.009308                5.967379e-03                 0.023905                     0.032183                       293.615522
+              good motor1.m4a   healthy 1000_1250_hz        raw_band_rms stepped_gain_6db                  0.005500                4.573420e-03                 0.010769                     0.015347                        99.526231
+              good motor1.m4a   healthy 1000_1250_hz normalized_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+              good motor1.m4a   healthy 1000_1250_hz normalized_band_rms   slow_drift_6db                  0.000146                1.019454e-04                 0.000451                     0.000983                         0.360990
+              good motor1.m4a   healthy 1000_1250_hz normalized_band_rms  slow_drift_12db                  0.000191                1.233177e-04                 0.000602                     0.001302                         0.484579
+              good motor1.m4a   healthy 1000_1250_hz normalized_band_rms stepped_gain_6db                  0.000142                1.096345e-15                 0.001150                     0.005817                         1.046818
+              good motor1.m4a   healthy 1000_1500_hz        raw_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+              good motor1.m4a   healthy 1000_1500_hz        raw_band_rms   slow_drift_6db                  0.005534                4.714454e-03                 0.013905                     0.018992                        98.218213
+              good motor1.m4a   healthy 1000_1500_hz        raw_band_rms  slow_drift_12db                  0.014107                9.384334e-03                 0.037723                     0.044043                       293.738592
+              good motor1.m4a   healthy 1000_1500_hz        raw_band_rms stepped_gain_6db                  0.008199                6.917049e-03                 0.015090                     0.020076                        99.526231
+              good motor1.m4a   healthy 1000_1500_hz normalized_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+              good motor1.m4a   healthy 1000_1500_hz normalized_band_rms   slow_drift_6db                  0.000171                1.236010e-04                 0.000499                     0.001144                         0.300337
+              good motor1.m4a   healthy 1000_1500_hz normalized_band_rms  slow_drift_12db                  0.000218                1.542820e-04                 0.000631                     0.001591                         0.410264
+              good motor1.m4a   healthy 1000_1500_hz normalized_band_rms stepped_gain_6db                  0.000185                1.582068e-15                 0.001518                     0.007508                         1.016854
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz        raw_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz        raw_band_rms   slow_drift_6db                  0.007851                7.262341e-03                 0.017690                     0.024211                        98.212428
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz        raw_band_rms  slow_drift_12db                  0.019738                1.304091e-02                 0.052082                     0.080104                       293.815699
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz        raw_band_rms stepped_gain_6db                  0.010859                9.470662e-03                 0.020549                     0.026789                        99.526231
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz normalized_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz normalized_band_rms   slow_drift_6db                  0.000430                2.973123e-04                 0.001284                     0.002471                         0.460062
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz normalized_band_rms  slow_drift_12db                  0.000543                3.875817e-04                 0.001673                     0.003031                         0.596097
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz normalized_band_rms stepped_gain_6db                  0.000447                1.998401e-15                 0.003195                     0.016658                         1.150390
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz        raw_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz        raw_band_rms   slow_drift_6db                  0.008581                7.946486e-03                 0.018699                     0.024607                        98.213051
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz        raw_band_rms  slow_drift_12db                  0.022038                1.399248e-02                 0.058939                     0.080639                       293.816416
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz        raw_band_rms stepped_gain_6db                  0.011936                1.042743e-02                 0.022005                     0.027227                        99.526231
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz normalized_band_rms         original                  0.000000                0.000000e+00                 0.000000                     0.000000                         0.000000
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz normalized_band_rms   slow_drift_6db                  0.000393                2.503024e-04                 0.001191                     0.002253                         0.388814
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz normalized_band_rms  slow_drift_12db                  0.000501                3.352475e-04                 0.001542                     0.002884                         0.508134
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz normalized_band_rms stepped_gain_6db                  0.000416                2.275957e-15                 0.002997                     0.016137                         1.047966

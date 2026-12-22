@@ -1,0 +1,77 @@
+ACOUSTIQ AI - MOTOR THRESHOLD SENSITIVITY ANALYSIS V1
+======================================================================
+
+METHOD
+----------------------------------------------------------------------
+The original healthy-only median + 3*MAD threshold is calculated.
+Threshold multipliers tested: 0.75x, 1.00x, 1.25x, 1.50x, 2.00x.
+The original detector's event grouping and duration logic is reused.
+No existing detector or Motor Signature V1.1 files are modified.
+
+BASELINE THRESHOLDS
+----------------------------------------------------------------------
+upper_1000_2500: 0.0212242374
+high_2500_7500: 0.0153929490
+
+UPPER-BAND FAULTY VS HEALTHY COMPARISON
+----------------------------------------------------------------------
+ threshold_factor  faulty_event_count  maximum_healthy_event_count  event_count_ratio  faulty_total_duration_seconds  maximum_healthy_total_duration_seconds  duration_ratio
+             0.75                   6                           23            0.26087                         28.325                                   17.35        1.632565
+             1.00                  25                            2           12.50000                         12.300                                    1.50        8.200000
+             1.25                   9                            0                NaN                          1.900                                    0.00             NaN
+             1.50                   0                            0                NaN                          0.000                                    0.00             NaN
+             2.00                   0                            0                NaN                          0.000                                    0.00             NaN
+
+DETAILED RECORDING RESULTS
+----------------------------------------------------------------------
+
+THRESHOLD FACTOR: 0.75x
+--------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=6 | duration=28.325s | occupancy=88.793% | longest=18.925s
+healthy | good motor.m4a | upper_1000_2500 | events=1 | duration=0.100s | occupancy=0.310% | longest=0.100s
+healthy | good motor1.m4a | upper_1000_2500 | events=23 | duration=17.350s | occupancy=54.050% | longest=2.400s
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=45 | duration=18.850s | occupancy=59.091% | longest=1.475s
+healthy | good motor.m4a | high_2500_7500 | events=1 | duration=0.450s | occupancy=1.396% | longest=0.450s
+healthy | good motor1.m4a | high_2500_7500 | events=4 | duration=2.050s | occupancy=6.386% | longest=1.350s
+
+THRESHOLD FACTOR: 1.00x
+--------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=25 | duration=12.300s | occupancy=38.558% | longest=4.525s
+healthy | good motor.m4a | upper_1000_2500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor1.m4a | upper_1000_2500 | events=2 | duration=1.500s | occupancy=4.673% | longest=1.275s
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor.m4a | high_2500_7500 | events=1 | duration=0.400s | occupancy=1.241% | longest=0.400s
+healthy | good motor1.m4a | high_2500_7500 | events=2 | duration=0.250s | occupancy=0.779% | longest=0.125s
+
+THRESHOLD FACTOR: 1.25x
+--------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=9 | duration=1.900s | occupancy=5.956% | longest=0.475s
+healthy | good motor.m4a | upper_1000_2500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor1.m4a | upper_1000_2500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor.m4a | high_2500_7500 | events=1 | duration=0.350s | occupancy=1.086% | longest=0.350s
+healthy | good motor1.m4a | high_2500_7500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+
+THRESHOLD FACTOR: 1.50x
+--------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor.m4a | upper_1000_2500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor1.m4a | upper_1000_2500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor.m4a | high_2500_7500 | events=1 | duration=0.275s | occupancy=0.853% | longest=0.275s
+healthy | good motor1.m4a | high_2500_7500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+
+THRESHOLD FACTOR: 2.00x
+--------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor.m4a | upper_1000_2500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor1.m4a | upper_1000_2500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+healthy | good motor.m4a | high_2500_7500 | events=1 | duration=0.175s | occupancy=0.543% | longest=0.175s
+healthy | good motor1.m4a | high_2500_7500 | events=0 | duration=0.000s | occupancy=0.000% | longest=0.000s
+
+LIMITATIONS
+----------------------------------------------------------------------
+Only two healthy recordings and one faulty recording are available.
+This is threshold robustness testing, not independent validation.
+A stable separation does not establish a bearing-specific diagnosis.

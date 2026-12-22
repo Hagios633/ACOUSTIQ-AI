@@ -1,0 +1,64 @@
+ACOUSTIQ AI - INTEGRATED MOTOR ASSESSMENT V1.1
+==========================================================
+
+STATUS: EXPERIMENTAL RESEARCH PROTOTYPE
+
+DATASET
+Two healthy recordings and one faulty-labelled recording.
+Healthy recordings form the exploratory reference set.
+This is not a validated diagnostic or failure probability.
+Recording gain mode remains unconfirmed.
+
+MOTOR SIGNATURE METHOD
+Original Motor Signature V1.1 feature definitions and weights.
+Original-scenario segments only.
+Healthy baseline calculated using original V1.1 logic.
+Individual segments scored before recording aggregation.
+Recording score is the median individual segment score.
+Anomaly index is an exploratory relative score, not a probability.
+
+TEMPORAL METHOD
+Normalized 1,000-1,250 Hz RMS / 20-7,500 Hz RMS.
+100 ms windows, 25 ms hop, fourth-order Butterworth.
+Threshold: pooled healthy median + 3 robust sigma.
+
+EVIDENCE COMPARISON
+Each channel is compared with the maximum observed healthy value.
+This is an exploratory comparison, not a validated alarm threshold.
+
+RESULTS
+
+Recording: faulty_30kw_drive_bearing.m4a
+Condition: faulty
+Original segments: 30
+Motor Signature median anomaly index: 98.403
+Motor Signature 90th percentile: 111.043
+Temporal events: 12
+Temporal occupancy: 93.244%
+Evidence comparison: Both evidence channels elevated
+
+Recording: good motor.m4a
+Condition: healthy
+Original segments: 31
+Motor Signature median anomaly index: 5.267
+Motor Signature 90th percentile: 29.331
+Temporal events: 2
+Temporal occupancy: 1.788%
+Evidence comparison: Neither evidence channel elevated
+
+Recording: good motor1.m4a
+Condition: healthy
+Original segments: 31
+Motor Signature median anomaly index: 15.155
+Motor Signature 90th percentile: 42.884
+Temporal events: 2
+Temporal occupancy: 1.561%
+Evidence comparison: Neither evidence channel elevated
+
+LIMITATIONS
+Only two healthy and one faulty-labelled original recordings exist.
+No general operating threshold has been validated.
+No specific failed component is diagnosed.
+Bearing geometry and verified motor speed are unavailable.
+Recording gain mode remains unconfirmed.
+Results must not be used alone for maintenance or safety decisions.

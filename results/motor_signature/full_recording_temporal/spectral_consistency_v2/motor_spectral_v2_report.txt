@@ -1,0 +1,69 @@
+ACOUSTIQ AI - MOTOR EVENT SPECTRAL CONSISTENCY V2
+========================================================================
+
+METHOD
+------------------------------------------------------------------------
+Original faulty M4A decoded to mono at 16 kHz.
+The existing 1.25x threshold event list was used unchanged.
+Each event was compared with equal-duration audio before and after it.
+Control windows overlapping any selected detected event were rejected.
+Paired differences were calculated only for accepted clean controls.
+Positive delta means the event metric is higher than its control.
+
+DATA COUNTS
+------------------------------------------------------------------------
+Selected events: 9
+Events with valid spectral measurements: 9
+Accepted clean control windows: 14
+Rejected overlapping controls: 4
+Unavailable or insufficient controls: 0
+Valid paired metric comparisons: 70
+
+EVENT DOMINANT FREQUENCIES
+------------------------------------------------------------------------
+Event 1: 8.075-8.200s | dominant=1052.73Hz | centroid=1317.98Hz | upper share=18.24%
+Event 2: 8.375-8.500s | dominant=1052.73Hz | centroid=1206.19Hz | upper share=24.79%
+Event 3: 16.450-16.575s | dominant=1136.72Hz | centroid=1207.11Hz | upper share=35.91%
+Event 4: 23.725-23.875s | dominant=1136.72Hz | centroid=1235.36Hz | upper share=26.89%
+Event 5: 23.975-24.175s | dominant=1607.42Hz | centroid=1305.98Hz | upper share=20.00%
+Event 6: 24.650-24.975s | dominant=1412.11Hz | centroid=1339.63Hz | upper share=17.39%
+Event 7: 25.750-26.025s | dominant=1607.42Hz | centroid=1440.49Hz | upper share=18.01%
+Event 8: 26.350-26.825s | dominant=1412.11Hz | centroid=1404.97Hz | upper share=24.30%
+Event 9: 27.050-27.150s | dominant=1136.72Hz | centroid=1350.30Hz | upper share=18.62%
+
+Median dominant frequency: 1136.72 Hz
+Minimum dominant frequency: 1052.73 Hz
+Maximum dominant frequency: 1607.42 Hz
+
+CLEAN PAIRED COMPARISON SUMMARY
+------------------------------------------------------------------------
+control_region                      metric  valid_pairs  median_event_minus_control  mean_event_minus_control  median_percent_change  positive_delta_count  negative_delta_count  zero_delta_count
+         after dominant_upper_frequency_hz            7                   -3.906250                -55.803571              -0.369686                     2                     4                 1
+         after   high_energy_share_percent            7                   -0.902506                 -0.567138             -23.208994                     2                     5                 0
+         after                         rms            7                    0.002502                  0.002169               4.181878                     5                     2                 0
+         after  upper_energy_share_percent            7                    5.694518                  7.384240              47.331611                     6                     1                 0
+         after  upper_spectral_centroid_hz            7                  -49.026177                -30.612451              -3.905789                     2                     5                 0
+        before dominant_upper_frequency_hz            7                    0.000000                -27.622768               0.000000                     3                     2                 2
+        before   high_energy_share_percent            7                   -0.286186                 -0.385191              -8.745752                     2                     5                 0
+        before                         rms            7                    0.002604                  0.001485               4.227129                     4                     3                 0
+        before  upper_energy_share_percent            7                    3.251350                  5.753739              13.754001                     5                     2                 0
+        before  upper_spectral_centroid_hz            7                  -15.682653                -37.339653              -1.175906                     2                     5                 0
+
+INTERPRETATION NOTES
+------------------------------------------------------------------------
+A positive event-minus-control delta indicates a higher event value.
+A negative delta indicates a lower event value.
+Before and after comparisons are kept separate.
+The same event can contribute one valid pair on each side.
+Short segments limit true spectral frequency resolution.
+Zero-padding to 8192 points interpolates the spectrum but does not
+create additional physical frequency resolution.
+
+LIMITATIONS
+------------------------------------------------------------------------
+Only one faulty recording and two healthy recordings are available.
+This is an exploratory within-recording comparison.
+The selected events are not independent motor recordings.
+Recurring spectral peaks are not confirmed bearing defect frequencies.
+No bearing geometry or verified rotational speed is available.
+This analysis does not establish a bearing-fault diagnosis.

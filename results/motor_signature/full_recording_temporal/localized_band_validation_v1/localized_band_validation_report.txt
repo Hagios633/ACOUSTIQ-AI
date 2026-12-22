@@ -1,0 +1,39 @@
+ACOUSTIQ AI - LOCALIZED BAND TEMPORAL VALIDATION V1
+============================================================================
+
+METHOD
+----------------------------------------------------------------------------
+Original recordings decoded to mono at 16 kHz.
+Fourth-order Butterworth bandpass filtering was used.
+Window size: 100 ms.
+Hop size: 25 ms.
+Threshold: pooled healthy median + 3 robust sigma.
+Robust sigma: 1.4826 multiplied by median absolute deviation.
+Thresholds were calculated separately for each candidate band.
+Event gaps up to 100 ms were bridged.
+Events shorter than 100 ms were discarded.
+
+THRESHOLDS
+----------------------------------------------------------------------------
+                        band  low_frequency_hz  high_frequency_hz  healthy_window_count  healthy_median_rms  healthy_robust_sigma  threshold_median_plus_3mad
+   lower_candidate_1000_1250              1000               1250                  2567            0.005386              0.002501                    0.012890
+combined_candidate_1000_1500              1000               1500                  2567            0.006167              0.003259                    0.015944
+
+RECORDING SUMMARY
+----------------------------------------------------------------------------
+                        band                     recording condition  recording_duration_seconds  window_count  threshold  event_count  total_event_duration_seconds  occupancy_percent  longest_event_seconds  maximum_window_rms  median_window_rms  windows_above_threshold
+   lower_candidate_1000_1250                good motor.m4a   healthy                   32.234687          1286   0.012890            0                         0.000           0.000000                  0.000            0.009828           0.004482                        0
+   lower_candidate_1000_1250               good motor1.m4a   healthy                   32.106687          1281   0.012890            5                         1.225           3.815405                  0.475            0.015420           0.008015                       26
+   lower_candidate_1000_1250 faulty_30kw_drive_bearing.m4a    faulty                   31.914687          1273   0.012890           10                        27.975          87.655566                 12.300            0.027533           0.015960                     1009
+combined_candidate_1000_1500                good motor.m4a   healthy                   32.234687          1286   0.015944            0                         0.000           0.000000                  0.000            0.011827           0.004760                        0
+combined_candidate_1000_1500               good motor1.m4a   healthy                   32.106687          1281   0.015944            8                         3.200           9.966771                  1.300            0.020688           0.012707                       99
+combined_candidate_1000_1500 faulty_30kw_drive_bearing.m4a    faulty                   31.914687          1273   0.015944           16                        26.675          83.582206                  4.850            0.028365           0.017636                      873
+
+LIMITATIONS
+----------------------------------------------------------------------------
+Only two healthy recordings and one faulty recording are available.
+Thresholds are exploratory and derived from the same two healthy
+recordings used in earlier analyses.
+A detected acoustic event does not establish a mechanical fault.
+Recording gain mode remains unconfirmed.
+This is not independent validation on a separate motor.

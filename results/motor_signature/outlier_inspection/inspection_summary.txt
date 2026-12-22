@@ -1,0 +1,48 @@
+ACOUSTIQ AI - MOTOR OUTLIER INSPECTION V2
+Original field analyzer feature calculations reproduced.
+Exploratory analysis, not a fault diagnosis.
+
+HEALTHY | good motor.m4a | segment 27 | 27.0-29.0s
+  rms: 0.05771954
+  rms_db: -24.77354232
+  peak: 0.28705202
+  crest_factor: 4.97322065
+  kurtosis: 3.50013722
+  spectral_centroid_hz: 760.19238519
+  low_20_250: 48.52346891
+  mid_250_1000: 39.46945351
+  upper_1000_2500: 3.00437709
+  high_2500_7500: 8.52597626
+  hf_envelope_peak_hz: 7.81250000
+  hf_envelope_peak_ratio_db: 15.81888759
+
+HEALTHY | good motor.m4a | segment 28 | 28.0-30.0s
+  rms: 0.05796453
+  rms_db: -24.73675430
+  peak: 0.28707884
+  crest_factor: 4.95266429
+  kurtosis: 3.22339113
+  spectral_centroid_hz: 825.28899142
+  low_20_250: 49.86532583
+  mid_250_1000: 36.87151819
+  upper_1000_2500: 2.82986873
+  high_2500_7500: 9.88773378
+  hf_envelope_peak_hz: 7.81250000
+  hf_envelope_peak_ratio_db: 14.14900777
+
+FAULTY | faulty_30kw_drive_bearing.m4a | segment 0 | 0.0-2.0s
+  rms: 0.06519638
+  rms_db: -23.71553037
+  peak: 0.34376719
+  crest_factor: 5.27279566
+  kurtosis: 5.09045872
+  spectral_centroid_hz: 438.94268343
+  low_20_250: 54.84984022
+  mid_250_1000: 35.05716232
+  upper_1000_2500: 7.21999207
+  high_2500_7500: 2.53413941
+  hf_envelope_peak_hz: 7.81250000
+  hf_envelope_peak_ratio_db: 9.37301756
+
+Envelope frequency resolution follows the original 2048-sample Welch configuration.
+Envelope peaks near the 5 Hz lower boundary are not confirmed bearing frequencies.

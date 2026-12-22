@@ -1,0 +1,50 @@
+ACOUSTIQ AI - HEALTHY BASELINE TRANSFER VALIDATION V1
+============================================================================
+
+METHOD
+----------------------------------------------------------------------------
+Each healthy recording independently supplies a baseline.
+Threshold = baseline median + 3 robust sigma.
+Robust sigma = 1.4826 multiplied by median absolute deviation.
+Threshold factors tested: 1.00 and 1.25.
+Each threshold is tested against both healthy recordings and the faulty recording.
+Bandpass filtering, window size, hop size and event grouping follow
+the localized band temporal validation experiment.
+
+SUMMARY
+----------------------------------------------------------------------------
+        band baseline_recording  threshold_factor                test_recording condition  threshold  event_count  total_event_duration_seconds  event_occupancy_percent  windows_above_threshold  windows_above_threshold_percent  longest_event_seconds  maximum_window_rms  median_window_rms
+1000_1250_hz     good motor.m4a              1.00                good motor.m4a   healthy   0.007276            5                         1.300                 4.032923                       32                         2.488336                  0.500            0.009828           0.004482
+1000_1250_hz     good motor.m4a              1.00               good motor1.m4a   healthy   0.007276           16                        24.175                75.295840                      864                        67.447307                  5.100            0.015420           0.008015
+1000_1250_hz     good motor.m4a              1.00 faulty_30kw_drive_bearing.m4a    faulty   0.007276            1                        31.275                97.995633                     1246                        97.879026                 31.275            0.027533           0.015960
+1000_1250_hz     good motor.m4a              1.25                good motor.m4a   healthy   0.009095            1                         0.150                 0.465337                        3                         0.233281                  0.150            0.009828           0.004482
+1000_1250_hz     good motor.m4a              1.25               good motor1.m4a   healthy   0.009095           29                        11.450                35.662352                      337                        26.307572                  2.525            0.015420           0.008015
+1000_1250_hz     good motor.m4a              1.25 faulty_30kw_drive_bearing.m4a    faulty   0.009095            2                        30.775                96.428956                     1212                        95.208170                 30.125            0.027533           0.015960
+1000_1250_hz    good motor1.m4a              1.00                good motor.m4a   healthy   0.013623            0                         0.000                 0.000000                        0                         0.000000                  0.000            0.009828           0.004482
+1000_1250_hz    good motor1.m4a              1.00               good motor1.m4a   healthy   0.013623            5                         0.700                 2.180231                       13                         1.014832                  0.175            0.015420           0.008015
+1000_1250_hz    good motor1.m4a              1.00 faulty_30kw_drive_bearing.m4a    faulty   0.013623           12                        27.325                85.618886                      934                        73.369992                  7.800            0.027533           0.015960
+1000_1250_hz    good motor1.m4a              1.25                good motor.m4a   healthy   0.017029            0                         0.000                 0.000000                        0                         0.000000                  0.000            0.009828           0.004482
+1000_1250_hz    good motor1.m4a              1.25               good motor1.m4a   healthy   0.017029            0                         0.000                 0.000000                        0                         0.000000                  0.000            0.015420           0.008015
+1000_1250_hz    good motor1.m4a              1.25 faulty_30kw_drive_bearing.m4a    faulty   0.017029           35                        19.600                61.413730                      499                        39.198743                  1.675            0.027533           0.015960
+1000_1500_hz     good motor.m4a              1.00                good motor.m4a   healthy   0.007544            7                         2.025                 6.282053                       56                         4.354588                  0.500            0.011827           0.004760
+1000_1500_hz     good motor.m4a              1.00               good motor1.m4a   healthy   0.007544            6                        26.075                81.213610                     1015                        79.234973                 22.850            0.020688           0.012707
+1000_1500_hz     good motor.m4a              1.00 faulty_30kw_drive_bearing.m4a    faulty   0.007544            1                        31.300                98.073967                     1248                        98.036135                 31.300            0.028365           0.017636
+1000_1500_hz     good motor.m4a              1.25                good motor.m4a   healthy   0.009429            1                         0.250                 0.775562                        7                         0.544323                  0.250            0.011827           0.004760
+1000_1500_hz     good motor.m4a              1.25               good motor1.m4a   healthy   0.009429            5                        24.450                76.152359                      961                        75.019516                 22.700            0.020688           0.012707
+1000_1500_hz     good motor.m4a              1.25 faulty_30kw_drive_bearing.m4a    faulty   0.009429            2                        31.100                97.447296                     1230                        96.622152                 30.450            0.028365           0.017636
+1000_1500_hz    good motor1.m4a              1.00                good motor.m4a   healthy   0.019919            0                         0.000                 0.000000                        0                         0.000000                  0.000            0.011827           0.004760
+1000_1500_hz    good motor1.m4a              1.00               good motor1.m4a   healthy   0.019919            2                         0.275                 0.856519                        5                         0.390320                  0.150            0.020688           0.012707
+1000_1500_hz    good motor1.m4a              1.00 faulty_30kw_drive_bearing.m4a    faulty   0.019919           37                        13.525                42.378607                      335                        26.315789                  1.225            0.028365           0.017636
+1000_1500_hz    good motor1.m4a              1.25                good motor.m4a   healthy   0.024899            0                         0.000                 0.000000                        0                         0.000000                  0.000            0.011827           0.004760
+1000_1500_hz    good motor1.m4a              1.25               good motor1.m4a   healthy   0.024899            0                         0.000                 0.000000                        0                         0.000000                  0.000            0.020688           0.012707
+1000_1500_hz    good motor1.m4a              1.25 faulty_30kw_drive_bearing.m4a    faulty   0.024899           12                         1.725                 5.405035                       32                         2.513747                  0.275            0.028365           0.017636
+
+LIMITATIONS
+----------------------------------------------------------------------------
+Only two healthy recordings and one faulty recording are available.
+The two baseline tests are not independent external validation.
+A threshold trained on one healthy recording may be sensitive to
+that recording's operating and acoustic conditions.
+The analysis does not establish a specific mechanical fault.
+The results are exploratory and should not be treated as a
+validated operational alarm threshold.

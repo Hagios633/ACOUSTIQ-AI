@@ -1,0 +1,3 @@
+control_region,valid_events,median_delta_pp,mean_delta_pp,minimum_delta_pp,maximum_delta_pp,positive_events,negative_events,zero_events
+after,7,5.026718786961098,6.538413762253115,-5.201422843143259,18.546924304748423,6,1,0
+before,7,3.801299499964955,5.27439310182547,-5.389587698661424,19.38920756644889,6,1,0

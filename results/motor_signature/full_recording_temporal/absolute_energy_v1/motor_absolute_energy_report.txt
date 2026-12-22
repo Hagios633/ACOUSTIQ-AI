@@ -1,0 +1,39 @@
+ACOUSTIQ AI - MOTOR ABSOLUTE ENERGY ANALYSIS V1
+========================================================================
+
+PURPOSE
+------------------------------------------------------------------------
+Determine whether the observed 1000-1500 Hz energy-share
+increase is accompanied by an increase in absolute band power.
+
+METHOD
+------------------------------------------------------------------------
+Original faulty recording decoded to mono at 16 kHz.
+The V2 event and clean-control selections were reused.
+Welch PSD was integrated over 20-7500 Hz and the target bands.
+Absolute power change is expressed as 10*log10(event/control).
+Relative share change is expressed in percentage points.
+
+DATA COUNTS
+------------------------------------------------------------------------
+Events available: 9
+Clean controls available: 14
+Valid paired metric comparisons: 42
+
+SUMMARY
+------------------------------------------------------------------------
+control_region       metric  valid_pairs  median_absolute_power_change_db  mean_absolute_power_change_db  positive_absolute_power_pairs  negative_absolute_power_pairs  median_share_change_pp  positive_share_pairs
+         after 1000_1250_hz            7                         3.007055                       2.664630                              7                              0                4.203241                     6
+         after 1000_1500_hz            7                         3.173559                       2.551076                              6                              1                5.010805                     6
+         after 1250_1500_hz            7                         2.514233                       1.725826                              5                              2                0.482397                     5
+        before 1000_1250_hz            7                         2.934585                       2.685915                              7                              0                3.367196                     6
+        before 1000_1500_hz            7                         1.917664                       2.065581                              6                              1                3.773404                     6
+        before 1250_1500_hz            7                         1.725329                       0.555019                              6                              1                0.762998                     5
+
+LIMITATIONS
+------------------------------------------------------------------------
+The analysis uses one faulty recording and the same selected
+events and controls as earlier experiments.
+Absolute acoustic power at the microphone is not mechanical
+vibration power and depends on recording gain and conditions.
+The results do not establish a specific mechanical fault.

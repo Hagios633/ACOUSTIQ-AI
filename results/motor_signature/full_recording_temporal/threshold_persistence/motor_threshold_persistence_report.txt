@@ -1,0 +1,67 @@
+ACOUSTIQ AI - MOTOR THRESHOLD PERSISTENCE ANALYSIS V1
+======================================================================
+
+METHOD
+----------------------------------------------------------------------
+The original healthy-only median + 3*MAD thresholds are reused.
+Threshold multipliers: 0.75x, 1.00x, 1.25x, 1.50x, 2.00x.
+The existing detector's event grouping and duration logic is unchanged.
+Inter-event gap is measured from the end of one event to the next event start.
+No existing detector or Motor Signature V1.1 files are modified.
+
+BASELINE THRESHOLDS
+----------------------------------------------------------------------
+upper_1000_2500: 0.0212242374
+high_2500_7500: 0.0153929490
+
+THRESHOLD FACTOR: 0.75x
+----------------------------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=6 | total=28.325s | occupancy=88.793% | median_event=1.713s | longest=18.925s | mean_gap=0.155s | median_gap=0.100s
+healthy | good motor.m4a | upper_1000_2500 | events=1 | total=0.100s | occupancy=0.310% | median_event=0.100s | longest=0.100s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | upper_1000_2500 | events=23 | total=17.350s | occupancy=54.050% | median_event=0.600s | longest=2.400s | mean_gap=0.325s | median_gap=0.212s
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=45 | total=18.850s | occupancy=59.091% | median_event=0.275s | longest=1.475s | mean_gap=0.214s | median_gap=0.150s
+healthy | good motor.m4a | high_2500_7500 | events=1 | total=0.450s | occupancy=1.396% | median_event=0.450s | longest=0.450s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | high_2500_7500 | events=4 | total=2.050s | occupancy=6.386% | median_event=0.300s | longest=1.350s | mean_gap=1.700s | median_gap=0.400s
+
+THRESHOLD FACTOR: 1.00x
+----------------------------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=25 | total=12.300s | occupancy=38.558% | median_event=0.225s | longest=4.525s | mean_gap=0.692s | median_gap=0.337s
+healthy | good motor.m4a | upper_1000_2500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | upper_1000_2500 | events=2 | total=1.500s | occupancy=4.673% | median_event=0.750s | longest=1.275s | mean_gap=5.625s | median_gap=5.625s
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor.m4a | high_2500_7500 | events=1 | total=0.400s | occupancy=1.241% | median_event=0.400s | longest=0.400s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | high_2500_7500 | events=2 | total=0.250s | occupancy=0.779% | median_event=0.125s | longest=0.125s | mean_gap=5.775s | median_gap=5.775s
+
+THRESHOLD FACTOR: 1.25x
+----------------------------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=9 | total=1.900s | occupancy=5.956% | median_event=0.150s | longest=0.475s | mean_gap=2.147s | median_gap=0.400s
+healthy | good motor.m4a | upper_1000_2500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | upper_1000_2500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor.m4a | high_2500_7500 | events=1 | total=0.350s | occupancy=1.086% | median_event=0.350s | longest=0.350s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | high_2500_7500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+
+THRESHOLD FACTOR: 1.50x
+----------------------------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor.m4a | upper_1000_2500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | upper_1000_2500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor.m4a | high_2500_7500 | events=1 | total=0.275s | occupancy=0.853% | median_event=0.275s | longest=0.275s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | high_2500_7500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+
+THRESHOLD FACTOR: 2.00x
+----------------------------------------------------------------------
+faulty | faulty_30kw_drive_bearing.m4a | upper_1000_2500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor.m4a | upper_1000_2500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | upper_1000_2500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+faulty | faulty_30kw_drive_bearing.m4a | high_2500_7500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+healthy | good motor.m4a | high_2500_7500 | events=1 | total=0.175s | occupancy=0.543% | median_event=0.175s | longest=0.175s | mean_gap=N/A | median_gap=N/A
+healthy | good motor1.m4a | high_2500_7500 | events=0 | total=0.000s | occupancy=0.000% | median_event=0.000s | longest=0.000s | mean_gap=N/A | median_gap=N/A
+
+LIMITATIONS
+----------------------------------------------------------------------
+Only two healthy recordings and one faulty recording are available.
+Threshold sensitivity is not independent validation.
+Event persistence does not identify the physical fault source.
+Recording gain mode remains unconfirmed.

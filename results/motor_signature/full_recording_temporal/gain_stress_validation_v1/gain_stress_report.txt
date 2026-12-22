@@ -1,0 +1,155 @@
+ACOUSTIQ AI - CONTROLLED GAIN STRESS VALIDATION V1
+==============================================================================
+
+METHOD
+------------------------------------------------------------------------------
+Original recordings decoded to mono at 16 kHz.
+Candidate bands: 1000-1250 Hz and 1000-1500 Hz.
+Broadband reference: 20-7500 Hz.
+Fourth-order Butterworth bandpass filters.
+Window size: 100 ms.
+Hop size: 25 ms.
+Raw metric: candidate band RMS.
+Normalized metric: candidate band RMS / broadband RMS.
+Gain variants: -12, -6, 0, +6 and +12 dB.
+Gain was applied digitally to the original decoded waveform.
+No clipping or amplitude limiting was applied.
+Thresholds were calculated from original 0 dB healthy recordings.
+Each healthy recording independently supplies a baseline.
+Threshold factors: 1.00 and 1.25.
+
+INTERPRETATION
+------------------------------------------------------------------------------
+This experiment tests resistance to fixed broadband gain scaling.
+It does not simulate microphone automatic gain control.
+It does not establish real-world recording invariance.
+A constant gain multiplier affects both numerator and denominator
+of the normalized ratio equally under ideal linear processing.
+Therefore normalized ratios are expected to remain nearly invariant.
+Real microphone AGC may be time-varying, nonlinear or frequency-dependent.
+
+LIMITATIONS
+------------------------------------------------------------------------------
+Only two healthy recordings and one faulty recording are available.
+The recordings do not establish general fault detection performance.
+Broadband normalization is not a calibrated physical measurement.
+No specific mechanical fault is diagnosed by this experiment.
+Results are exploratory and are not validated alarm thresholds.
+
+SUMMARY
+------------------------------------------------------------------------------
+        band              metric baseline_recording  threshold_factor  test_gain_db  maximum_healthy_occupancy_percent  faulty_occupancy_percent
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00           -12                           4.886041                 97.055627
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00            -6                           4.886041                 97.055627
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00             0                           4.886041                 97.055627
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00             6                           4.886041                 97.055627
+1000_1250_hz normalized_band_rms     good motor.m4a              1.00            12                           4.886041                 97.055627
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25           -12                           1.245846                 85.697220
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25            -6                           1.245846                 85.697220
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25             0                           1.245846                 85.697220
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25             6                           1.245846                 85.697220
+1000_1250_hz normalized_band_rms     good motor.m4a              1.25            12                           1.245846                 85.697220
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00           -12                           1.706236                 90.553918
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00            -6                           1.706236                 90.553918
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00             0                           1.706236                 90.553918
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00             6                           1.706236                 90.553918
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.00            12                           1.706236                 90.553918
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25           -12                           0.545058                 63.920413
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25            -6                           0.545058                 63.920413
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25             0                           0.545058                 63.920413
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25             6                           0.545058                 63.920413
+1000_1250_hz normalized_band_rms    good motor1.m4a              1.25            12                           0.545058                 63.920413
+1000_1250_hz        raw_band_rms     good motor.m4a              1.00           -12                           0.000000                  0.000000
+1000_1250_hz        raw_band_rms     good motor.m4a              1.00            -6                           0.778654                 82.172197
+1000_1250_hz        raw_band_rms     good motor.m4a              1.00             0                          75.295840                 97.995633
+1000_1250_hz        raw_band_rms     good motor.m4a              1.00             6                          95.540843                 98.700637
+1000_1250_hz        raw_band_rms     good motor.m4a              1.00            12                          98.884160                 98.857305
+1000_1250_hz        raw_band_rms     good motor.m4a              1.25           -12                           0.000000                  0.000000
+1000_1250_hz        raw_band_rms     good motor.m4a              1.25            -6                           0.000000                 45.511961
+1000_1250_hz        raw_band_rms     good motor.m4a              1.25             0                          35.662352                 96.428956
+1000_1250_hz        raw_band_rms     good motor.m4a              1.25             6                          86.975650                 98.543970
+1000_1250_hz        raw_band_rms     good motor.m4a              1.25            12                          98.806604                 98.857305
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.00           -12                           0.000000                  0.000000
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.00            -6                           0.000000                  0.000000
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.00             0                           2.180231                 85.618886
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.00             6                          77.398206                 97.995633
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.00            12                          96.241632                 98.700637
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.25           -12                           0.000000                  0.000000
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.25            -6                           0.000000                  0.000000
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.25             0                           0.000000                 61.413730
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.25             6                          50.456778                 97.290628
+1000_1250_hz        raw_band_rms    good motor1.m4a              1.25            12                          89.856669                 98.543970
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00           -12                          53.415663                 98.230634
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00            -6                          53.415663                 98.230634
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00             0                          53.415663                 98.230634
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00             6                          53.415663                 98.230634
+1000_1500_hz normalized_band_rms     good motor.m4a              1.00            12                          53.415663                 98.230634
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25           -12                           6.852155                 89.848914
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25            -6                           6.852155                 89.848914
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25             0                           6.852155                 89.848914
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25             6                           6.852155                 89.848914
+1000_1500_hz normalized_band_rms     good motor.m4a              1.25            12                           6.852155                 89.848914
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00           -12                           0.542893                 55.538692
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00            -6                           0.542893                 55.538692
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00             0                           0.542893                 55.538692
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00             6                           0.542893                 55.538692
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.00            12                           0.542893                 55.538692
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25           -12                           0.000000                  9.086725
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25            -6                           0.000000                  9.086725
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25             0                           0.000000                  9.086725
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25             6                           0.000000                  9.086725
+1000_1500_hz normalized_band_rms    good motor1.m4a              1.25            12                           0.000000                  9.086725
+1000_1500_hz        raw_band_rms     good motor.m4a              1.00           -12                           0.000000                  0.000000
+1000_1500_hz        raw_band_rms     good motor.m4a              1.00            -6                          15.650945                 87.968901
+1000_1500_hz        raw_band_rms     good motor.m4a              1.00             0                          81.213610                 98.073967
+1000_1500_hz        raw_band_rms     good motor.m4a              1.00             6                          97.876805                 98.857305
+1000_1500_hz        raw_band_rms     good motor.m4a              1.00            12                          98.889055                 98.935639
+1000_1500_hz        raw_band_rms     good motor.m4a              1.25           -12                           0.000000                  0.000000
+1000_1500_hz        raw_band_rms     good motor.m4a              1.25            -6                           3.348212                 56.557032
+1000_1500_hz        raw_band_rms     good motor.m4a              1.25             0                          76.152359                 97.447296
+1000_1500_hz        raw_band_rms     good motor.m4a              1.25             6                          94.450728                 98.778971
+1000_1500_hz        raw_band_rms     good motor.m4a              1.25            12                          98.811190                 98.857305
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.00           -12                           0.000000                  0.000000
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.00            -6                           0.000000                  0.000000
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.00             0                           0.856519                 42.378607
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.00             6                          75.529436                 97.212294
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.00            12                          92.192631                 98.778971
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.25           -12                           0.000000                  0.000000
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.25            -6                           0.000000                  0.000000
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.25             0                           0.000000                  5.405035
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.25             6                          65.095473                 92.512264
+1000_1500_hz        raw_band_rms    good motor1.m4a              1.25            12                          85.184745                 98.622304
+
+NORMALIZATION INVARIANCE
+------------------------------------------------------------------------------
+                    recording condition         band  gain_db  maximum_absolute_difference  mean_absolute_difference  maximum_relative_difference_percent
+               good motor.m4a   healthy 1000_1250_hz      -12                 8.249651e-14              9.946570e-16                         7.657480e-10
+               good motor.m4a   healthy 1000_1250_hz       -6                 7.303880e-14              9.852270e-16                         2.918555e-10
+               good motor.m4a   healthy 1000_1250_hz        0                 0.000000e+00              0.000000e+00                         0.000000e+00
+               good motor.m4a   healthy 1000_1250_hz        6                 2.594244e-13              1.115043e-15                         8.625459e-10
+               good motor.m4a   healthy 1000_1250_hz       12                 1.554312e-14              9.773082e-16                         4.123309e-10
+               good motor.m4a   healthy 1000_1500_hz      -12                 1.737499e-14              1.022782e-15                         2.555368e-10
+               good motor.m4a   healthy 1000_1500_hz       -6                 2.053913e-14              1.022866e-15                         2.909834e-10
+               good motor.m4a   healthy 1000_1500_hz        0                 0.000000e+00              0.000000e+00                         0.000000e+00
+               good motor.m4a   healthy 1000_1500_hz        6                 1.232348e-14              1.012672e-15                         8.624039e-10
+               good motor.m4a   healthy 1000_1500_hz       12                 1.076916e-14              1.059426e-15                         2.563694e-10
+              good motor1.m4a   healthy 1000_1250_hz      -12                 3.719108e-13              1.230798e-15                         1.642544e-09
+              good motor1.m4a   healthy 1000_1250_hz       -6                 4.883871e-13              1.307188e-15                         1.808301e-09
+              good motor1.m4a   healthy 1000_1250_hz        0                 0.000000e+00              0.000000e+00                         0.000000e+00
+              good motor1.m4a   healthy 1000_1250_hz        6                 1.077992e-12              1.781713e-15                         4.789924e-09
+              good motor1.m4a   healthy 1000_1250_hz       12                 1.816602e-14              9.489812e-16                         2.831016e-10
+              good motor1.m4a   healthy 1000_1500_hz      -12                 1.214718e-14              1.395712e-15                         1.642553e-09
+              good motor1.m4a   healthy 1000_1500_hz       -6                 1.595338e-14              1.360988e-15                         1.808123e-09
+              good motor1.m4a   healthy 1000_1500_hz        0                 0.000000e+00              0.000000e+00                         0.000000e+00
+              good motor1.m4a   healthy 1000_1500_hz        6                 3.523787e-14              1.399113e-15                         4.791624e-09
+              good motor1.m4a   healthy 1000_1500_hz       12                 7.521761e-15              1.355995e-15                         2.846005e-10
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz      -12                 1.277450e-13              2.083834e-15                         6.445848e-10
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz       -6                 4.340972e-14              2.011838e-15                         1.005488e-09
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz        0                 0.000000e+00              0.000000e+00                         0.000000e+00
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz        6                 3.653189e-13              2.222033e-15                         1.715803e-09
+faulty_30kw_drive_bearing.m4a    faulty 1000_1250_hz       12                 1.806957e-13              1.979552e-15                         4.699289e-10
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz      -12                 1.193490e-14              2.184248e-15                         4.047441e-10
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz       -6                 1.476597e-14              2.176754e-15                         2.816184e-10
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz        0                 0.000000e+00              0.000000e+00                         0.000000e+00
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz        6                 1.371125e-14              2.146282e-15                         1.013416e-09
+faulty_30kw_drive_bearing.m4a    faulty 1000_1500_hz       12                 1.143530e-14              2.030722e-15                         4.678433e-10

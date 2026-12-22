@@ -1,0 +1,93 @@
+source,condition,scenario,segment,start_seconds,anomaly_index_original,anomaly_index_integrated,_merge,absolute_score_difference,scores_match_1e-9
+faulty_30kw_drive_bearing.m4a,faulty,original,0,0.0,47.75793,47.75793000416726,both,4.167254985532054e-09,False
+faulty_30kw_drive_bearing.m4a,faulty,original,1,1.0,76.498205,76.49820537378811,both,3.737881115739583e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,2,2.0,83.249515,83.24951473487722,both,2.651227788419419e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,3,3.0,77.356756,77.35675638959668,both,3.8959667847393575e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,4,4.0,96.187581,96.18758091750085,both,8.249914174029982e-08,False
+faulty_30kw_drive_bearing.m4a,faulty,original,5,5.0,99.668047,99.66804739542559,both,3.954255873850343e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,6,6.0,76.726928,76.72692756877989,both,4.3122011561536056e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,7,7.0,97.266341,97.26634146850729,both,4.6850729518155276e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,8,8.0,80.788291,80.78829112916837,both,1.2916837022203254e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,9,9.0,78.320518,78.32051787636816,both,1.2363184964669927e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,10,10.0,105.071079,105.0710788526651,both,1.473349016123393e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,11,11.0,101.545781,101.54578123049932,both,2.304993103052766e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,12,12.0,92.373764,92.3737642861209,both,2.8612090829938097e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,13,13.0,101.809694,101.8096940749114,both,7.491141218451958e-08,False
+faulty_30kw_drive_bearing.m4a,faulty,original,14,14.0,104.873938,104.87393762532842,both,3.74671571989893e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,15,15.0,124.984127,124.98412747035258,both,4.7035257466632174e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,16,16.0,110.512272,110.5122719161753,both,8.382470184642443e-08,False
+faulty_30kw_drive_bearing.m4a,faulty,original,17,17.0,99.539046,99.53904567766281,both,3.22337186275945e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,18,18.0,94.873729,94.8737291291778,both,1.2917780622956343e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,19,19.0,93.365938,93.36593760548949,both,3.945105078173583e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,20,20.0,104.066242,104.0662421166188,both,1.1661879284474708e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,21,21.0,95.620602,95.62060195348288,both,4.651712970371591e-08,False
+faulty_30kw_drive_bearing.m4a,faulty,original,22,22.0,100.190359,100.19035925259287,both,2.525928692875823e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,23,23.0,110.310924,110.31092434702107,both,3.4702107143402827e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,24,24.0,107.749589,107.74958859879813,both,4.0120187350112246e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,25,25.0,115.823455,115.82345503109704,both,3.1097044939087937e-08,False
+faulty_30kw_drive_bearing.m4a,faulty,original,26,26.0,117.165757,117.16575739764536,both,3.97645365524113e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,27,27.0,110.113961,110.11396069189404,both,3.081059674059361e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,28,28.0,95.888272,95.88827176864409,both,2.3135591220579954e-07,False
+faulty_30kw_drive_bearing.m4a,faulty,original,29,29.0,71.635642,71.63564154663372,both,4.5336628318182193e-07,False
+good motor.m4a,healthy,original,0,0.0,47.986615,47.98661484562716,both,1.5437284162089782e-07,False
+good motor.m4a,healthy,original,1,1.0,29.330774,29.33077387923739,both,1.2076261057814008e-07,False
+good motor.m4a,healthy,original,2,2.0,17.417242,17.4172424797237,both,4.797236989872999e-07,False
+good motor.m4a,healthy,original,3,3.0,13.174378,13.174377984282154,both,1.571784657983244e-08,False
+good motor.m4a,healthy,original,4,4.0,19.628941,19.628940627344573,both,3.7265542829345577e-07,False
+good motor.m4a,healthy,original,5,5.0,24.716621,24.71662134000223,both,3.40002230814207e-07,False
+good motor.m4a,healthy,original,6,6.0,28.237521,28.23752095804834,both,4.1951661700068144e-08,False
+good motor.m4a,healthy,original,7,7.0,3.455033,3.4550325724369286,both,4.2756307117031156e-07,False
+good motor.m4a,healthy,original,8,8.0,0.0,0.0,both,0.0,True
+good motor.m4a,healthy,original,9,9.0,0.0,0.0,both,0.0,True
+good motor.m4a,healthy,original,10,10.0,9.069216,9.069215721302918,both,2.786970831891722e-07,False
+good motor.m4a,healthy,original,11,11.0,7.766111,7.766110938403494,both,6.159650656201165e-08,False
+good motor.m4a,healthy,original,12,12.0,3.555002,3.55500217029013,both,1.7029012999714155e-07,False
+good motor.m4a,healthy,original,13,13.0,5.266653,5.266653105362588,both,1.053625879876563e-07,False
+good motor.m4a,healthy,original,14,14.0,0.0,0.0,both,0.0,True
+good motor.m4a,healthy,original,15,15.0,0.0,0.0,both,0.0,True
+good motor.m4a,healthy,original,16,16.0,0.0,0.0,both,0.0,True
+good motor.m4a,healthy,original,17,17.0,0.195443,0.1954433767315483,both,3.767315482905431e-07,False
+good motor.m4a,healthy,original,18,18.0,2.455698,2.455697612790233,both,3.872097669166408e-07,False
+good motor.m4a,healthy,original,19,19.0,5.932133,5.93213300173709,both,1.7370895832868882e-09,False
+good motor.m4a,healthy,original,20,20.0,4.419232,4.41923208747864,both,8.747864033153974e-08,False
+good motor.m4a,healthy,original,21,21.0,1.749624,1.749623952390575,both,4.7609425068984024e-08,False
+good motor.m4a,healthy,original,22,22.0,5.573293,5.573292943663997,both,5.6336002529633333e-08,False
+good motor.m4a,healthy,original,23,23.0,1.407526,1.4075257994333825,both,2.0056661753642402e-07,False
+good motor.m4a,healthy,original,24,24.0,0.0,0.0,both,0.0,True
+good motor.m4a,healthy,original,25,25.0,0.0,0.0,both,0.0,True
+good motor.m4a,healthy,original,26,26.0,0.0,0.0,both,0.0,True
+good motor.m4a,healthy,original,27,27.0,139.245504,139.24550408278037,both,8.278036034425895e-08,False
+good motor.m4a,healthy,original,28,28.0,150.039025,150.03902482970614,both,1.7029387322509137e-07,False
+good motor.m4a,healthy,original,29,29.0,11.124001,11.124001373779786,both,3.7377978578945203e-07,False
+good motor.m4a,healthy,original,30,30.0,8.967193,8.967193239399668,both,2.393996680893906e-07,False
+good motor1.m4a,healthy,original,0,0.0,43.530643,43.53064312650621,both,1.2650621528109696e-07,False
+good motor1.m4a,healthy,original,1,1.0,42.883646,42.883645967844316,both,3.215568256109691e-08,False
+good motor1.m4a,healthy,original,2,2.0,30.286505,30.286504548085723,both,4.5191427489044145e-07,False
+good motor1.m4a,healthy,original,3,3.0,39.371072,39.37107151279017,both,4.872098315900075e-07,False
+good motor1.m4a,healthy,original,4,4.0,27.500647,27.50064735544946,both,3.55449458311341e-07,False
+good motor1.m4a,healthy,original,5,5.0,18.688694,18.688693911815697,both,8.818430430324042e-08,False
+good motor1.m4a,healthy,original,6,6.0,19.661601,19.66160100984709,both,9.847088477954458e-09,False
+good motor1.m4a,healthy,original,7,7.0,47.287353,47.28735314854153,both,1.4854152396992504e-07,False
+good motor1.m4a,healthy,original,8,8.0,50.291601,50.29160120083384,both,2.0083383844848868e-07,False
+good motor1.m4a,healthy,original,9,9.0,33.127511,33.127511406598245,both,4.065982466272544e-07,False
+good motor1.m4a,healthy,original,10,10.0,28.357623,28.35762339814098,both,3.981409797404467e-07,False
+good motor1.m4a,healthy,original,11,11.0,30.842686,30.842685530633485,both,4.69366515432057e-07,False
+good motor1.m4a,healthy,original,12,12.0,27.551796,27.55179562705095,both,3.729490494208676e-07,False
+good motor1.m4a,healthy,original,13,13.0,15.219321,15.219321429021997,both,4.2902199659522466e-07,False
+good motor1.m4a,healthy,original,14,14.0,15.812575,15.81257543482892,both,4.3482891953772196e-07,False
+good motor1.m4a,healthy,original,15,15.0,15.117537,15.117537331068778,both,3.310687777258181e-07,False
+good motor1.m4a,healthy,original,16,16.0,7.500352,7.500351771162292,both,2.2883770878223686e-07,False
+good motor1.m4a,healthy,original,17,17.0,10.187527,10.187526509309599,both,4.906904003121326e-07,False
+good motor1.m4a,healthy,original,18,18.0,10.526746,10.526745571766186,both,4.2823381285472806e-07,False
+good motor1.m4a,healthy,original,19,19.0,15.154654,15.154653942068478,both,5.793152269006896e-08,False
+good motor1.m4a,healthy,original,20,20.0,10.854417,10.85441741337188,both,4.133718807253217e-07,False
+good motor1.m4a,healthy,original,21,21.0,0.0,0.0,both,0.0,True
+good motor1.m4a,healthy,original,22,22.0,2.487511,2.487511166878531,both,1.6687853099384142e-07,False
+good motor1.m4a,healthy,original,23,23.0,0.0,0.0,both,0.0,True
+good motor1.m4a,healthy,original,24,24.0,13.013889,13.01388934097099,both,3.4097099010921283e-07,False
+good motor1.m4a,healthy,original,25,25.0,6.289257,6.289256688306626,both,3.116933742219885e-07,False
+good motor1.m4a,healthy,original,26,26.0,4.252782,4.252781605938975,both,3.940610246999654e-07,False
+good motor1.m4a,healthy,original,27,27.0,9.263842,9.2638424942658,both,4.942657998441291e-07,False
+good motor1.m4a,healthy,original,28,28.0,10.319565,10.319565038527434,both,3.85274336878183e-08,False
+good motor1.m4a,healthy,original,29,29.0,14.035547,14.035547107206058,both,1.0720605914116277e-07,False
+good motor1.m4a,healthy,original,30,30.0,10.374506,10.374505741084395,both,2.589156054000341e-07,False

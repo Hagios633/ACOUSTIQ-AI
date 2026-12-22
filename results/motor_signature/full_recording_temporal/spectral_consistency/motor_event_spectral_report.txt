@@ -1,0 +1,60 @@
+ACOUSTIQ AI - MOTOR EVENT SPECTRAL CONSISTENCY V1
+======================================================================
+
+METHOD
+----------------------------------------------------------------------
+Original faulty M4A decoded to mono at 16 kHz.
+The nine 1.25x upper-band events were taken from the existing event CSV.
+Welch power spectral density was calculated from original waveform segments.
+Each event was compared with equal-duration audio before and after it.
+Frequency resolution is limited by the short event durations.
+Control regions may overlap another detected event; this is flagged in the CSV.
+
+EVENT DOMINANT FREQUENCY RESULTS
+----------------------------------------------------------------------
+Event 1: 8.075-8.200s | dominant=1052.7Hz | centroid=1318.0Hz | upper share=18.24% | high share=2.87%
+Event 2: 8.375-8.500s | dominant=1052.7Hz | centroid=1206.2Hz | upper share=24.79% | high share=3.92%
+Event 3: 16.450-16.575s | dominant=1136.7Hz | centroid=1207.1Hz | upper share=35.91% | high share=5.46%
+Event 4: 23.725-23.875s | dominant=1136.7Hz | centroid=1235.4Hz | upper share=26.89% | high share=4.08%
+Event 5: 23.975-24.175s | dominant=1607.4Hz | centroid=1306.0Hz | upper share=20.00% | high share=2.53%
+Event 6: 24.650-24.975s | dominant=1412.1Hz | centroid=1339.6Hz | upper share=17.39% | high share=4.44%
+Event 7: 25.750-26.025s | dominant=1607.4Hz | centroid=1440.5Hz | upper share=18.01% | high share=2.99%
+Event 8: 26.350-26.825s | dominant=1412.1Hz | centroid=1405.0Hz | upper share=24.30% | high share=4.31%
+Event 9: 27.050-27.150s | dominant=1136.7Hz | centroid=1350.3Hz | upper share=18.62% | high share=3.25%
+
+EVENT DOMINANT FREQUENCY DISTRIBUTION
+----------------------------------------------------------------------
+Valid event spectra: 9
+Median: 1136.72 Hz
+Mean: 1283.85 Hz
+Minimum: 1052.73 Hz
+Maximum: 1607.42 Hz
+Standard deviation: 227.51 Hz
+
+REGION COMPARISON
+----------------------------------------------------------------------
+region                      metric  sample_count      median        mean     minimum     maximum
+ event dominant_upper_frequency_hz             9 1136.718750 1283.854167 1052.734375 1607.421875
+ event  upper_spectral_centroid_hz             9 1317.982904 1312.002449 1206.192108 1440.493454
+ event  upper_energy_share_percent             9   20.001918   22.684750   17.394758   35.911134
+ event   high_energy_share_percent             9    3.923929    3.760326    2.525920    5.457057
+ event                         rms             9    0.062338    0.064045    0.056905    0.072760
+before dominant_upper_frequency_hz             9 1136.718750 1274.739583 1052.734375 1609.375000
+before  upper_spectral_centroid_hz             9 1332.078895 1340.800339 1211.980108 1524.336781
+before  upper_energy_share_percent             9   17.450928   17.006642   14.047103   23.639303
+before   high_energy_share_percent             9    3.574889    4.059604    2.966415    7.235534
+before                         rms             9    0.063401    0.062552    0.058550    0.066509
+ after dominant_upper_frequency_hz             9 1605.468750 1401.041667 1054.687500 1609.375000
+ after  upper_spectral_centroid_hz             9 1368.197684 1343.094538 1235.113963 1428.160184
+ after  upper_energy_share_percent             9   14.314282   15.000540   10.479803   22.793422
+ after   high_energy_share_percent             9    3.623156    4.057464    3.185641    7.529445
+ after                         rms             9    0.062831    0.063344    0.059836    0.068718
+
+LIMITATIONS
+----------------------------------------------------------------------
+Only one faulty recording and two healthy recordings are available.
+This experiment analyses spectral consistency within the faulty recording.
+It does not establish that a spectral peak is caused by a bearing defect.
+Short event windows limit frequency resolution.
+Welch spectral peaks are descriptive and are not bearing fault frequencies.
+Further validation requires additional independently recorded motors.

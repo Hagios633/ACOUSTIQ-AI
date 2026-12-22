@@ -1,0 +1,41 @@
+ACOUSTIQ AI - MOTOR SPECTRAL LOCALIZATION V1
+========================================================================
+
+METHOD
+------------------------------------------------------------------------
+Original faulty recording decoded to mono at 16 kHz.
+The V2 event and clean-control selections were reused.
+The 1-2.5 kHz band was divided into six fixed 250 Hz sub-bands.
+Each sub-band's energy was expressed as a percentage of total
+20-7500 Hz spectral energy.
+Each event was compared only with its V2-approved clean controls.
+Delta is event share minus control share, in percentage points.
+
+DATA COUNTS
+------------------------------------------------------------------------
+Events available: 9
+Clean controls available: 14
+Valid paired sub-band comparisons: 84
+
+SUB-BAND COMPARISON
+------------------------------------------------------------------------
+control_region                           subband  valid_pairs  median_event_minus_control_pp  mean_event_minus_control_pp  median_percent_change  positive_delta_count  negative_delta_count  zero_delta_count
+         after 1000_1250_hz_energy_share_percent            7                       4.203257                     5.821885              67.165294                     6                     1                 0
+         after 1250_1500_hz_energy_share_percent            7                       0.482397                     0.716529              37.284820                     5                     2                 0
+         after 1500_1750_hz_energy_share_percent            7                       1.238373                     0.816173              23.422469                     5                     2                 0
+         after 1750_2000_hz_energy_share_percent            7                      -0.055110                    -0.006281             -16.333319                     3                     4                 0
+         after 2000_2250_hz_energy_share_percent            7                      -0.044772                    -0.065400             -20.870751                     3                     4                 0
+         after 2250_2500_hz_energy_share_percent            7                       0.167382                     0.081586              32.916964                     5                     2                 0
+        before 1000_1250_hz_energy_share_percent            7                       3.367240                     5.679390              39.487855                     6                     1                 0
+        before 1250_1500_hz_energy_share_percent            7                       0.762998                    -0.404996              18.579364                     5                     2                 0
+        before 1500_1750_hz_energy_share_percent            7                      -0.161939                     0.439654              -6.120427                     3                     4                 0
+        before 1750_2000_hz_energy_share_percent            7                      -0.030090                    -0.002231              -7.984203                     3                     4                 0
+        before 2000_2250_hz_energy_share_percent            7                      -0.126380                    -0.045611             -32.619716                     3                     4                 0
+        before 2250_2500_hz_energy_share_percent            7                       0.064884                     0.067831              14.984828                     5                     2                 0
+
+LIMITATIONS
+------------------------------------------------------------------------
+Short event durations limit true frequency resolution.
+The 250 Hz bands are broad descriptive regions, not fault frequencies.
+Only one faulty recording and two healthy recordings are available.
+The analysis does not establish a specific mechanical fault.

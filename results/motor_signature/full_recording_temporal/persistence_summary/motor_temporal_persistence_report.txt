@@ -1,0 +1,84 @@
+ACOUSTIQ AI - MOTOR TEMPORAL PERSISTENCE ANALYSIS V1.1
+=================================================================
+
+Recording/band combinations: 6
+Recordings: 3
+Bands: 2
+
+DURATION METHOD
+-----------------------------------------------------------------
+Recording coverage is estimated from the final profile timestamp plus the 100 ms analysis-window length.
+This is profile-derived coverage, not an independently measured audio-file duration.
+
+SUMMARY
+-----------------------------------------------------------------
+Recording: faulty_30kw_drive_bearing.m4a
+Condition: faulty
+Band: high_2500_7500
+Event count: 0
+Profile coverage (seconds): 31.9000
+Total event duration (seconds): 0.000
+Event occupancy: 0.000%
+Event rate per minute: 0.000
+Mean event duration (seconds): 0.000
+Longest event duration (seconds): 0.000
+
+Recording: faulty_30kw_drive_bearing.m4a
+Condition: faulty
+Band: upper_1000_2500
+Event count: 25
+Profile coverage (seconds): 31.9000
+Total event duration (seconds): 12.300
+Event occupancy: 38.558%
+Event rate per minute: 47.022
+Mean event duration (seconds): 0.492
+Longest event duration (seconds): 4.525
+
+Recording: good motor.m4a
+Condition: healthy
+Band: high_2500_7500
+Event count: 1
+Profile coverage (seconds): 32.2250
+Total event duration (seconds): 0.400
+Event occupancy: 1.241%
+Event rate per minute: 1.862
+Mean event duration (seconds): 0.400
+Longest event duration (seconds): 0.400
+
+Recording: good motor.m4a
+Condition: healthy
+Band: upper_1000_2500
+Event count: 0
+Profile coverage (seconds): 32.2250
+Total event duration (seconds): 0.000
+Event occupancy: 0.000%
+Event rate per minute: 0.000
+Mean event duration (seconds): 0.000
+Longest event duration (seconds): 0.000
+
+Recording: good motor1.m4a
+Condition: healthy
+Band: high_2500_7500
+Event count: 2
+Profile coverage (seconds): 32.1000
+Total event duration (seconds): 0.250
+Event occupancy: 0.779%
+Event rate per minute: 3.738
+Mean event duration (seconds): 0.125
+Longest event duration (seconds): 0.125
+
+Recording: good motor1.m4a
+Condition: healthy
+Band: upper_1000_2500
+Event count: 2
+Profile coverage (seconds): 32.1000
+Total event duration (seconds): 1.500
+Event occupancy: 4.673%
+Event rate per minute: 3.738
+Mean event duration (seconds): 0.750
+Longest event duration (seconds): 1.275
+
+INTERPRETATION LIMITATION
+-----------------------------------------------------------------
+These are exploratory temporal persistence measurements from the current recordings and detector thresholds.
+They are not calibrated failure probabilities or confirmed diagnoses of a particular mechanical fault.

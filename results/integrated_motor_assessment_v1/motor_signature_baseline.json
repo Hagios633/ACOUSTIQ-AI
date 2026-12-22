@@ -1,0 +1,54 @@
+{
+  "upper_1000_2500": {
+    "reference": 4.589657511753914,
+    "median": 4.589657511753914,
+    "scale": 2.0617597073150726,
+    "healthy_recording_medians": {
+      "good motor.m4a": 2.5278978044388407,
+      "good motor1.m4a": 6.651417219068986
+    },
+    "within_recording_scale": 1.1945455802077598,
+    "between_recording_scale": 2.0617597073150726,
+    "feature_floor": 0.5,
+    "source_column": "upper_1000_2500"
+  },
+  "high_2500_7500": {
+    "reference": 1.9400290661740325,
+    "median": 1.9400290661740325,
+    "scale": 0.5512030093692907,
+    "healthy_recording_medians": {
+      "good motor.m4a": 1.7013225754160801,
+      "good motor1.m4a": 2.1787355569319846
+    },
+    "within_recording_scale": 0.5512030093692907,
+    "between_recording_scale": 0.23870649075795225,
+    "feature_floor": 0.5,
+    "source_column": "high_2500_7500"
+  },
+  "envelope_ratio_db": {
+    "reference": 2.958249547942431,
+    "median": 2.958249547942431,
+    "scale": 1.2026646744983427,
+    "healthy_recording_medians": {
+      "good motor.m4a": 3.042351994006296,
+      "good motor1.m4a": 2.874147101878566
+    },
+    "within_recording_scale": 1.2026646744983427,
+    "between_recording_scale": 0.08410244606386508,
+    "feature_floor": 0.5,
+    "source_column": "hf_envelope_peak_ratio_db"
+  },
+  "centroid": {
+    "reference": 445.3365263176229,
+    "median": 445.3365263176229,
+    "scale": 70.90536392561485,
+    "healthy_recording_medians": {
+      "good motor.m4a": 390.6747151097054,
+      "good motor1.m4a": 499.99833752554036
+    },
+    "within_recording_scale": 70.90536392561485,
+    "between_recording_scale": 54.66181120791748,
+    "feature_floor": 50.0,
+    "source_column": "spectral_centroid_hz"
+  }
+}

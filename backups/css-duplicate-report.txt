@@ -1,0 +1,1427 @@
+ACOUSTIQ AI - CSS DUPLICATION AUDIT
+File: src/styles.css
+CSS size: 55418 bytes
+
+SELECTOR: :root
+  Occurrence 1 | Line 1
+  Context: Global
+  --bg: #070b10;
+  --panel: #0e151d;
+  --panel-2: #131d27;
+  --line: #1d2a36;
+  --text: #e6eef5;
+  --muted: #7d8d9c;
+  --accent: #19e3c4;
+  --ok: #19e3c4;
+  --warn: #ffb020;
+  --bad: #ff4d5f;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+
+  Occurrence 2 | Line 1129
+  Context: @media print
+  color-scheme: light;
+
+  Occurrence 3 | Line 2494
+  Context: Global
+  --ops-radius: 11px;
+  --ops-radius-small: 7px;
+  --ops-panel-border: var(--ac-border, rgba(140,165,180,.15));
+  --ops-panel-background: var(--panel, #111e2a);
+  --ops-text-muted: var(--muted, #91a0ae);
+  --ops-accent: var(--ac-accent, #23d9bd);
+
+----------------------------------------
+
+SELECTOR: body
+  Occurrence 1 | Line 17
+  Context: Global
+  background: radial-gradient(120% 70% at 50% -10%, #0f2a2b 0%, var(--bg) 55%) fixed, var(--bg);
+  color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+
+  Occurrence 2 | Line 1133
+  Context: @media print
+  color: #111 !important;
+  background: white !important;
+
+----------------------------------------
+
+SELECTOR: .app
+  Occurrence 1 | Line 24
+  Context: Global
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+
+  Occurrence 2 | Line 226
+  Context: Global
+  width: 100%;
+  max-width: 1500px;
+  min-height: 100vh;
+  padding: 0 28px 100px;
+
+  Occurrence 3 | Line 1047
+  Context: @media (max-width: 650px)
+  padding: 0 14px 90px;
+
+----------------------------------------
+
+SELECTOR: .top
+  Occurrence 1 | Line 25
+  Context: Global
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0 8px;
+
+  Occurrence 2 | Line 233
+  Context: Global
+  min-height: 76px;
+  border-bottom: 1px solid var(--line);
+
+----------------------------------------
+
+SELECTOR: .brand
+  Occurrence 1 | Line 26
+  Context: Global
+  font-weight: 700;
+  letter-spacing: .2px;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  Occurrence 2 | Line 238
+  Context: Global
+  font-weight: 800;
+  letter-spacing: .04em;
+
+----------------------------------------
+
+SELECTOR: .screen
+  Occurrence 1 | Line 30
+  Context: Global
+  flex: 1;
+  padding-bottom: 88px;
+
+  Occurrence 2 | Line 1030
+  Context: Global
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+
+----------------------------------------
+
+SELECTOR: to
+  Occurrence 1 | Line 41
+  Context: @keyframes drift
+  background-position: 0 28px;
+
+  Occurrence 2 | Line 54
+  Context: @keyframes pulse
+  transform: scale(1.45);
+  opacity: 0;
+
+  Occurrence 3 | Line 873
+  Context: @keyframes motor-spin
+  transform: rotate(360deg);
+
+----------------------------------------
+
+SELECTOR: .tabs
+  Occurrence 1 | Line 121
+  Context: Global
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(7, 11, 16, .86);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  z-index: 5;
+
+  Occurrence 2 | Line 243
+  Context: Global
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: rgba(7, 11, 16, .94);
+  border-top: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+
+  Occurrence 3 | Line 1109
+  Context: @media (max-width: 650px)
+  justify-content: space-around;
+  gap: 2px;
+  padding: 9px 5px;
+
+----------------------------------------
+
+SELECTOR: .tabs button
+  Occurrence 1 | Line 124
+  Context: Global
+  flex: 1;
+  max-width: 220px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 9px;
+  color: var(--muted);
+  cursor: pointer;
+
+  Occurrence 2 | Line 254
+  Context: Global
+  min-width: 100px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+  font-weight: 650;
+  cursor: pointer;
+
+  Occurrence 3 | Line 1115
+  Context: @media (max-width: 650px)
+  min-width: 0;
+  flex: 1;
+  padding: 10px 5px;
+  font-size: 10px;
+
+----------------------------------------
+
+SELECTOR: .tabs button.on
+  Occurrence 1 | Line 125
+  Context: Global
+  color: var(--text);
+  border-color: var(--line);
+  background: var(--panel);
+
+  Occurrence 2 | Line 265
+  Context: Global
+  color: var(--accent);
+  border-color: rgba(25, 227, 196, .2);
+  background: rgba(25, 227, 196, .08);
+
+----------------------------------------
+
+SELECTOR: .motor-metrics
+  Occurrence 1 | Line 156
+  Context: Global
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+
+  Occurrence 2 | Line 218
+  Context: @media (max-width: 360px)
+  grid-template-columns: 1fr;
+
+----------------------------------------
+
+SELECTOR: .motor-limitations
+  Occurrence 1 | Line 211
+  Context: Global
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 13px;
+
+  Occurrence 2 | Line 1016
+  Context: Global
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+
+----------------------------------------
+
+SELECTOR: .dash-metrics
+  Occurrence 1 | Line 359
+  Context: Global
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+
+  Occurrence 2 | Line 1041
+  Context: @media (max-width: 900px)
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  Occurrence 3 | Line 1067
+  Context: @media (max-width: 650px)
+  gap: 9px;
+
+----------------------------------------
+
+SELECTOR: .dash-metric
+  Occurrence 1 | Line 377
+  Context: Global
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 19px;
+
+  Occurrence 2 | Line 1071
+  Context: @media (max-width: 650px)
+  padding: 14px;
+
+----------------------------------------
+
+SELECTOR: .dash-metric > strong
+  Occurrence 1 | Line 392
+  Context: Global
+  color: var(--text);
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -.04em;
+
+  Occurrence 2 | Line 1075
+  Context: @media (max-width: 650px)
+  font-size: 25px;
+
+----------------------------------------
+
+SELECTOR: .dash-main-grid
+  Occurrence 1 | Line 409
+  Context: Global
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(330px, .8fr);
+  gap: 16px;
+  margin-bottom: 16px;
+
+  Occurrence 2 | Line 1037
+  Context: @media (max-width: 900px)
+  grid-template-columns: 1fr;
+
+----------------------------------------
+
+SELECTOR: .dash-result-stats
+  Occurrence 1 | Line 505
+  Context: Global
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 19px 0;
+
+  Occurrence 2 | Line 1085
+  Context: @media (max-width: 650px)
+  gap: 8px;
+
+----------------------------------------
+
+SELECTOR: .dash-result-stats strong
+  Occurrence 1 | Line 524
+  Context: Global
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 750;
+
+  Occurrence 2 | Line 1089
+  Context: @media (max-width: 650px)
+  font-size: 18px;
+
+----------------------------------------
+
+SELECTOR: .motor-report-actions
+  Occurrence 1 | Line 905
+  Context: Global
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  Occurrence 2 | Line 1101
+  Context: @media (max-width: 650px)
+  width: 100%;
+
+----------------------------------------
+
+SELECTOR: .motor-metrics-pro
+  Occurrence 1 | Line 911
+  Context: Global
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+
+  Occurrence 2 | Line 1093
+  Context: @media (max-width: 650px)
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+----------------------------------------
+
+SELECTOR: .motor-result-grid
+  Occurrence 1 | Line 948
+  Context: Global
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+
+  Occurrence 2 | Line 1097
+  Context: @media (max-width: 650px)
+  grid-template-columns: 1fr;
+
+----------------------------------------
+
+SELECTOR: .dash-table th,
+  .dash-table td
+  Occurrence 1 | Line 1122
+  Context: @media (max-width: 650px)
+  padding: 11px 9px;
+
+  Occurrence 2 | Line 1180
+  Context: @media print
+  color: #111;
+  border-color: #ccc;
+
+----------------------------------------
+
+SELECTOR: .acoustiq-app
+  Occurrence 1 | Line 1192
+  Context: Global
+  --ac-sidebar: #09121b;
+  --ac-surface: #0d1721;
+  --ac-surface-raised: #111e29;
+  --ac-border: #223341;
+  --ac-text-soft: #a6b5c2;
+  --ac-accent: #23d9bd;
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+
+  Occurrence 2 | Line 1705
+  Context: @media (max-width: 760px)
+  display: block;
+  min-height: 100vh;
+  padding-bottom: 73px;
+
+  Occurrence 3 | Line 2505
+  Context: Global
+  color: var(--text, #e8edf2);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+
+----------------------------------------
+
+SELECTOR: .ac-sidebar
+  Occurrence 1 | Line 1210
+  Context: Global
+  position: fixed;
+  z-index: 50;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 252px;
+  flex-direction: column;
+  padding: 25px 17px 18px;
+  border-right: 1px solid var(--ac-border);
+  background: var(--ac-sidebar);
+
+  Occurrence 2 | Line 1674
+  Context: @media (max-width: 1050px)
+  width: 218px;
+
+  Occurrence 3 | Line 1711
+  Context: @media (max-width: 760px)
+  display: none;
+
+----------------------------------------
+
+SELECTOR: .ac-main
+  Occurrence 1 | Line 1408
+  Context: Global
+  display: flex;
+  width: calc(100% - 252px);
+  min-width: 0;
+  min-height: 100vh;
+  flex-direction: column;
+  margin-left: 252px;
+
+  Occurrence 2 | Line 1678
+  Context: @media (max-width: 1050px)
+  width: calc(100% - 218px);
+  margin-left: 218px;
+
+  Occurrence 3 | Line 1715
+  Context: @media (max-width: 760px)
+  display: flex;
+  width: 100%;
+  min-height: calc(100vh - 73px);
+  margin: 0;
+
+  Occurrence 4 | Line 1916
+  Context: @media print
+  width: 100%;
+  margin: 0;
+
+----------------------------------------
+
+SELECTOR: .ac-topbar
+  Occurrence 1 | Line 1417
+  Context: Global
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  min-height: 83px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 34px;
+  border-bottom: 1px solid var(--ac-border);
+  background: rgba(7, 11, 16, .94);
+  backdrop-filter: blur(18px);
+
+  Occurrence 2 | Line 1688
+  Context: @media (max-width: 1050px)
+  padding-right: 23px;
+  padding-left: 23px;
+
+  Occurrence 3 | Line 1722
+  Context: @media (max-width: 760px)
+  position: relative;
+  min-height: 69px;
+  padding: 12px 16px;
+
+  Occurrence 4 | Line 1860
+  Context: @media (max-width: 420px)
+  padding-right: 11px;
+  padding-left: 11px;
+
+----------------------------------------
+
+SELECTOR: .ac-topbar-kicker
+  Occurrence 1 | Line 1438
+  Context: Global
+  color: #718391;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+
+  Occurrence 2 | Line 1728
+  Context: @media (max-width: 760px)
+  font-size: 7px;
+
+----------------------------------------
+
+SELECTOR: .ac-topbar-heading h1
+  Occurrence 1 | Line 1445
+  Context: Global
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+
+  Occurrence 2 | Line 1732
+  Context: @media (max-width: 760px)
+  font-size: 15px;
+
+----------------------------------------
+
+SELECTOR: .ac-topbar-actions
+  Occurrence 1 | Line 1453
+  Context: Global
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  Occurrence 2 | Line 1740
+  Context: @media (max-width: 760px)
+  gap: 0;
+
+----------------------------------------
+
+SELECTOR: .ac-platform-chip
+  Occurrence 1 | Line 1459
+  Context: Global
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ac-text-soft);
+  font-size: 10px;
+  white-space: nowrap;
+
+  Occurrence 2 | Line 1736
+  Context: @media (max-width: 760px)
+  display: none;
+
+----------------------------------------
+
+SELECTOR: .ac-asset-selector
+  Occurrence 1 | Line 1468
+  Context: Global
+  display: flex;
+  min-width: 170px;
+  flex-direction: column;
+  gap: 4px;
+
+  Occurrence 2 | Line 1744
+  Context: @media (max-width: 760px)
+  min-width: 105px;
+  max-width: 145px;
+
+  Occurrence 3 | Line 1865
+  Context: @media (max-width: 420px)
+  max-width: 115px;
+
+----------------------------------------
+
+SELECTOR: .ac-asset-selector select
+  Occurrence 1 | Line 1482
+  Context: Global
+  max-width: 240px;
+  min-height: 31px;
+  padding: 0 27px 0 9px;
+  border: 1px solid var(--ac-border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--ac-surface);
+  font: inherit;
+  font-size: 10px;
+
+  Occurrence 2 | Line 1749
+  Context: @media (max-width: 760px)
+  width: 100%;
+  max-width: 145px;
+
+  Occurrence 3 | Line 1869
+  Context: @media (max-width: 420px)
+  max-width: 115px;
+  font-size: 9px;
+
+----------------------------------------
+
+SELECTOR: .ac-content
+  Occurrence 1 | Line 1494
+  Context: Global
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  padding: 0 34px;
+
+  Occurrence 2 | Line 1683
+  Context: @media (max-width: 1050px)
+  padding-right: 23px;
+  padding-left: 23px;
+
+  Occurrence 3 | Line 1754
+  Context: @media (max-width: 760px)
+  padding: 0 15px;
+
+  Occurrence 4 | Line 1855
+  Context: @media (max-width: 420px)
+  padding-right: 11px;
+  padding-left: 11px;
+
+  Occurrence 5 | Line 1921
+  Context: @media print
+  padding: 0;
+
+  Occurrence 6 | Line 2511
+  Context: Global
+  min-width: 0;
+
+----------------------------------------
+
+SELECTOR: .ac-page
+  Occurrence 1 | Line 1501
+  Context: Global
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 30px 0 45px;
+
+  Occurrence 2 | Line 1763
+  Context: @media (max-width: 760px)
+  padding-top: 22px;
+
+----------------------------------------
+
+SELECTOR: .ac-asset-heading
+  Occurrence 1 | Line 1515
+  Context: Global
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 9px 0 23px;
+
+  Occurrence 2 | Line 1767
+  Context: @media (max-width: 760px)
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+
+----------------------------------------
+
+SELECTOR: .ac-monitor-workspace
+  Occurrence 1 | Line 1538
+  Context: Global
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(250px, .55fr);
+  gap: 22px;
+  align-items: center;
+  padding: 23px;
+  border: 1px solid var(--ac-border);
+  border-radius: 13px;
+  background: linear-gradient(145deg, var(--ac-surface-raised), var(--ac-surface));
+
+  Occurrence 2 | Line 1693
+  Context: @media (max-width: 1050px)
+  grid-template-columns: minmax(0, 1fr);
+
+  Occurrence 3 | Line 1773
+  Context: @media (max-width: 760px)
+  gap: 10px;
+  padding: 12px;
+
+  Occurrence 4 | Line 2685
+  Context: Global
+  border-color: var(--ops-panel-border);
+  border-radius: var(--ops-radius);
+
+  Occurrence 5 | Line 2795
+  Context: @media (max-width: 760px)
+  gap: 13px;
+
+----------------------------------------
+
+SELECTOR: .ac-monitor-visual
+  Occurrence 1 | Line 1549
+  Context: Global
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ac-border);
+  border-radius: 9px;
+  background: #080e14;
+
+  Occurrence 2 | Line 2690
+  Context: Global
+  border-radius: var(--ops-radius-small);
+
+----------------------------------------
+
+SELECTOR: .ac-monitor-control
+  Occurrence 1 | Line 1557
+  Context: Global
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  Occurrence 2 | Line 1697
+  Context: @media (max-width: 1050px)
+  padding: 8px 0;
+
+----------------------------------------
+
+SELECTOR: .ac-monitor-control .chip
+  Occurrence 1 | Line 1582
+  Context: Global
+  padding: 7px 9px;
+  border: 1px solid var(--ac-border);
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 9px;
+  cursor: pointer;
+
+  Occurrence 2 | Line 2694
+  Context: Global
+  transition: border-color .18s ease,
+    color .18s ease,
+    background .18s ease;
+
+----------------------------------------
+
+SELECTOR: .ac-section-heading h3
+  Occurrence 1 | Line 1610
+  Context: Global
+  margin: 7px 0 0;
+  color: var(--text);
+  font-size: 17px;
+
+  Occurrence 2 | Line 2712
+  Context: Global
+  line-height: 1.35;
+
+----------------------------------------
+
+SELECTOR: .ac-content .industrial-dashboard,
+.ac-content .industrial-motor-screen
+  Occurrence 1 | Line 1623
+  Context: Global
+  max-width: 1360px;
+  padding-top: 29px;
+
+  Occurrence 2 | Line 2522
+  Context: Global
+  margin-right: auto;
+  margin-left: auto;
+
+----------------------------------------
+
+SELECTOR: .ac-content .dash-welcome
+  Occurrence 1 | Line 1633
+  Context: Global
+  margin-top: 3px;
+
+  Occurrence 2 | Line 1845
+  Context: @media (max-width: 760px)
+  margin-bottom: 20px;
+
+----------------------------------------
+
+SELECTOR: .ac-content .motor-heading
+  Occurrence 1 | Line 1637
+  Context: Global
+  margin-top: 3px;
+
+  Occurrence 2 | Line 1849
+  Context: @media (max-width: 760px)
+  margin-bottom: 19px;
+
+----------------------------------------
+
+SELECTOR: .ac-page .onboard
+  Occurrence 1 | Line 1652
+  Context: Global
+  max-width: 720px;
+  margin: 35px auto;
+  padding: 30px;
+
+  Occurrence 2 | Line 1840
+  Context: @media (max-width: 760px)
+  margin: 22px 0;
+  padding: 20px;
+
+  Occurrence 3 | Line 2716
+  Context: Global
+  box-sizing: border-box;
+  border-radius: var(--ops-radius);
+
+----------------------------------------
+
+SELECTOR: .ac-mobile-navigation
+  Occurrence 1 | Line 1783
+  Context: @media (max-width: 760px)
+  position: fixed;
+  z-index: 100;
+  inset: auto 0 0;
+  display: block;
+  padding: 7px 5px max(7px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ac-border);
+  background: rgba(8, 15, 22, .97);
+  backdrop-filter: blur(18px);
+
+  Occurrence 2 | Line 2799
+  Context: @media (max-width: 760px)
+  padding-left: max(5px, env(safe-area-inset-left));
+  padding-right: max(5px, env(safe-area-inset-right));
+
+----------------------------------------
+
+SELECTOR: .ac-mobile-nav .ac-nav-item
+  Occurrence 1 | Line 1800
+  Context: @media (max-width: 760px)
+  display: flex;
+  min-width: 0;
+  min-height: 52px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 8px;
+  text-align: center;
+
+  Occurrence 2 | Line 2837
+  Context: @media (max-width: 380px)
+  font-size: 7px;
+
+----------------------------------------
+
+SELECTOR: .ops-dashboard
+  Occurrence 1 | Line 1930
+  Context: Global
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  color: var(--text, #e8edf2);
+
+  Occurrence 2 | Line 2530
+  Context: Global
+  gap: 19px;
+
+  Occurrence 3 | Line 2737
+  Context: @media (max-width: 760px)
+  gap: 13px;
+  padding-bottom: 14px;
+
+  Occurrence 4 | Line 2868
+  Context: @media print
+  gap: 12px;
+
+----------------------------------------
+
+SELECTOR: .ops-welcome
+  Occurrence 1 | Line 1938
+  Context: Global
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 27px 29px;
+  border: 1px solid rgba(110,155,170,.17);
+  border-radius: 12px;
+  background: linear-gradient(110deg, rgba(21,49,60,.48), rgba(15,26,37,.94));
+
+  Occurrence 2 | Line 2436
+  Context: @media (max-width: 600px)
+  align-items: stretch;
+  flex-direction: column;
+  padding: 20px;
+
+  Occurrence 3 | Line 2534
+  Context: Global
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  border-color: var(--ops-panel-border);
+  border-radius: var(--ops-radius);
+  background: linear-gradient(115deg, rgba(30,91,94,.18), transparent 58%),
+    var(--ops-panel-background);
+
+  Occurrence 4 | Line 2724
+  Context: @media (max-width: 1050px)
+  padding: 23px;
+
+  Occurrence 5 | Line 2742
+  Context: @media (max-width: 760px)
+  gap: 15px;
+  padding: 18px;
+
+  Occurrence 6 | Line 2808
+  Context: @media (max-width: 380px)
+  padding: 15px;
+
+----------------------------------------
+
+SELECTOR: .ops-welcome h2
+  Occurrence 1 | Line 1949
+  Context: Global
+  margin: 8px 0;
+  font-size: clamp(23px,3vw,30px);
+  font-weight: 650;
+  letter-spacing: -.7px;
+
+  Occurrence 2 | Line 2551
+  Context: Global
+  line-height: 1.2;
+
+  Occurrence 3 | Line 2747
+  Context: @media (max-width: 760px)
+  font-size: 22px;
+
+  Occurrence 4 | Line 2812
+  Context: @media (max-width: 380px)
+  font-size: 20px;
+
+----------------------------------------
+
+SELECTOR: .ops-welcome p
+  Occurrence 1 | Line 1956
+  Context: Global
+  max-width: 650px;
+  margin: 0;
+  color: var(--muted,#91a0ae);
+  font-size: 13px;
+  line-height: 1.7;
+
+  Occurrence 2 | Line 2555
+  Context: Global
+  max-width: 620px;
+
+  Occurrence 3 | Line 2751
+  Context: @media (max-width: 760px)
+  font-size: 12px;
+
+----------------------------------------
+
+SELECTOR: .ops-welcome-actions
+  Occurrence 1 | Line 1964
+  Context: Global
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+
+  Occurrence 2 | Line 2442
+  Context: @media (max-width: 600px)
+  width: 100%;
+
+----------------------------------------
+
+SELECTOR: .ops-button
+  Occurrence 1 | Line 1970
+  Context: Global
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .18s ease;
+
+  Occurrence 2 | Line 2603
+  Context: Global
+  min-height: 37px;
+  transition: background .18s ease,
+    border-color .18s ease,
+    transform .18s ease;
+
+----------------------------------------
+
+SELECTOR: .ops-metrics
+  Occurrence 1 | Line 1999
+  Context: Global
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 13px;
+
+  Occurrence 2 | Line 2425
+  Context: @media (max-width: 900px)
+  grid-template-columns: repeat(2,minmax(0,1fr));
+
+  Occurrence 3 | Line 2450
+  Context: @media (max-width: 600px)
+  gap: 9px;
+
+  Occurrence 4 | Line 2755
+  Context: @media (max-width: 760px)
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 9px;
+
+----------------------------------------
+
+SELECTOR: .ops-metric
+  Occurrence 1 | Line 2005
+  Context: Global
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line,rgba(150,175,190,.14));
+  border-radius: 10px;
+  background: var(--panel,#111e2a);
+
+  Occurrence 2 | Line 2454
+  Context: @media (max-width: 600px)
+  padding: 14px;
+
+  Occurrence 3 | Line 2569
+  Context: Global
+  transition: border-color .18s ease, background .18s ease;
+
+  Occurrence 4 | Line 2760
+  Context: @media (max-width: 760px)
+  padding: 13px;
+
+  Occurrence 5 | Line 2816
+  Context: @media (max-width: 380px)
+  padding: 11px;
+
+----------------------------------------
+
+SELECTOR: .ops-metric-top
+  Occurrence 1 | Line 2013
+  Context: Global
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted,#91a0ae);
+  font-size: 11px;
+
+  Occurrence 2 | Line 2764
+  Context: @media (max-width: 760px)
+  align-items: flex-start;
+  font-size: 10px;
+
+----------------------------------------
+
+SELECTOR: .ops-metric-icon
+  Occurrence 1 | Line 2022
+  Context: Global
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 7px;
+  color: #61c7be;
+  background: rgba(42,165,153,.11);
+  font-size: 16px;
+
+  Occurrence 2 | Line 2824
+  Context: @media (max-width: 380px)
+  width: 25px;
+  height: 25px;
+
+----------------------------------------
+
+SELECTOR: .ops-metric > strong
+  Occurrence 1 | Line 2033
+  Context: Global
+  display: block;
+  margin-top: 14px;
+  font-size: 29px;
+  font-weight: 650;
+  letter-spacing: -.8px;
+  font-variant-numeric: tabular-nums;
+
+  Occurrence 2 | Line 2458
+  Context: @media (max-width: 600px)
+  font-size: 24px;
+
+  Occurrence 3 | Line 2589
+  Context: Global
+  line-height: 1.15;
+
+  Occurrence 4 | Line 2769
+  Context: @media (max-width: 760px)
+  margin-top: 11px;
+  font-size: 23px;
+
+  Occurrence 5 | Line 2820
+  Context: @media (max-width: 380px)
+  font-size: 21px;
+
+----------------------------------------
+
+SELECTOR: .ops-panel
+  Occurrence 1 | Line 2056
+  Context: Global
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line,rgba(150,175,190,.14));
+  border-radius: 10px;
+  background: var(--panel,#111e2a);
+
+  Occurrence 2 | Line 2577
+  Context: Global
+  background: var(--ops-panel-background);
+
+  Occurrence 3 | Line 2774
+  Context: @media (max-width: 760px)
+  padding: 15px;
+
+  Occurrence 4 | Line 2829
+  Context: @media (max-width: 380px)
+  padding: 12px;
+
+----------------------------------------
+
+SELECTOR: .ops-panel-heading
+  Occurrence 1 | Line 2064
+  Context: Global
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+
+  Occurrence 2 | Line 2581
+  Context: Global
+  min-height: 34px;
+
+  Occurrence 3 | Line 2778
+  Context: @media (max-width: 760px)
+  margin-bottom: 13px;
+
+----------------------------------------
+
+SELECTOR: .ops-panel-heading h3
+  Occurrence 1 | Line 2072
+  Context: Global
+  margin: 5px 0 0;
+  font-size: 16px;
+  font-weight: 620;
+
+  Occurrence 2 | Line 2585
+  Context: Global
+  line-height: 1.35;
+
+----------------------------------------
+
+SELECTOR: .ops-text-button
+  Occurrence 1 | Line 2078
+  Context: Global
+  padding: 5px;
+  border: 0;
+  color: #6bc8c0;
+  background: transparent;
+  font-size: 11px;
+  cursor: pointer;
+
+  Occurrence 2 | Line 2622
+  Context: Global
+  border-radius: 5px;
+
+----------------------------------------
+
+SELECTOR: .ops-result-heading
+  Occurrence 1 | Line 2091
+  Context: Global
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line,rgba(150,175,190,.14));
+
+  Occurrence 2 | Line 2634
+  Context: Global
+  flex-wrap: wrap;
+
+----------------------------------------
+
+SELECTOR: .ops-result-heading h4
+  Occurrence 1 | Line 2100
+  Context: Global
+  margin: 6px 0 0;
+  font-size: 19px;
+  font-weight: 630;
+
+  Occurrence 2 | Line 2638
+  Context: Global
+  line-height: 1.3;
+
+----------------------------------------
+
+SELECTOR: .ops-result-details
+  Occurrence 1 | Line 2147
+  Context: Global
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 15px;
+  padding: 18px 0;
+
+  Occurrence 2 | Line 2462
+  Context: @media (max-width: 600px)
+  grid-template-columns: 1fr 1fr;
+
+  Occurrence 3 | Line 2642
+  Context: Global
+  align-items: start;
+
+  Occurrence 4 | Line 2782
+  Context: @media (max-width: 760px)
+  gap: 13px;
+
+  Occurrence 5 | Line 2833
+  Context: @media (max-width: 380px)
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+
+----------------------------------------
+
+SELECTOR: .ops-result-details strong
+  Occurrence 1 | Line 2169
+  Context: Global
+  font-size: 14px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+
+  Occurrence 2 | Line 2646
+  Context: Global
+  line-height: 1.45;
+
+----------------------------------------
+
+SELECTOR: .ops-disclaimer
+  Occurrence 1 | Line 2175
+  Context: Global
+  margin: 0;
+  padding: 11px 13px;
+  border-left: 2px solid #b88b43;
+  color: #aeb8c1;
+  background: rgba(190,145,65,.065);
+  font-size: 10px;
+  line-height: 1.7;
+
+  Occurrence 2 | Line 2650
+  Context: Global
+  border-radius: 0 6px 6px 0;
+
+----------------------------------------
+
+SELECTOR: .ops-asset-row
+  Occurrence 1 | Line 2190
+  Context: Global
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line,rgba(150,175,190,.12));
+
+  Occurrence 2 | Line 2466
+  Context: @media (max-width: 600px)
+  flex-wrap: wrap;
+
+----------------------------------------
+
+SELECTOR: .ops-workspace-link
+  Occurrence 1 | Line 2319
+  Context: Global
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line,rgba(150,175,190,.12));
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  Occurrence 2 | Line 2626
+  Context: Global
+  min-height: 58px;
+  border-radius: 5px;
+  transition: background .18s ease;
+
+----------------------------------------
+
+SELECTOR: .asset-register-item
+  Occurrence 1 | Line 2376
+  Context: Global
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line,rgba(150,175,190,.12));
+
+  Occurrence 2 | Line 2470
+  Context: @media (max-width: 600px)
+  align-items: flex-start;
+  flex-wrap: wrap;
+
+  Occurrence 3 | Line 2656
+  Context: Global
+  min-width: 0;
+  border-color: var(--ops-panel-border);
+  transition: background .18s ease;
+
+  Occurrence 4 | Line 2786
+  Context: @media (max-width: 760px)
+  gap: 10px;
+  padding: 13px 0;
+
+----------------------------------------
+
+SELECTOR: .asset-register-symbol
+  Occurrence 1 | Line 2388
+  Context: Global
+  display: grid;
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border: 1px solid rgba(75,180,170,.2);
+  border-radius: 8px;
+  color: #6bc8c0;
+  background: rgba(42,165,153,.08);
+
+  Occurrence 2 | Line 2666
+  Context: Global
+  flex-shrink: 0;
+
+----------------------------------------
+
+SELECTOR: .asset-register-details
+  Occurrence 1 | Line 2400
+  Context: Global
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+
+  Occurrence 2 | Line 2475
+  Context: @media (max-width: 600px)
+  flex-basis: calc(100% - 60px);
+
+----------------------------------------
+
+SELECTOR: .asset-register-details strong
+  Occurrence 1 | Line 2408
+  Context: Global
+  font-size: 12px;
+
+  Occurrence 2 | Line 2670
+  Context: Global
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+
+----------------------------------------
+
+SELECTOR: .asset-register-actions
+  Occurrence 1 | Line 2418
+  Context: Global
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  Occurrence 2 | Line 2483
+  Context: @media (max-width: 600px)
+  width: 100%;
+  margin-left: 52px;
+
+  Occurrence 3 | Line 2675
+  Context: Global
+  flex-shrink: 0;
+
+  Occurrence 4 | Line 2791
+  Context: @media (max-width: 760px)
+  margin-left: 49px;
+
+----------------------------------------
+
+SELECTOR: .ops-main-grid,
+  .ops-bottom-grid
+  Occurrence 1 | Line 2429
+  Context: @media (max-width: 900px)
+  grid-template-columns: 1fr;
+
+  Occurrence 2 | Line 2728
+  Context: @media (max-width: 1050px)
+  gap: 13px;
+
+----------------------------------------
+
+SELECTOR: .ops-button:active
+  Occurrence 1 | Line 2611
+  Context: Global
+  transform: translateY(1px);
+
+  Occurrence 2 | Line 2853
+  Context: @media (prefers-reduced-motion: reduce)
+  transform: none;
+
+----------------------------------------

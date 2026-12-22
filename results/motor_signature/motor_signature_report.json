@@ -1,0 +1,175 @@
+{
+    "project": "ACOUSTIQ AI",
+    "analysis": "Motor Signature Analysis V1.1",
+    "sample_rate_hz": 16000,
+    "source_csv": "C:\\Development\\ACOUSTIQ-AI\\results\\field_motor\\motor_segments.csv",
+    "data_selection": {
+        "scenario_used": "original",
+        "original_segment_count": 92,
+        "synthetic_noise_segments_excluded": true
+    },
+    "recording_conditions": {
+        "motor_power": "30 kW",
+        "load": "No load",
+        "camera": "Same camera",
+        "microphone_distance": "Same distance",
+        "audio_gain_mode": "Not confirmed"
+    },
+    "healthy_baseline": {
+        "upper_1000_2500": {
+            "reference": 4.589657511753914,
+            "scale": 2.0617597073150726,
+            "healthy_recording_medians": {
+                "good motor.m4a": 2.5278978044388407,
+                "good motor1.m4a": 6.651417219068986
+            },
+            "within_recording_scale": 1.1945455802077598,
+            "between_recording_scale": 2.0617597073150726
+        },
+        "high_2500_7500": {
+            "reference": 1.9400290661740325,
+            "scale": 0.5512030093692907,
+            "healthy_recording_medians": {
+                "good motor.m4a": 1.7013225754160801,
+                "good motor1.m4a": 2.1787355569319846
+            },
+            "within_recording_scale": 0.5512030093692907,
+            "between_recording_scale": 0.23870649075795225
+        },
+        "hf_envelope_peak_ratio_db": {
+            "reference": 2.958249547942431,
+            "scale": 1.2026646744983427,
+            "healthy_recording_medians": {
+                "good motor.m4a": 3.042351994006296,
+                "good motor1.m4a": 2.874147101878566
+            },
+            "within_recording_scale": 1.2026646744983427,
+            "between_recording_scale": 0.08410244606386508
+        },
+        "spectral_centroid_hz": {
+            "reference": 445.3365263176229,
+            "scale": 70.90536392561485,
+            "healthy_recording_medians": {
+                "good motor.m4a": 390.6747151097054,
+                "good motor1.m4a": 499.99833752554036
+            },
+            "within_recording_scale": 70.90536392561485,
+            "between_recording_scale": 54.66181120791748
+        }
+    },
+    "recordings": {
+        "faulty_30kw_drive_bearing.m4a": {
+            "condition": "faulty",
+            "segment_count": 30,
+            "features": {
+                "upper_1000_2500": {
+                    "median": 13.521028970803297,
+                    "p10": 11.114273879750684,
+                    "p90": 16.377822811827077
+                },
+                "high_2500_7500": {
+                    "median": 4.239290329506753,
+                    "p10": 3.729547744035321,
+                    "p90": 4.805321214614327
+                },
+                "hf_envelope_peak_ratio_db": {
+                    "median": 6.676129867060325,
+                    "p10": 5.481593493032152,
+                    "p90": 7.986085572688743
+                },
+                "spectral_centroid_hz": {
+                    "median": 612.5229104992993,
+                    "p10": 563.1453181590894,
+                    "p90": 679.4822587439814
+                }
+            }
+        },
+        "good motor.m4a": {
+            "condition": "healthy",
+            "segment_count": 31,
+            "features": {
+                "upper_1000_2500": {
+                    "median": 2.5278978044388407,
+                    "p10": 2.0304321263704304,
+                    "p90": 5.471263430313028
+                },
+                "high_2500_7500": {
+                    "median": 1.7013225754160801,
+                    "p10": 1.3365973281117338,
+                    "p90": 3.649679396303271
+                },
+                "hf_envelope_peak_ratio_db": {
+                    "median": 3.042351994006296,
+                    "p10": 2.342236195522827,
+                    "p90": 5.393518349890625
+                },
+                "spectral_centroid_hz": {
+                    "median": 390.6747151097054,
+                    "p10": 346.369631530038,
+                    "p90": 578.2687705346076
+                }
+            }
+        },
+        "good motor1.m4a": {
+            "condition": "healthy",
+            "segment_count": 31,
+            "features": {
+                "upper_1000_2500": {
+                    "median": 6.651417219068986,
+                    "p10": 2.032931768867575,
+                    "p90": 8.036029484492403
+                },
+                "high_2500_7500": {
+                    "median": 2.1787355569319846,
+                    "p10": 0.7442067640028855,
+                    "p90": 2.9546336672690185
+                },
+                "hf_envelope_peak_ratio_db": {
+                    "median": 2.874147101878566,
+                    "p10": 1.8168820261275105,
+                    "p90": 5.630162308127287
+                },
+                "spectral_centroid_hz": {
+                    "median": 499.99833752554036,
+                    "p10": 250.77209244704102,
+                    "p90": 570.911557708259
+                }
+            }
+        }
+    },
+    "condition_summary": {
+        "healthy": {
+            "segment_count": 62,
+            "median_anomaly_index": 10.450625656425292,
+            "p90_anomaly_index": 42.5323885223389,
+            "median_features": {
+                "upper_1000_2500": 4.419806757401455,
+                "high_2500_7500": 2.0138372762346717,
+                "hf_envelope_peak_ratio_db": 2.975667176326656,
+                "spectral_centroid_hz": 453.48775649060894
+            }
+        },
+        "faulty": {
+            "segment_count": 30,
+            "median_anomaly_index": 98.40269357308506,
+            "p90_anomaly_index": 111.04339022766747,
+            "median_features": {
+                "upper_1000_2500": 13.521028970803297,
+                "high_2500_7500": 4.239290329506753,
+                "hf_envelope_peak_ratio_db": 6.676129867060325,
+                "spectral_centroid_hz": 612.5229104992993
+            }
+        }
+    },
+    "healthy_recording_count": 2,
+    "faulty_recording_count": 1,
+    "limitations": [
+        "Only two unique healthy recordings are available.",
+        "Only one faulty recording is available.",
+        "Overlapping time windows are not independent motor tests.",
+        "Synthetic noise mixing does not reproduce every factory condition.",
+        "Bearing geometry and designation are unknown.",
+        "The anomaly index is exploratory, not a failure probability.",
+        "The analysis does not establish a confirmed bearing diagnosis."
+    ]
+}

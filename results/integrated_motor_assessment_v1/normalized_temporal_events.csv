@@ -1,0 +1,17 @@
+source,condition,event_number,start_seconds,end_seconds,duration_seconds,peak_normalized_rms
+good motor.m4a,healthy,1,2.2,2.375,0.175,0.22876024796465347
+good motor.m4a,healthy,2,31.425,31.825,0.4,0.3104314510499656
+good motor1.m4a,healthy,1,0.75,0.925,0.175,0.24479912238963808
+good motor1.m4a,healthy,2,31.25,31.575,0.325,0.29580430554903936
+faulty_30kw_drive_bearing.m4a,faulty,1,1.05,1.675,0.625,0.24870547590478237
+faulty_30kw_drive_bearing.m4a,faulty,2,1.8,2.0,0.2,0.28975813592899885
+faulty_30kw_drive_bearing.m4a,faulty,3,2.15,6.6,4.45,0.47395096791774577
+faulty_30kw_drive_bearing.m4a,faulty,4,6.65,7.275,0.625,0.30271784841207044
+faulty_30kw_drive_bearing.m4a,faulty,5,7.425,9.55,2.125,0.4235835482353609
+faulty_30kw_drive_bearing.m4a,faulty,6,9.75,10.125,0.375,0.3239658103630144
+faulty_30kw_drive_bearing.m4a,faulty,7,10.175,22.5,12.325,0.47152261458132844
+faulty_30kw_drive_bearing.m4a,faulty,8,22.625,29.2,6.575,0.40487739887324525
+faulty_30kw_drive_bearing.m4a,faulty,9,29.275,30.575,1.3,0.43149149252451424
+faulty_30kw_drive_bearing.m4a,faulty,10,30.675,31.15,0.475,0.291632078927566
+faulty_30kw_drive_bearing.m4a,faulty,11,31.25,31.425,0.175,0.23772476044910248
+faulty_30kw_drive_bearing.m4a,faulty,12,31.475,31.9,0.425,0.28064801645349374
