@@ -12,6 +12,7 @@ below 100 Hz.
 """
 from __future__ import annotations
 
+import math
 import numpy as np
 
 FS = 16000
@@ -90,9 +91,11 @@ def estimate_f1(fe, se, fp, pdb, hint: float | None = None, blades: int | None =
     With a baseline hint we only search +-8 % around it (avoids octave errors
     when a 2x fault becomes dominant)."""
     lo, hi = (hint * 0.92, hint * 1.08) if hint else F1_RANGE
-    cands = np.arange(lo, hi, 0.05)
-    best = (-1e9, cands[0], BLADES[0])
-    for f1 in cands:
+    # Match the browser's deterministic grid exactly (lo + index * step).
+    count = math.ceil((hi - lo) / 0.05)
+    best = (-1e9, lo, BLADES[0])
+    for index in range(count):
+        f1 = lo + index * 0.05
         env_pnr = {h: max(_peak(fe, se, h * f1)[1], 0) for h in (1, 2, 3)}
         for B in ((blades,) if blades else BLADES):
             bpf = B * f1
