@@ -205,7 +205,7 @@ function Navigation({ tab, onNavigate, mobile = false, t }) {
   )
 }
 
-function App() {
+function App({ user, onSignOut }) {
   const [machines, setMachines] = useState([])
   const [mid, setMid] = useState(null)
   const [tab, setTab] = useState(() => {
@@ -451,6 +451,25 @@ const [state, setState] = useState('idle')
                 <option value="en">English</option><option value="fr">Français</option><option value="zh">中文</option><option value="de">Deutsch</option><option value="tr">Türkçe</option>
               </select>
             </label>
+
+            <details className="ac-account-menu">
+              <summary aria-label="Account menu">
+                <span className="ac-account-avatar" aria-hidden="true">{(user?.email || "U").charAt(0).toUpperCase()}</span>
+                <span className="ac-account-email">{user?.email || "Account"}</span>
+                <span className="ac-account-chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div className="ac-account-popover">
+                <span className="ac-account-label">SIGNED IN AS</span>
+                <strong title={user?.email || ""}>{user?.email || "Account"}</strong>
+                <button type="button" onClick={async () => {
+                  try {
+                    await onSignOut?.();
+                  } catch (error) {
+                    window.alert(error?.message || "Unable to sign out. Please try again.");
+                  }
+                }}>Sign out</button>
+              </div>
+            </details>
 
             {machines.length > 0 && (
               <label className="ac-asset-selector">
