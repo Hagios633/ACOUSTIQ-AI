@@ -99,3 +99,17 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+
+.ac-admin-auth-form{display:grid;gap:15px}
+.ac-admin-auth-form label{display:grid;gap:6px;color:#b9c6ce;font-size:13px}
+.ac-admin-auth-form input{width:100%;background:#09121a;color:#e7eef4;border:1px solid #30434f;border-radius:6px;padding:12px;min-width:0}
+.ac-admin-auth-form button{width:100%;background:#16bfa8;border:0;border-radius:6px;color:#041512;padding:12px 14px;font-weight:700;cursor:pointer}
+.ac-admin-auth-form button:hover{background:#42e0c5}
+.ac-admin-auth-form button:disabled{opacity:.6;cursor:wait}
+.ac-admin-auth-link{color:#55d9c4;text-decoration:none;font-size:13px;text-align:center}
+.ac-admin-auth-link:hover{text-decoration:underline}
+.ac-admin-auth-switch{display:flex;align-items:center;justify-content:center;gap:7px;color:#91a3af;font-size:13px;padding-top:3px}
+.ac-admin-text-button{background:transparent!important;border:0!important;color:#55d9c4!important;padding:2px 4px!important;font-weight:700;cursor:pointer}
+.ac-admin-text-button:hover{text-decoration:underline;background:transparent!important}
+.ac-admin-auth-help{margin:0;color:#8295a3;font-size:11px;line-height:1.55;text-align:center}
