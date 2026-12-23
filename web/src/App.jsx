@@ -913,7 +913,7 @@ function App({ user, onSignOut }) {
                         </p>
                         <p className="muted small">
                           {llm?.source ?? res.report.source}
-                          {' · '}Analyzed in {Math.round(res.timing.totalMs)} ms on this device
+                          {' · '}Cloud processing time: {Math.round(res.timing.totalMs)} ms
                           {llm?.error && (
                             <>. LLM unavailable ({llm.error}). Showing the verified cloud report.</>
                           )}
