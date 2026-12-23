@@ -10,7 +10,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](ml/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)](ml/stetho/model.py)
-[![ONNX Runtime Web](https://img.shields.io/badge/ONNX_Runtime-Web-005CED?logo=onnx&logoColor=white)](web/src/ml/ae.js)
+[![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-CPU-005CED?logo=onnx&logoColor=white)](cloud_backend/monitoring.py)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](web/src/App.jsx)
 [![Three.js](https://img.shields.io/badge/Three.js-r186-000000?logo=threedotjs&logoColor=white)](web/src/components/Waterfall.jsx)
 [![PWA · offline](https://img.shields.io/badge/PWA-offline-19e3c4)](web/vite.config.js)
@@ -32,7 +32,7 @@ Stetho turns a phone's microphone into that trained ear:
 2. **Check it any time.** Ten seconds of audio becomes a log-mel spectrogram, an autoencoder anomaly score, and an order-domain vibration analysis.
 3. **Get a diagnosis you can verify.** You get a 0–100 health score, the most likely fault, a confidence, the *measured evidence* (which shaft orders changed, and by how many dB), and a plain-English report that is only allowed to cite those numbers.
 
-Everything runs **on the device**, including the neural network. Audio never leaves the phone, which matters on a factory floor with no Wi-Fi or strict data rules.
+Audio capture stays in the browser; decoding, log-mel processing, ONNX inference, physics analysis, health fusion, persistence and history run in the hosted cloud backend. Recordings are stored in a private, organisation-scoped Supabase bucket. An authenticated connection is required for analysis.
 
 > [!NOTE]
 > **What's real and what's simulated.** The anomaly detector is benchmarked on **real industrial recordings** (MIMII / DCASE 2020 Task 2). The fault *classification* (imbalance vs. looseness vs. …) is evaluated on a **physics-based fan simulator** that I wrote. Collecting a labelled real-rig dataset with a table fan is the next milestone (see [Roadmap](#roadmap)). Every number below says which of the two it comes from.
@@ -137,7 +137,7 @@ The report writer never sees audio or the model. It only sees an evidence object
 
 > *Health 30/100. Most likely cause: imbalance (confidence 80%). Evidence: 1x shaft modulation change is +16.3 dB versus baseline. Check the blades for dust build-up, a chip or a bent blade, and make sure the blade hub is seated straight.*
 
-By default a deterministic on-device template writes it, so it works offline. Optionally, an LLM rewrites it through a serverless proxy (`web/api/report.js`, any OpenAI-compatible endpoint). The proxy sends only those numbers. Either way the output passes through a **verifier** ([`report.js`](web/src/dsp/report.js), [tests](web/tests/report.test.js)). The verifier extracts every number and fault term and rejects the text if any of them is not in the evidence. A rejected LLM report falls back to the template.
+The cloud backend returns a deterministic evidence-bound template. Optionally, an LLM rewrites it through a serverless proxy (`web/api/report.js`, any OpenAI-compatible endpoint). The proxy sends only those numbers. Either way the output passes through a **verifier** ([`report.js`](web/src/dsp/report.js), [tests](web/tests/report.test.js)). The verifier extracts every number and fault term and rejects the text if any of them is not in the evidence. A rejected LLM report falls back to the template.
 
 ---
 
@@ -218,7 +218,7 @@ Measured in the browser (Chrome, 8-core Apple-silicon laptop, single-threaded WA
 | Stage | Time |
 |---|---|
 | Log-mel, 313 frames × 128 bands (JS) | 14 ms |
-| Autoencoder, 309 × 640 batch (ONNX Runtime Web) | 9 ms |
+| Autoencoder, 309 × 640 batch (ONNX Runtime CPU) | Hosted cloud runtime; latency depends on the service instance |
 | Physics layer (Welch PSD, two 2¹⁸-point Hilbert transforms, envelope spectra, rules) | 422 ms |
 | **Recording → verdict** | **446 ms** |
 | First baseline (full shaft-speed and blade search) | 2.8 s, once per machine |
@@ -243,12 +243,12 @@ python -m venv .venv && .venv/bin/pip install -r ml/requirements.txt
 cd ml
 python fetch_dcase.py            # streams a subset of DCASE/MIMII with HTTP range requests (~0.5 GB of features, no 4 GB zips)
 python eval_dcase.py             # benchmark: AUC/pAUC per machine ID, 3 seeds
-python train_app.py              # trains the on-device AE, evaluates the pipeline, exports web/public/models/stetho_ae.onnx
+python train_app.py              # trains the AE, evaluates the pipeline, exports web/public/models/stetho_ae.onnx
 python export_parity.py          # reference features for the JS parity test
 python make_figures.py           # every figure in this README
 ```
 
-**Deploy:** import `web/` into Vercel (it's a static Vite build plus one optional function). To enable LLM reports, set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`. Without them, the app keeps using the on-device template.
+**Deploy:** import `web/` into Vercel and deploy the API from `render.yaml` to Render. Set `VITE_ACOUSTIQ_API_URL` in Vercel. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `ALLOWED_ORIGINS` in Render; the API uses the caller JWT and never needs a service-role key. To enable optional LLM report rewriting, set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` for the Vercel report function.
 
 <details>
 <summary><b>Repository layout</b></summary>
@@ -262,16 +262,19 @@ ml/
   stetho/synth.py      parametric fan simulator (6 conditions)
   fetch_dcase.py       range-request streaming of MIMII/DCASE from Zenodo
   eval_dcase.py        public benchmark
-  train_app.py         on-device model + pipeline evaluation + ONNX export
+  train_app.py         model training + pipeline evaluation + ONNX export
+  web/public/models/stetho_ae.onnx cloud inference model
   make_figures.py      README figures
 web/
   src/dsp/             fft.js · mel.js · physics.js · health.js · report.js  (1:1 ports, parity-tested)
-  src/ml/ae.js         ONNX Runtime Web inference
   src/audio/           raw mic capture (AudioWorklet) · demo-rig playback · WAV codec
   src/components/      Three.js waterfall · health dial · envelope plot · history
-  src/store/db.js      IndexedDB: machines, baselines, checks
+  src/cloudApi.js      authenticated cloud API client
+  src/store/db.js      one-time import of legacy device assets and history
   api/report.js        optional LLM proxy (numbers in, text out)
-  tests/               parity + verifier tests
+  tests/               browser/Python parity + report verifier tests
+cloud_backend/         authenticated FastAPI, ONNX monitoring and Motor Assessment APIs
+render.yaml            Render cloud API deployment blueprint
 tools/record_demo.py   drives the real app with Playwright to record the demo video
 results/               metrics JSON from every experiment
 ```
@@ -283,7 +286,7 @@ results/               metrics JSON from every experiment
 - **Why an autoencoder and not a classifier?** Labelled fault recordings barely exist for any specific machine. An AE trained on healthy sound is the standard industrial approach (it is also the DCASE baseline), and it lets a user add a new machine with a single 10-second recording.
 - **Why physics rules on top?** "Anomaly score 7.4" is not actionable, but "1× up 16 dB → check the blades" is. The rules also make the system *auditable*, because every verdict carries the numbers that caused it.
 - **Why envelope analysis instead of the raw FFT?** Phone microphones lose almost everything below 100 Hz, where shaft orders live. Modulation survives.
-- **Why on-device?** Privacy, offline factories, zero server cost, and instant results. The model is 1 MB and a check takes well under a second.
+- **Why cloud?** Organisation-scoped access, centralised equipment baselines, shared history, private recording storage and consistent analysis across devices. A network connection is required to run assessments.
 - **Why a template report by default?** It is deterministic, free, offline and verifiable. The LLM is an optional nicety, never a dependency.
 </details>
 
@@ -305,7 +308,7 @@ results/               metrics JSON from every experiment
 
 - [ ] Physical rig dataset: about 200 clips from a table fan across 4 conditions (coin on blade, loosened screw, blocked airflow, normal), recorded on 2 phones over 2 sessions, split by session
 - [ ] Latency on mid-range Android and iPhone (current numbers are from a laptop browser)
-- [ ] Per-machine fine-tuning of the AE's last layers on-device
+- [ ] Per-machine cloud calibration and trend analysis
 - [ ] Self-supervised machine-ID classifier (the DCASE 2020 winning recipe) as a second detector
 - [ ] Multi-baseline support (speed settings 1/2/3 of a fan)
 
