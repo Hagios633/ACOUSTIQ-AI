@@ -232,7 +232,7 @@ function App({ user, onSignOut }) {
   })
 
   useEffect(() => {
-    const validModules = ['dashboard', 'workflow', 'listen', 'prototype', 'history', 'assets']
+    const validModules = ['dashboard', 'workflow', 'listen', 'history', 'assets']
     const currentHash = window.location.hash.replace(/^#/, '')
     if (validModules.includes(tab) && currentHash !== tab) {
       const nextUrl = `${window.location.pathname}${window.location.search}#${tab}`
@@ -746,8 +746,6 @@ function App({ user, onSignOut }) {
 
                             <button type="button" className="workflow-action" onClick={() => navigate('listen')}>{t("Record Sound")} <span aria-hidden="true">→</span></button>
 
-
-                            <button type="button" className="workflow-action secondary" onClick={() => navigate('prototype')}>{t("Motor Intelligence")} <span aria-hidden="true">→</span></button>
 
 
                           </div>
