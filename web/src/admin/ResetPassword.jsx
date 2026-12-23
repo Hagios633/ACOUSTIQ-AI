@@ -16,20 +16,23 @@ export default function ResetPassword() {
   useEffect(() => {
     let alive = true;
 
+    // Register first so the recovery event cannot be missed while the URL is parsed.
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!alive) return;
+      if (event === "PASSWORD_RECOVERY") setRecoverySession(Boolean(session));
+    });
+
     async function checkSession() {
       const { data, error: sessionError } = await supabase.auth.getSession();
       if (!alive) return;
       if (sessionError) setError(sessionError.message);
-      setRecoverySession(Boolean(data.session));
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const isRecoveryCallback = hash.get("type") === "recovery";
+      setRecoverySession(Boolean(data.session && isRecoveryCallback));
       setSessionReady(true);
     }
 
     checkSession();
-
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!alive) return;
-      if (event === "PASSWORD_RECOVERY" || session) setRecoverySession(Boolean(session));
-    });
 
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
