@@ -256,21 +256,18 @@ return (
 
       <section className="ops-hero-layout" aria-label="ACOUSTIQ AI industrial acoustic monitoring">
         <div className="ops-hero-copy">
-          <span className="ops-hero-eyebrow">INDUSTRIAL INTELLIGENCE</span>
-          <h2>Hear the machine.<br />Understand its condition.</h2>
-          <p>
-            Advanced acoustic condition monitoring for industrial motors,
-            pumps, fans and rotating equipment.
-          </p>
+          <span className="ops-hero-eyebrow">{t("INDUSTRIAL INTELLIGENCE")}</span>
+          <h2>{t("Hear the machine.")}<br />{t("Understand its condition.")}</h2>
+          <p>{t("Advanced acoustic condition monitoring for industrial motors, pumps, fans and rotating equipment.")}</p>
           <div className="ops-hero-note">
             <span className="ops-hero-note-dot"></span>
-            Engineering-led acoustic assessment
+            {t("Engineering-led acoustic assessment")}
           </div>
         </div>
         <section className="ops-hero-visual" aria-label="Industrial motor monitoring">
           <img
             src="/images/acoustiq-overview/motor-monitoring-primary.png"
-            alt="Industrial electric motor for acoustic condition monitoring"
+            alt={t("Industrial electric motor for acoustic condition monitoring")}
             fetchPriority="high"
           />
         </section>
