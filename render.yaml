@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: acoustiq-ai-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r cloud_backend/requirements.txt
+    startCommand: uvicorn cloud_backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
