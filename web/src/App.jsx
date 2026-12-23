@@ -915,7 +915,7 @@ function App({ user, onSignOut }) {
                           {llm?.source ?? res.report.source}
                           {' · '}Analyzed in {Math.round(res.timing.totalMs)} ms on this device
                           {llm?.error && (
-                            <>. LLM unavailable ({llm.error}). Showing the on-device report.</>
+                            <>. LLM unavailable ({llm.error}). Showing the verified cloud report.</>
                           )}
                         </p>
                         <div className="row">
