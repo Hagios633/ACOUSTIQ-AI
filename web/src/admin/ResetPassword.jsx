@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
-const supabase = createClient("https://susuqhoznhpgognynubp.supabase.co","sb_publishable_tpp5mmtElePCZxeUt0coiw_ut-U3sfE",{auth:{storageKey:"acoustiq-recovery-v2",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"implicit"}});
+const supabase = createClient("https://susuqhoznhpgognynubp.supabase.co","sb_publishable_tpp5mmtElePCZxeUt0coiw_ut-U3sfE",{auth:{storageKey:"acoustiq-recovery-v3",storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"implicit"}});
 import "./admin.css";
 import PasswordField from "./PasswordField.jsx";
 let recoveryExchange = null;
@@ -154,7 +154,7 @@ export default function ResetPassword() {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
 
-      sessionStorage.removeItem("acoustiq_verified_recovery_v2");
+      sessionStorage.removeItem("acoustiq_verified_recovery_v3");
       await supabase.auth.signOut({ scope: "local" });
       clearRecoveryCallbackUrl();
       setComplete(true);
