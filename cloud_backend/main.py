@@ -51,7 +51,12 @@ async def current_user(authorization: str | None = Header(default=None)):
         raise HTTPException(status_code=401, detail="Sign in to continue.")
     token = authorization.split(" ", 1)[1].strip()
     if not token: raise HTTPException(status_code=401, detail="Sign in to continue.")
-    user = await sb_request("GET", "/auth/v1/user", token)
+    try:
+        user = await sb_request("GET", "/auth/v1/user", token)
+    except HTTPException as exc:
+        if exc.status_code in (401, 403):
+            raise HTTPException(status_code=401, detail="Your session is invalid. Sign in again.") from exc
+        raise
     if not isinstance(user, dict) or not user.get("id"):
         raise HTTPException(status_code=401, detail="Your session is invalid. Sign in again.")
     return {"id": user["id"], "token": token}
