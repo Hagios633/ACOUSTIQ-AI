@@ -3,6 +3,7 @@ import { supabase } from "./supabase.js";
 import AdminPortal from "./AdminPortal.jsx";
 import App from "../App.jsx";
 import "./admin.css";
+import PasswordField from "./PasswordField.jsx";
 
 const AuthContext = createContext(null);
 export function useAcoustiqAuth() { return useContext(AuthContext); }
@@ -142,8 +143,8 @@ function Login() {
         <h1>{isSignup ? "Create your account" : "Sign in"}</h1>
         <form className="ac-admin-auth-form" onSubmit={submit}>
           <label>Email address<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-          <label>Password<input type="password" autoComplete={isSignup ? "new-password" : "current-password"} minLength={isSignup ? 8 : undefined} required value={password} onChange={e => setPassword(e.target.value)} /></label>
-          {isSignup && <label>Confirm password<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>}
+          <label>Password<PasswordField autoComplete={isSignup ? "new-password" : "current-password"} minLength={isSignup ? 8 : undefined} required value={password} onChange={e => setPassword(e.target.value)} /></label>
+          {isSignup && <label>Confirm password<PasswordField autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>}
           {error && <p className="ac-admin-error">{error}</p>}
           <button disabled={busy}>{busy ? (isSignup ? "Creating account..." : "Signing in...") : (isSignup ? "Create account" : "Sign in securely")}</button>
         </form>
