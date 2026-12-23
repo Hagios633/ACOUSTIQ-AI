@@ -36,6 +36,20 @@ class AssetUpdate(BaseModel):
     metadata: dict | None = None
     archived: bool | None = None
 
+class LegacyMonitoringImport(BaseModel):
+    asset_id: UUID
+    legacy_id: str = Field(min_length=1, max_length=200)
+    assessed_at: datetime | None = None
+    result: dict
+    evidence: dict = Field(default_factory=dict)
+
+class LegacyMotorAssessmentImport(BaseModel):
+    asset_id: UUID
+    legacy_id: str = Field(min_length=1, max_length=200)
+    assessed_at: datetime | None = None
+    result: dict
+    evidence: dict = Field(default_factory=dict)
+
 if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
     raise RuntimeError("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be configured.")
 
@@ -129,7 +143,16 @@ def validate_audio(content: bytes, filename: str, content_type: str | None) -> s
 
 @app.get('/api/health')
 async def health():
-    return {'status':'ready','service':'ACOUSTIQ AI Cloud API','engine':ENGINE_VERSION,'motor_signature_baseline':'frozen V1.1','temporal_threshold':engine.TEMPORAL_THRESHOLD,'healthy_signature_reference':engine.MAX_HEALTHY_SCORE,'healthy_temporal_reference':engine.MAX_HEALTHY_OCCUPANCY}
+    try:
+        monitoring._model()
+    except Exception as exc:
+        raise HTTPException(503, 'The cloud monitoring model is not ready.') from exc
+    return {'status':'ready','service':'ACOUSTIQ AI Cloud API','engine':ENGINE_VERSION,
+        'motor_signature_baseline':'frozen V1.1','temporal_threshold':engine.TEMPORAL_THRESHOLD,
+        'healthy_signature_reference':engine.MAX_HEALTHY_SCORE,
+        'healthy_temporal_reference':engine.MAX_HEALTHY_OCCUPANCY,
+        'monitoring_engine':'onnx-v1-cloud','monitoring_model':'stetho_ae.onnx',
+        'monitoring_model_ready':True}
 
 @app.post('/api/assessments')
 async def create_assessment(asset_id: UUID = Form(...), file: UploadFile = File(...), user=Depends(current_user)):
@@ -371,3 +394,53 @@ async def update_asset(asset_id: UUID, payload: AssetUpdate, user=Depends(curren
     if not values: return {"item":asset}
     await sb_request("PATCH",f"/rest/v1/assets?id=eq.{asset_id}",user["token"],json=values)
     return {"item":{**asset,**values}}
+
+@app.post("/api/assessments/import")
+async def import_legacy_monitoring_assessment(payload: LegacyMonitoringImport, user=Depends(current_user)):
+    asset_id = str(payload.asset_id)
+    org_id, _ = await require_asset_access(user,asset_id,write=True)
+    result = dict(payload.result)
+    if result.get("workflow") != "monitoring" or result.get("kind") != "check":
+        raise HTTPException(422,"Only legacy Monitoring Workflow checks can be imported.")
+    legacy_id = payload.legacy_id.strip()
+    existing = await sb_request("GET","/rest/v1/assessments",user["token"],
+        params={"select":"id","asset_id":f"eq.{asset_id}",
+                "engine_version":"eq.monitoring-v1-local-migrated",
+                "result->>legacy_id":f"eq.{legacy_id}","limit":"1"})
+    if existing: return {"assessment_id":existing[0]["id"],"processing_status":"completed","duplicate":True}
+    result["legacy_id"] = legacy_id
+    result["migrated_from_device"] = True
+    body = {"organization_id":org_id,"asset_id":asset_id,"recorded_by":user["id"],
+        "engine_version":"monitoring-v1-local-migrated","result":result,
+        "evidence":payload.evidence,"processing_status":"completed",
+        "processing_completed_at":utc_now()}
+    if payload.assessed_at: body["assessed_at"] = payload.assessed_at.isoformat()
+    created = await sb_request("POST","/rest/v1/assessments",user["token"],
+        json=body,headers={"Prefer":"return=representation"})
+    if not created: raise HTTPException(502,"Could not import the legacy monitoring record.")
+    return {"assessment_id":created[0]["id"],"processing_status":"completed","duplicate":False}
+
+@app.post("/api/assessments/import-motor")
+async def import_legacy_motor_assessment(payload: LegacyMotorAssessmentImport, user=Depends(current_user)):
+    asset_id = str(payload.asset_id)
+    org_id, _ = await require_asset_access(user,asset_id,write=True)
+    result = dict(payload.result)
+    if not isinstance(result.get("motor_signature"),dict) or not isinstance(result.get("temporal_analysis"),dict):
+        raise HTTPException(422,"The legacy motor assessment payload is incomplete.")
+    legacy_id = payload.legacy_id.strip()
+    existing = await sb_request("GET","/rest/v1/assessments",user["token"],
+        params={"select":"id","asset_id":f"eq.{asset_id}",
+                "engine_version":"eq.motor-assessment-v1.1-local-migrated",
+                "result->>legacy_id":f"eq.{legacy_id}","limit":"1"})
+    if existing: return {"assessment_id":existing[0]["id"],"processing_status":"completed","duplicate":True}
+    result["legacy_id"] = legacy_id
+    result["migrated_from_device"] = True
+    body = {"organization_id":org_id,"asset_id":asset_id,"recorded_by":user["id"],
+        "engine_version":"motor-assessment-v1.1-local-migrated","result":result,
+        "evidence":payload.evidence,"processing_status":"completed",
+        "processing_completed_at":utc_now()}
+    if payload.assessed_at: body["assessed_at"] = payload.assessed_at.isoformat()
+    created = await sb_request("POST","/rest/v1/assessments",user["token"],
+        json=body,headers={"Prefer":"return=representation"})
+    if not created: raise HTTPException(502,"Could not import the legacy motor assessment.")
+    return {"assessment_id":created[0]["id"],"processing_status":"completed","duplicate":False}
