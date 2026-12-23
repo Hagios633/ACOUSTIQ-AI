@@ -16,7 +16,7 @@ if (isRecoveryCallback) {
 }
 
 if (isRecoveryCallback && window.location.pathname.replace(/\/+$/, '') !== '/reset-password') {
-  const callbackUrl = \`/reset-password\${window.location.search}\${window.location.hash}\`;
+  const callbackUrl = '/reset-password' + window.location.search + window.location.hash;
   window.history.replaceState(null, '', callbackUrl);
 }
 
