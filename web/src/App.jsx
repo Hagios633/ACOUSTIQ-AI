@@ -443,7 +443,7 @@ const [state, setState] = useState('idle')
           <div className="ac-topbar-actions">
             <div className="ac-platform-chip">
               <span className="ac-status-indicator" />
-              {t('Local processing')}
+              {t('Secure workspace')}
             </div>
             <label className="ac-language-control">
               <span>{t('Settings')}</span>
