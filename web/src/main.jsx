@@ -9,6 +9,7 @@ const recoveryQuery = new URLSearchParams(window.location.search);
 const isRecoveryCallback =
   recoveryHash.get('type') === 'recovery' ||
   recoveryQuery.get('type') === 'recovery' ||
+  recoveryQuery.get('flow') === 'recovery' ||
   recoveryQuery.has('code');
 
 if (isRecoveryCallback) {
