@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createAsset, createMotorAssessment, importLegacyMotorAssessment, listAssets, listAssessments, listOrganizations } from './cloudApi.js'
 
-const STORAGE_KEY = 'acoustiq_motor_assessments_v1'
+const LEGACY_HISTORY_KEY = 'acoustiq_motor_assessments_v1'
 
 function number(value, digits = 2) {
   const parsed = Number(value)
@@ -98,19 +99,36 @@ function buildEngineeringInterpretation(signature, temporal, occupancy, eventCou
   }
 }
 
-function readHistory() {
-  try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
-    return Array.isArray(value) ? value : []
-  } catch {
-    return []
-  }
-}
-
-function saveHistory(item) {
-  const history = [item, ...readHistory()].slice(0, 100)
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(history))
-  window.dispatchEvent(new Event('acoustiq-assessments-updated'))
+async function loadMotorWorkspace() {
+  const [orgResponse, assetResponse, historyResponse] = await Promise.all([
+    listOrganizations(), listAssets(), listAssessments(null, 100),
+  ])
+  const assets = assetResponse.items || []
+  const names = new Map(assets.map((asset) => [asset.id, asset.name]))
+  const history = (historyResponse.items || [])
+    .filter((row) => row.engine_version?.includes('motor-assessment-v1.1') && row.processing_status === 'completed')
+    .map((row) => {
+      const data = asObject(row.result)
+      const signature = asObject(data.motor_signature)
+      const temporal = asObject(data.temporal_analysis)
+      const agreement = asObject(data.evidence_agreement)
+      return {
+        id: row.id,
+        createdAt: row.assessed_at,
+        fileName: row.audio_file_name || 'Recording',
+        machineName: names.get(row.asset_id) || 'Motor assessment',
+        duration: firstDefined(data.recording_duration_seconds, row.duration_seconds),
+        segments: firstDefined(data.analyzed_segment_count, data.segment_count),
+        median: firstDefined(signature.median_anomaly_index, signature.median),
+        p90: firstDefined(signature.p90_anomaly_index, signature.p90),
+        occupancy: firstDefined(temporal.occupancy_percent, temporal.occupancy_pct),
+        eventCount: firstDefined(temporal.event_count, temporal.events?.length),
+        comparison: agreement.label || agreement.summary || agreement.status || 'Assessment completed',
+        features: asObject(signature.features || signature.feature_medians),
+        raw: data,
+      }
+    })
+  return { organizations: orgResponse.items || [], assets, history }
 }
 
 function downloadFile(name, content, type) {
@@ -165,7 +183,7 @@ function FeatureBar({ label, value, max }) {
 }
 
 
-const motorPanelTranslations = {'fr': {'ACOUSTIC DIAGNOSTICS': 'DIAGNOSTICS ACOUSTIQUES', 'Motor assessment': 'Évaluation du moteur', 'Analyze recorded motor sound using the frozen Motor Signature V1.1 and normalized temporal evidence models.': 'Analysez le son enregistré du moteur Ã  l’aide du modèle Motor Signature V1.1 figé et des modèles normalisés de preuves temporelles.', 'ENGINE V1.1 · EXPERIMENTAL': 'MOTEUR V1.1 · EXPÉRIMENTAL', 'RECORDING INPUT': 'ENREGISTREMENT AUDIO', 'Upload motor recording': 'Importer un enregistrement moteur', 'MAX 100 MB': 'MAXIMUM 100 MO', 'Machine / asset name': 'Nom de la machine / équipement', 'Drop an audio recording here': 'Déposez un enregistrement audio ici', 'or click to browse': 'ou cliquez pour parcourir', 'Run motor assessment': 'Lancer l’évaluation du moteur', 'LOCAL RECORDS': 'DOSSIERS LOCAUX', 'Assessment history': 'Historique des évaluations', 'Export CSV': 'Exporter CSV', 'Completed assessments will be saved in this browser. Audio files are not stored in assessment history.': 'Les évaluations terminées seront enregistrées dans ce navigateur. Les fichiers audio ne sont pas conservés dans l’historique.', 'Important engineering limitations': 'Limites techniques importantes', 'This is an experimental acoustic screening tool, not a confirmed fault diagnosis.': 'Il s’agit d’un outil expérimental de dépistage acoustique, et non d’un diagnostic de panne confirmé.', 'The current comparison dataset contains two healthy recordings and one faulty-labelled recording.': 'Le jeu de données de comparaison actuel contient deux enregistrements sains et un enregistrement étiqueté comme défectueux.', 'The faulty label has not been independently verified by inspection or vibration analysis.': 'L’étiquette de défaut n’a pas été vérifiée indépendamment par inspection ou analyse vibratoire.', 'No universal alarm threshold, sensitivity, specificity, false-alarm rate or generalization performance has been established.': 'Aucun seuil d’alarme universel, aucune sensibilité, spécificité, fréquence de fausses alertes ni performance de généralisation n’ont été établis.', 'The Motor Anomaly Index is exploratory, not a probability. Temporal occupancy is normalized band-RMS event occupancy, not raw energy occupancy.': 'L’indice d’anomalie du moteur est exploratoire et ne représente pas une probabilité. L’occupation temporelle correspond Ã  l’occupation des événements RMS de bande normalisée, et non Ã  l’occupation de l’énergie brute.', 'File exceeds the 100 MB upload limit.': 'Le fichier dépasse la limite d’importation de 100 Mo.', 'Ready for analysis': 'Prêt pour l’analyse', 'Remove file': 'Supprimer le fichier', 'Analyzing recording…': 'Analyse de l’enregistrement…', 'ANALYSIS COMPLETE': 'ANALYSE TERMINÉE', 'Acoustic assessment results': 'Résultats de l’évaluation acoustique', 'Export JSON': 'Exporter JSON', 'Print report': 'Imprimer le rapport', 'RECORDING DURATION': 'DURÉE DE L’ENREGISTREMENT', 'ANALYZED SEGMENTS': 'SEGMENTS ANALYSÉS', 'SIGNATURE MEDIAN': 'MÉDIANE DE SIGNATURE', 'Exploratory anomaly index': 'Indice d’anomalie exploratoire', 'SIGNATURE P90': 'SIGNATURE P90', '90th percentile': '90e percentile', 'TEMPORAL OCCUPANCY': 'OCCUPATION TEMPORELLE', 'Normalized band-RMS event occupancy': 'Occupation normalisée des événements RMS de bande', 'TEMPORAL EVENTS': 'ÉVÉNEMENTS TEMPORELS', 'Evidence comparison': 'Comparaison des preuves', 'Evidence comparison returned': 'Comparaison des preuves obtenue', 'Motor Signature elevated': 'Signature moteur élevée', 'Temporal evidence elevated': 'Preuves temporelles élevées', 'Not supplied': 'Non fourni', 'Yes': 'Oui', 'No': 'Non', 'MEASURED ACOUSTIC FEATURES': 'CARACTÉRISTIQUES ACOUSTIQUES MESURÉES', 'Feature profile': 'Profil des caractéristiques', 'No feature breakdown was returned': 'Aucune ventilation des caractéristiques n’a été fournie', 'TEMPORAL ANALYSIS': 'ANALYSE TEMPORELLE', 'Detected events': 'Événements détectés', 'EVENTS': 'ÉVÉNEMENTS', 'Start (s)': 'Début (s)', 'End (s)': 'Fin (s)', 'Duration (s)': 'Durée (s)', 'Peak': 'Pic', 'No individual event records were returned': 'Aucun enregistrement individuel d’événement n’a été fourni', 'INTERPRETATION': 'INTERPRÉTATION', 'Assessment report': 'Rapport d’évaluation', 'Analysis limitations': 'Limites de l’analyse', 'Date': 'Date', 'Machine': 'Machine', 'Signature median': 'Médiane de signature', 'Occupancy': 'Occupation', 'Completed assessments': 'Évaluations terminées', 'Machine name': 'Nom de la machine', 'Analysis failed': 'Échec de l’analyse', 'Assessment completed': 'Évaluation terminée', 'Delete assessment': 'Supprimer l’évaluation', 'Clear history': 'Effacer l’historique', 'Clear all assessment history? This cannot be undone.': 'Effacer tout l’historique des évaluations ? Cette action est irréversible.'}, 'de': {'ACOUSTIC DIAGNOSTICS': 'AKUSTISCHE DIAGNOSTIK', 'Motor assessment': 'Motorbewertung', 'Analyze recorded motor sound using the frozen Motor Signature V1.1 and normalized temporal evidence models.': 'Analysieren Sie aufgezeichnete Motorgeräusche mit dem eingefrorenen Motor Signature V1.1 und normalisierten zeitlichen Evidenzmodellen.', 'ENGINE V1.1 · EXPERIMENTAL': 'ENGINE V1.1 · EXPERIMENTELL', 'RECORDING INPUT': 'AUFNAHME', 'Upload motor recording': 'Motoraufnahme hochladen', 'MAX 100 MB': 'MAX. 100 MB', 'Machine / asset name': 'Maschinen- / Anlagenname', 'Drop an audio recording here': 'Audiodatei hier ablegen', 'or click to browse': 'oder zum Durchsuchen klicken', 'Run motor assessment': 'Motorbewertung starten', 'LOCAL RECORDS': 'LOKALE AUFZEICHNUNGEN', 'Assessment history': 'Bewertungsverlauf', 'Export CSV': 'CSV exportieren', 'Completed assessments will be saved in this browser. Audio files are not stored in assessment history.': 'Abgeschlossene Bewertungen werden in diesem Browser gespeichert. Audiodateien werden nicht im Bewertungsverlauf gespeichert.', 'Important engineering limitations': 'Wichtige technische Einschränkungen', 'This is an experimental acoustic screening tool, not a confirmed fault diagnosis.': 'Dies ist ein experimentelles akustisches Screening-Werkzeug und keine bestätigte Fehlerdiagnose.', 'The current comparison dataset contains two healthy recordings and one faulty-labelled recording.': 'Der aktuelle Vergleichsdatensatz enthält zwei Aufnahmen eines intakten Motors und eine als fehlerhaft gekennzeichnete Aufnahme.', 'The faulty label has not been independently verified by inspection or vibration analysis.': 'Die Fehlerkennzeichnung wurde nicht unabhängig durch Inspektion oder Schwingungsanalyse überprüft.', 'No universal alarm threshold, sensitivity, specificity, false-alarm rate or generalization performance has been established.': 'Es wurden keine universellen Alarmgrenzwerte sowie keine Sensitivität, Spezifität, Fehlalarmrate oder Generalisierungsleistung nachgewiesen.', 'The Motor Anomaly Index is exploratory, not a probability. Temporal occupancy is normalized band-RMS event occupancy, not raw energy occupancy.': 'Der Motor-Anomalieindex ist experimentell und keine Wahrscheinlichkeit. Die zeitliche Belegung beschreibt die normalisierte Band-RMS-Ereignisbelegung, nicht die Rohenergiebelegung.', 'File exceeds the 100 MB upload limit.': 'Die Datei überschreitet das Upload-Limit von 100 MB.', 'Ready for analysis': 'Analysebereit', 'Remove file': 'Datei entfernen', 'Analyzing recording…': 'Aufnahme wird analysiert…', 'ANALYSIS COMPLETE': 'ANALYSE ABGESCHLOSSEN', 'Acoustic assessment results': 'Ergebnisse der akustischen Bewertung', 'Export JSON': 'JSON exportieren', 'Print report': 'Bericht drucken', 'RECORDING DURATION': 'AUFNAHMEDAUER', 'ANALYZED SEGMENTS': 'ANALYSIERTE SEGMENTE', 'SIGNATURE MEDIAN': 'SIGNATUR-MEDIAN', 'Exploratory anomaly index': 'Experimenteller Anomalieindex', 'SIGNATURE P90': 'SIGNATUR P90', '90th percentile': '90. Perzentil', 'TEMPORAL OCCUPANCY': 'ZEITLICHE BELEGUNG', 'Normalized band-RMS event occupancy': 'Normalisierte Band-RMS-Ereignisbelegung', 'TEMPORAL EVENTS': 'ZEITLICHE EREIGNISSE', 'Evidence comparison': 'Evidenzvergleich', 'Evidence comparison returned': 'Evidenzvergleich verfügbar', 'Motor Signature elevated': 'Motorsignatur erhöht', 'Temporal evidence elevated': 'Zeitliche Evidenz erhöht', 'Not supplied': 'Nicht angegeben', 'Yes': 'Ja', 'No': 'Nein', 'MEASURED ACOUSTIC FEATURES': 'GEMESSENE AKUSTISCHE MERKMALE', 'Feature profile': 'Merkmalsprofil', 'No feature breakdown was returned': 'Es wurde keine Merkmalsaufschlüsselung zurückgegeben', 'TEMPORAL ANALYSIS': 'ZEITANALYSE', 'Detected events': 'Erkannte Ereignisse', 'EVENTS': 'EREIGNISSE', 'Start (s)': 'Start (s)', 'End (s)': 'Ende (s)', 'Duration (s)': 'Dauer (s)', 'Peak': 'Spitze', 'No individual event records were returned': 'Es wurden keine einzelnen Ereignisdatensätze zurückgegeben', 'INTERPRETATION': 'INTERPRETATION', 'Assessment report': 'Bewertungsbericht', 'Analysis limitations': 'Analysebeschränkungen', 'Date': 'Datum', 'Machine': 'Maschine', 'Signature median': 'Signatur-Median', 'Occupancy': 'Belegung', 'Completed assessments': 'Abgeschlossene Bewertungen', 'Machine name': 'Maschinenname', 'Analysis failed': 'Analyse fehlgeschlagen', 'Assessment completed': 'Bewertung abgeschlossen', 'Delete assessment': 'Bewertung löschen', 'Clear history': 'Verlauf löschen', 'Clear all assessment history? This cannot be undone.': 'Gesamten Bewertungsverlauf löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.'}, 'tr': {'ACOUSTIC DIAGNOSTICS': 'AKUSTİK TANI', 'Motor assessment': 'Motor değerlendirmesi', 'Analyze recorded motor sound using the frozen Motor Signature V1.1 and normalized temporal evidence models.': 'Kaydedilen motor sesini sabitlenmiş Motor Signature V1.1 ve normalize edilmiş zamansal kanıt modelleriyle analiz edin.', 'ENGINE V1.1 · EXPERIMENTAL': 'ENGINE V1.1 · DENEYSEL', 'RECORDING INPUT': 'KAYIT GİRİŞİ', 'Upload motor recording': 'Motor kaydını yükle', 'MAX 100 MB': 'EN FAZLA 100 MB', 'Machine / asset name': 'Makine / ekipman adı', 'Drop an audio recording here': 'Ses kaydını buraya bırakın', 'or click to browse': 'veya göz atmak için tıklayın', 'Run motor assessment': 'Motor değerlendirmesini başlat', 'LOCAL RECORDS': 'YEREL KAYITLAR', 'Assessment history': 'Değerlendirme geçmişi', 'Export CSV': 'CSV dışa aktar', 'Completed assessments will be saved in this browser. Audio files are not stored in assessment history.': 'Tamamlanan değerlendirmeler bu tarayıcıya kaydedilir. Ses dosyaları değerlendirme geçmişinde saklanmaz.', 'Important engineering limitations': 'Önemli mühendislik sınırlamaları', 'This is an experimental acoustic screening tool, not a confirmed fault diagnosis.': 'Bu deneysel bir akustik tarama aracıdır; doğrulanmış bir arıza teşhisi değildir.', 'The current comparison dataset contains two healthy recordings and one faulty-labelled recording.': 'Mevcut karşılaştırma veri kümesi iki sağlıklı kayıt ve arızalı olarak etiketlenmiş bir kayıt içerir.', 'The faulty label has not been independently verified by inspection or vibration analysis.': 'Arıza etiketi inceleme veya titreşim analiziyle bağımsız olarak doğrulanmamıştır.', 'No universal alarm threshold, sensitivity, specificity, false-alarm rate or generalization performance has been established.': 'Evrensel alarm eşiği, duyarlılık, özgüllük, yanlış alarm oranı veya genelleme performansı belirlenmemiştir.', 'The Motor Anomaly Index is exploratory, not a probability. Temporal occupancy is normalized band-RMS event occupancy, not raw energy occupancy.': 'Motor Anomali İndeksi deneysel niteliktedir, olasılık değildir. Zamansal doluluk, ham enerji doluluğu değil normalize edilmiş bant-RMS olay doluluğudur.', 'File exceeds the 100 MB upload limit.': 'Dosya 100 MB yükleme sınırını aşıyor.', 'Ready for analysis': 'Analize hazır', 'Remove file': 'Dosyayı kaldır', 'Analyzing recording…': 'Kayıt analiz ediliyor…', 'ANALYSIS COMPLETE': 'ANALİZ TAMAMLANDI', 'Acoustic assessment results': 'Akustik değerlendirme sonuçları', 'Export JSON': 'JSON dışa aktar', 'Print report': 'Raporu yazdır', 'RECORDING DURATION': 'KAYIT SÜRESİ', 'ANALYZED SEGMENTS': 'ANALİZ EDİLEN BÖLÜMLER', 'SIGNATURE MEDIAN': 'İMZA MEDYANI', 'Exploratory anomaly index': 'Deneysel anomali indeksi', 'SIGNATURE P90': 'İMZA P90', '90th percentile': '90. yüzdelik dilim', 'TEMPORAL OCCUPANCY': 'ZAMANSAL DOLULUK', 'Normalized band-RMS event occupancy': 'Normalize edilmiş bant-RMS olay doluluğu', 'TEMPORAL EVENTS': 'ZAMANSAL OLAYLAR', 'Evidence comparison': 'Kanıt karşılaştırması', 'Evidence comparison returned': 'Kanıt karşılaştırması alındı', 'Motor Signature elevated': 'Motor imzası yüksek', 'Temporal evidence elevated': 'Zamansal kanıt yüksek', 'Not supplied': 'Sağlanmadı', 'Yes': 'Evet', 'No': 'Hayır', 'MEASURED ACOUSTIC FEATURES': 'ÖLÇÜLEN AKUSTİK ÖZELLİKLER', 'Feature profile': 'Özellik profili', 'No feature breakdown was returned': 'Özellik ayrıntısı döndürülmedi', 'TEMPORAL ANALYSIS': 'ZAMANSAL ANALİZ', 'Detected events': 'Algılanan olaylar', 'EVENTS': 'OLAYLAR', 'Start (s)': 'Başlangıç (s)', 'End (s)': 'Bitiş (s)', 'Duration (s)': 'Süre (s)', 'Peak': 'Tepe', 'No individual event records were returned': 'Tekil olay kayıtları döndürülmedi', 'INTERPRETATION': 'YORUMLAMA', 'Assessment report': 'Değerlendirme raporu', 'Analysis limitations': 'Analiz sınırlamaları', 'Date': 'Tarih', 'Machine': 'Makine', 'Signature median': 'İmza medyanı', 'Occupancy': 'Doluluk', 'Completed assessments': 'Tamamlanan değerlendirmeler', 'Machine name': 'Makine adı', 'Analysis failed': 'Analiz başarısız', 'Assessment completed': 'Değerlendirme tamamlandı', 'Delete assessment': 'Değerlendirmeyi sil', 'Clear history': 'Geçmişi temizle', 'Clear all assessment history? This cannot be undone.': 'Tüm değerlendirme geçmişi silinsin mi? Bu işlem geri alınamaz.'}, 'zh': {'ACOUSTIC DIAGNOSTICS': 'å£°å­¦è¯Šæ–­', 'Motor assessment': 'ç”µæœºè¯„ä¼°', 'Analyze recorded motor sound using the frozen Motor Signature V1.1 and normalized temporal evidence models.': 'ä½¿ç”¨å·²å›ºå®šçš„ Motor Signature V1.1 å’Œå½’ä¸€åŒ–æ—¶åŸŸè¯æ®æ¨¡åž‹åˆ†æžå½•åˆ¶çš„ç”µæœºå£°éŸ³ã€‚', 'ENGINE V1.1 · EXPERIMENTAL': 'å¼•æ“Ž V1.1 · å®žéªŒç‰ˆæœ¬', 'RECORDING INPUT': 'å½•éŸ³è¾“å…¥', 'Upload motor recording': 'ä¸Šä¼ ç”µæœºå½•éŸ³', 'MAX 100 MB': 'æœ€å¤§ 100 MB', 'Machine / asset name': 'æœºå™¨ / è®¾å¤‡åç§°', 'Drop an audio recording here': 'å°†éŸ³é¢‘æ–‡ä»¶æ‹–æ”¾åˆ°æ­¤å¤„', 'or click to browse': 'æˆ–ç‚¹å‡»æµè§ˆæ–‡ä»¶', 'Run motor assessment': 'è¿è¡Œç”µæœºè¯„ä¼°', 'LOCAL RECORDS': 'æœ¬åœ°è®°å½•', 'Assessment history': 'è¯„ä¼°åŽ†å²', 'Export CSV': 'å¯¼å‡º CSV', 'Completed assessments will be saved in this browser. Audio files are not stored in assessment history.': 'å·²å®Œæˆçš„è¯„ä¼°å°†ä¿å­˜åœ¨æ­¤æµè§ˆå™¨ä¸­ã€‚éŸ³é¢‘æ–‡ä»¶ä¸ä¼šå­˜å‚¨åœ¨è¯„ä¼°åŽ†å²è®°å½•ä¸­ã€‚', 'Important engineering limitations': 'é‡è¦å·¥ç¨‹é™åˆ¶', 'This is an experimental acoustic screening tool, not a confirmed fault diagnosis.': 'è¿™æ˜¯ä¸€ä¸ªå®žéªŒæ€§å£°å­¦ç­›æŸ¥å·¥å…·ï¼Œå¹¶éžç»è¿‡ç¡®è®¤çš„æ•…éšœè¯Šæ–­ã€‚', 'The current comparison dataset contains two healthy recordings and one faulty-labelled recording.': 'å½“å‰æ¯”è¾ƒæ•°æ®é›†åŒ…å«ä¸¤æ®µå¥åº·è®¾å¤‡å½•éŸ³å’Œä¸€æ®µæ ‡è®°ä¸ºæ•…éšœçš„å½•éŸ³ã€‚', 'The faulty label has not been independently verified by inspection or vibration analysis.': 'æ•…éšœæ ‡ç­¾å°šæœªé€šè¿‡è®¾å¤‡æ£€æŸ¥æˆ–æŒ¯åŠ¨åˆ†æžè¿›è¡Œç‹¬ç«‹éªŒè¯ã€‚', 'No universal alarm threshold, sensitivity, specificity, false-alarm rate or generalization performance has been established.': 'ç›®å‰å°šæœªå»ºç«‹é€šç”¨æŠ¥è­¦é˜ˆå€¼ã€çµæ•åº¦ã€ç‰¹å¼‚åº¦ã€è¯¯æŠ¥çŽ‡æˆ–æ³›åŒ–æ€§èƒ½æŒ‡æ ‡ã€‚', 'The Motor Anomaly Index is exploratory, not a probability. Temporal occupancy is normalized band-RMS event occupancy, not raw energy occupancy.': 'ç”µæœºå¼‚å¸¸æŒ‡æ•°ä»…ç”¨äºŽæŽ¢ç´¢æ€§åˆ†æžï¼Œå¹¶éžæ¦‚çŽ‡ã€‚æ—¶åŸŸå ç”¨çŽ‡æ˜¯å½’ä¸€åŒ–é¢‘å¸¦ RMS äº‹ä»¶å ç”¨çŽ‡ï¼Œè€Œä¸æ˜¯åŽŸå§‹èƒ½é‡å ç”¨çŽ‡ã€‚', 'File exceeds the 100 MB upload limit.': 'æ–‡ä»¶è¶…è¿‡ 100 MB ä¸Šä¼ é™åˆ¶ã€‚', 'Ready for analysis': 'å‡†å¤‡åˆ†æž', 'Remove file': 'ç§»é™¤æ–‡ä»¶', 'Analyzing recording…': 'æ­£åœ¨åˆ†æžå½•éŸ³â€¦', 'ANALYSIS COMPLETE': 'åˆ†æžå®Œæˆ', 'Acoustic assessment results': 'å£°å­¦è¯„ä¼°ç»“æžœ', 'Export JSON': 'å¯¼å‡º JSON', 'Print report': 'æ‰“å°æŠ¥å‘Š', 'RECORDING DURATION': 'å½•éŸ³æ—¶é•¿', 'ANALYZED SEGMENTS': 'å·²åˆ†æžç‰‡æ®µ', 'SIGNATURE MEDIAN': 'ç‰¹å¾ä¸­ä½æ•°', 'Exploratory anomaly index': 'æŽ¢ç´¢æ€§å¼‚å¸¸æŒ‡æ•°', 'SIGNATURE P90': 'ç‰¹å¾ P90', '90th percentile': 'ç¬¬ 90 ç™¾åˆ†ä½æ•°', 'TEMPORAL OCCUPANCY': 'æ—¶åŸŸå ç”¨çŽ‡', 'Normalized band-RMS event occupancy': 'å½’ä¸€åŒ–é¢‘å¸¦ RMS äº‹ä»¶å ç”¨çŽ‡', 'TEMPORAL EVENTS': 'æ—¶åŸŸäº‹ä»¶', 'Evidence comparison': 'è¯æ®æ¯”è¾ƒ', 'Evidence comparison returned': 'å·²è¿”å›žè¯æ®æ¯”è¾ƒç»“æžœ', 'Motor Signature elevated': 'ç”µæœºç‰¹å¾å‡é«˜', 'Temporal evidence elevated': 'æ—¶åŸŸè¯æ®å‡é«˜', 'Not supplied': 'æœªæä¾›', 'Yes': 'æ˜¯', 'No': 'å¦', 'MEASURED ACOUSTIC FEATURES': 'æµ‹å¾—çš„å£°å­¦ç‰¹å¾', 'Feature profile': 'ç‰¹å¾æ¦‚å†µ', 'No feature breakdown was returned': 'æœªè¿”å›žç‰¹å¾æ˜Žç»†', 'TEMPORAL ANALYSIS': 'æ—¶åŸŸåˆ†æž', 'Detected events': 'æ£€æµ‹åˆ°çš„äº‹ä»¶', 'EVENTS': 'äº‹ä»¶', 'Start (s)': 'å¼€å§‹ (ç§’)', 'End (s)': 'ç»“æŸ (ç§’)', 'Duration (s)': 'æŒç»­æ—¶é—´ (ç§’)', 'Peak': 'å³°å€¼', 'No individual event records were returned': 'æœªè¿”å›žå•ä¸ªäº‹ä»¶è®°å½•', 'INTERPRETATION': 'ç»“æžœè§£é‡Š', 'Assessment report': 'è¯„ä¼°æŠ¥å‘Š', 'Analysis limitations': 'åˆ†æžé™åˆ¶', 'Date': 'æ—¥æœŸ', 'Machine': 'æœºå™¨', 'Signature median': 'ç‰¹å¾ä¸­ä½æ•°', 'Occupancy': 'å ç”¨çŽ‡', 'Completed assessments': 'å·²å®Œæˆçš„è¯„ä¼°', 'Machine name': 'æœºå™¨åç§°', 'Analysis failed': 'åˆ†æžå¤±è´¥', 'Assessment completed': 'è¯„ä¼°å®Œæˆ'}};
+const motorPanelTranslations = {'fr': {'ACOUSTIC DIAGNOSTICS': 'DIAGNOSTICS ACOUSTIQUES', 'Motor assessment': 'Évaluation du moteur', 'Analyze recorded motor sound using the frozen Motor Signature V1.1 and normalized temporal evidence models.': 'Analysez le son enregistré du moteur Ã  l’aide du modèle Motor Signature V1.1 figé et des modèles normalisés de preuves temporelles.', 'ENGINE V1.1 · EXPERIMENTAL': 'MOTEUR V1.1 · EXPÉRIMENTAL', 'RECORDING INPUT': 'ENREGISTREMENT AUDIO', 'Upload motor recording': 'Importer un enregistrement moteur', 'MAX 100 MB': 'MAXIMUM 100 MO', 'Machine / asset name': 'Nom de la machine / équipement', 'Drop an audio recording here': 'Déposez un enregistrement audio ici', 'or click to browse': 'ou cliquez pour parcourir', 'Run motor assessment': 'Lancer l’évaluation du moteur', 'LOCAL RECORDS': 'DOSSIERS LOCAUX', 'Assessment history': 'Historique des évaluations', 'Export CSV': 'Exporter CSV', 'Completed assessments are stored in your organisation’s cloud workspace. Original recordings remain in private cloud storage.': 'Les évaluations terminées seront enregistrées dans ce navigateur. Les fichiers audio ne sont pas conservés dans l’historique.', 'Important engineering limitations': 'Limites techniques importantes', 'This is an experimental acoustic screening tool, not a confirmed fault diagnosis.': 'Il s’agit d’un outil expérimental de dépistage acoustique, et non d’un diagnostic de panne confirmé.', 'The current comparison dataset contains two healthy recordings and one faulty-labelled recording.': 'Le jeu de données de comparaison actuel contient deux enregistrements sains et un enregistrement étiqueté comme défectueux.', 'The faulty label has not been independently verified by inspection or vibration analysis.': 'L’étiquette de défaut n’a pas été vérifiée indépendamment par inspection ou analyse vibratoire.', 'No universal alarm threshold, sensitivity, specificity, false-alarm rate or generalization performance has been established.': 'Aucun seuil d’alarme universel, aucune sensibilité, spécificité, fréquence de fausses alertes ni performance de généralisation n’ont été établis.', 'The Motor Anomaly Index is exploratory, not a probability. Temporal occupancy is normalized band-RMS event occupancy, not raw energy occupancy.': 'L’indice d’anomalie du moteur est exploratoire et ne représente pas une probabilité. L’occupation temporelle correspond Ã  l’occupation des événements RMS de bande normalisée, et non Ã  l’occupation de l’énergie brute.', 'File exceeds the 100 MB upload limit.': 'Le fichier dépasse la limite d’importation de 100 Mo.', 'Ready for analysis': 'Prêt pour l’analyse', 'Remove file': 'Supprimer le fichier', 'Analyzing recording…': 'Analyse de l’enregistrement…', 'ANALYSIS COMPLETE': 'ANALYSE TERMINÉE', 'Acoustic assessment results': 'Résultats de l’évaluation acoustique', 'Export JSON': 'Exporter JSON', 'Print report': 'Imprimer le rapport', 'RECORDING DURATION': 'DURÉE DE L’ENREGISTREMENT', 'ANALYZED SEGMENTS': 'SEGMENTS ANALYSÉS', 'SIGNATURE MEDIAN': 'MÉDIANE DE SIGNATURE', 'Exploratory anomaly index': 'Indice d’anomalie exploratoire', 'SIGNATURE P90': 'SIGNATURE P90', '90th percentile': '90e percentile', 'TEMPORAL OCCUPANCY': 'OCCUPATION TEMPORELLE', 'Normalized band-RMS event occupancy': 'Occupation normalisée des événements RMS de bande', 'TEMPORAL EVENTS': 'ÉVÉNEMENTS TEMPORELS', 'Evidence comparison': 'Comparaison des preuves', 'Evidence comparison returned': 'Comparaison des preuves obtenue', 'Motor Signature elevated': 'Signature moteur élevée', 'Temporal evidence elevated': 'Preuves temporelles élevées', 'Not supplied': 'Non fourni', 'Yes': 'Oui', 'No': 'Non', 'MEASURED ACOUSTIC FEATURES': 'CARACTÉRISTIQUES ACOUSTIQUES MESURÉES', 'Feature profile': 'Profil des caractéristiques', 'No feature breakdown was returned': 'Aucune ventilation des caractéristiques n’a été fournie', 'TEMPORAL ANALYSIS': 'ANALYSE TEMPORELLE', 'Detected events': 'Événements détectés', 'EVENTS': 'ÉVÉNEMENTS', 'Start (s)': 'Début (s)', 'End (s)': 'Fin (s)', 'Duration (s)': 'Durée (s)', 'Peak': 'Pic', 'No individual event records were returned': 'Aucun enregistrement individuel d’événement n’a été fourni', 'INTERPRETATION': 'INTERPRÉTATION', 'Assessment report': 'Rapport d’évaluation', 'Analysis limitations': 'Limites de l’analyse', 'Date': 'Date', 'Machine': 'Machine', 'Signature median': 'Médiane de signature', 'Occupancy': 'Occupation', 'Completed assessments': 'Évaluations terminées', 'Machine name': 'Nom de la machine', 'Analysis failed': 'Échec de l’analyse', 'Assessment completed': 'Évaluation terminée', 'Delete assessment': 'Supprimer l’évaluation', 'Clear history': 'Effacer l’historique', 'Clear all assessment history? This cannot be undone.': 'Effacer tout l’historique des évaluations ? Cette action est irréversible.'}, 'de': {'ACOUSTIC DIAGNOSTICS': 'AKUSTISCHE DIAGNOSTIK', 'Motor assessment': 'Motorbewertung', 'Analyze recorded motor sound using the frozen Motor Signature V1.1 and normalized temporal evidence models.': 'Analysieren Sie aufgezeichnete Motorgeräusche mit dem eingefrorenen Motor Signature V1.1 und normalisierten zeitlichen Evidenzmodellen.', 'ENGINE V1.1 · EXPERIMENTAL': 'ENGINE V1.1 · EXPERIMENTELL', 'RECORDING INPUT': 'AUFNAHME', 'Upload motor recording': 'Motoraufnahme hochladen', 'MAX 100 MB': 'MAX. 100 MB', 'Machine / asset name': 'Maschinen- / Anlagenname', 'Drop an audio recording here': 'Audiodatei hier ablegen', 'or click to browse': 'oder zum Durchsuchen klicken', 'Run motor assessment': 'Motorbewertung starten', 'LOCAL RECORDS': 'LOKALE AUFZEICHNUNGEN', 'Assessment history': 'Bewertungsverlauf', 'Export CSV': 'CSV exportieren', 'Completed assessments are stored in your organisation’s cloud workspace. Original recordings remain in private cloud storage.': 'Abgeschlossene Bewertungen werden in diesem Browser gespeichert. Audiodateien werden nicht im Bewertungsverlauf gespeichert.', 'Important engineering limitations': 'Wichtige technische Einschränkungen', 'This is an experimental acoustic screening tool, not a confirmed fault diagnosis.': 'Dies ist ein experimentelles akustisches Screening-Werkzeug und keine bestätigte Fehlerdiagnose.', 'The current comparison dataset contains two healthy recordings and one faulty-labelled recording.': 'Der aktuelle Vergleichsdatensatz enthält zwei Aufnahmen eines intakten Motors und eine als fehlerhaft gekennzeichnete Aufnahme.', 'The faulty label has not been independently verified by inspection or vibration analysis.': 'Die Fehlerkennzeichnung wurde nicht unabhängig durch Inspektion oder Schwingungsanalyse überprüft.', 'No universal alarm threshold, sensitivity, specificity, false-alarm rate or generalization performance has been established.': 'Es wurden keine universellen Alarmgrenzwerte sowie keine Sensitivität, Spezifität, Fehlalarmrate oder Generalisierungsleistung nachgewiesen.', 'The Motor Anomaly Index is exploratory, not a probability. Temporal occupancy is normalized band-RMS event occupancy, not raw energy occupancy.': 'Der Motor-Anomalieindex ist experimentell und keine Wahrscheinlichkeit. Die zeitliche Belegung beschreibt die normalisierte Band-RMS-Ereignisbelegung, nicht die Rohenergiebelegung.', 'File exceeds the 100 MB upload limit.': 'Die Datei überschreitet das Upload-Limit von 100 MB.', 'Ready for analysis': 'Analysebereit', 'Remove file': 'Datei entfernen', 'Analyzing recording…': 'Aufnahme wird analysiert…', 'ANALYSIS COMPLETE': 'ANALYSE ABGESCHLOSSEN', 'Acoustic assessment results': 'Ergebnisse der akustischen Bewertung', 'Export JSON': 'JSON exportieren', 'Print report': 'Bericht drucken', 'RECORDING DURATION': 'AUFNAHMEDAUER', 'ANALYZED SEGMENTS': 'ANALYSIERTE SEGMENTE', 'SIGNATURE MEDIAN': 'SIGNATUR-MEDIAN', 'Exploratory anomaly index': 'Experimenteller Anomalieindex', 'SIGNATURE P90': 'SIGNATUR P90', '90th percentile': '90. Perzentil', 'TEMPORAL OCCUPANCY': 'ZEITLICHE BELEGUNG', 'Normalized band-RMS event occupancy': 'Normalisierte Band-RMS-Ereignisbelegung', 'TEMPORAL EVENTS': 'ZEITLICHE EREIGNISSE', 'Evidence comparison': 'Evidenzvergleich', 'Evidence comparison returned': 'Evidenzvergleich verfügbar', 'Motor Signature elevated': 'Motorsignatur erhöht', 'Temporal evidence elevated': 'Zeitliche Evidenz erhöht', 'Not supplied': 'Nicht angegeben', 'Yes': 'Ja', 'No': 'Nein', 'MEASURED ACOUSTIC FEATURES': 'GEMESSENE AKUSTISCHE MERKMALE', 'Feature profile': 'Merkmalsprofil', 'No feature breakdown was returned': 'Es wurde keine Merkmalsaufschlüsselung zurückgegeben', 'TEMPORAL ANALYSIS': 'ZEITANALYSE', 'Detected events': 'Erkannte Ereignisse', 'EVENTS': 'EREIGNISSE', 'Start (s)': 'Start (s)', 'End (s)': 'Ende (s)', 'Duration (s)': 'Dauer (s)', 'Peak': 'Spitze', 'No individual event records were returned': 'Es wurden keine einzelnen Ereignisdatensätze zurückgegeben', 'INTERPRETATION': 'INTERPRETATION', 'Assessment report': 'Bewertungsbericht', 'Analysis limitations': 'Analysebeschränkungen', 'Date': 'Datum', 'Machine': 'Maschine', 'Signature median': 'Signatur-Median', 'Occupancy': 'Belegung', 'Completed assessments': 'Abgeschlossene Bewertungen', 'Machine name': 'Maschinenname', 'Analysis failed': 'Analyse fehlgeschlagen', 'Assessment completed': 'Bewertung abgeschlossen', 'Delete assessment': 'Bewertung löschen', 'Clear history': 'Verlauf löschen', 'Clear all assessment history? This cannot be undone.': 'Gesamten Bewertungsverlauf löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.'}, 'tr': {'ACOUSTIC DIAGNOSTICS': 'AKUSTİK TANI', 'Motor assessment': 'Motor değerlendirmesi', 'Analyze recorded motor sound using the frozen Motor Signature V1.1 and normalized temporal evidence models.': 'Kaydedilen motor sesini sabitlenmiş Motor Signature V1.1 ve normalize edilmiş zamansal kanıt modelleriyle analiz edin.', 'ENGINE V1.1 · EXPERIMENTAL': 'ENGINE V1.1 · DENEYSEL', 'RECORDING INPUT': 'KAYIT GİRİŞİ', 'Upload motor recording': 'Motor kaydını yükle', 'MAX 100 MB': 'EN FAZLA 100 MB', 'Machine / asset name': 'Makine / ekipman adı', 'Drop an audio recording here': 'Ses kaydını buraya bırakın', 'or click to browse': 'veya göz atmak için tıklayın', 'Run motor assessment': 'Motor değerlendirmesini başlat', 'LOCAL RECORDS': 'YEREL KAYITLAR', 'Assessment history': 'Değerlendirme geçmişi', 'Export CSV': 'CSV dışa aktar', 'Completed assessments are stored in your organisation’s cloud workspace. Original recordings remain in private cloud storage.': 'Tamamlanan değerlendirmeler bu tarayıcıya kaydedilir. Ses dosyaları değerlendirme geçmişinde saklanmaz.', 'Important engineering limitations': 'Önemli mühendislik sınırlamaları', 'This is an experimental acoustic screening tool, not a confirmed fault diagnosis.': 'Bu deneysel bir akustik tarama aracıdır; doğrulanmış bir arıza teşhisi değildir.', 'The current comparison dataset contains two healthy recordings and one faulty-labelled recording.': 'Mevcut karşılaştırma veri kümesi iki sağlıklı kayıt ve arızalı olarak etiketlenmiş bir kayıt içerir.', 'The faulty label has not been independently verified by inspection or vibration analysis.': 'Arıza etiketi inceleme veya titreşim analiziyle bağımsız olarak doğrulanmamıştır.', 'No universal alarm threshold, sensitivity, specificity, false-alarm rate or generalization performance has been established.': 'Evrensel alarm eşiği, duyarlılık, özgüllük, yanlış alarm oranı veya genelleme performansı belirlenmemiştir.', 'The Motor Anomaly Index is exploratory, not a probability. Temporal occupancy is normalized band-RMS event occupancy, not raw energy occupancy.': 'Motor Anomali İndeksi deneysel niteliktedir, olasılık değildir. Zamansal doluluk, ham enerji doluluğu değil normalize edilmiş bant-RMS olay doluluğudur.', 'File exceeds the 100 MB upload limit.': 'Dosya 100 MB yükleme sınırını aşıyor.', 'Ready for analysis': 'Analize hazır', 'Remove file': 'Dosyayı kaldır', 'Analyzing recording…': 'Kayıt analiz ediliyor…', 'ANALYSIS COMPLETE': 'ANALİZ TAMAMLANDI', 'Acoustic assessment results': 'Akustik değerlendirme sonuçları', 'Export JSON': 'JSON dışa aktar', 'Print report': 'Raporu yazdır', 'RECORDING DURATION': 'KAYIT SÜRESİ', 'ANALYZED SEGMENTS': 'ANALİZ EDİLEN BÖLÜMLER', 'SIGNATURE MEDIAN': 'İMZA MEDYANI', 'Exploratory anomaly index': 'Deneysel anomali indeksi', 'SIGNATURE P90': 'İMZA P90', '90th percentile': '90. yüzdelik dilim', 'TEMPORAL OCCUPANCY': 'ZAMANSAL DOLULUK', 'Normalized band-RMS event occupancy': 'Normalize edilmiş bant-RMS olay doluluğu', 'TEMPORAL EVENTS': 'ZAMANSAL OLAYLAR', 'Evidence comparison': 'Kanıt karşılaştırması', 'Evidence comparison returned': 'Kanıt karşılaştırması alındı', 'Motor Signature elevated': 'Motor imzası yüksek', 'Temporal evidence elevated': 'Zamansal kanıt yüksek', 'Not supplied': 'Sağlanmadı', 'Yes': 'Evet', 'No': 'Hayır', 'MEASURED ACOUSTIC FEATURES': 'ÖLÇÜLEN AKUSTİK ÖZELLİKLER', 'Feature profile': 'Özellik profili', 'No feature breakdown was returned': 'Özellik ayrıntısı döndürülmedi', 'TEMPORAL ANALYSIS': 'ZAMANSAL ANALİZ', 'Detected events': 'Algılanan olaylar', 'EVENTS': 'OLAYLAR', 'Start (s)': 'Başlangıç (s)', 'End (s)': 'Bitiş (s)', 'Duration (s)': 'Süre (s)', 'Peak': 'Tepe', 'No individual event records were returned': 'Tekil olay kayıtları döndürülmedi', 'INTERPRETATION': 'YORUMLAMA', 'Assessment report': 'Değerlendirme raporu', 'Analysis limitations': 'Analiz sınırlamaları', 'Date': 'Tarih', 'Machine': 'Makine', 'Signature median': 'İmza medyanı', 'Occupancy': 'Doluluk', 'Completed assessments': 'Tamamlanan değerlendirmeler', 'Machine name': 'Makine adı', 'Analysis failed': 'Analiz başarısız', 'Assessment completed': 'Değerlendirme tamamlandı', 'Delete assessment': 'Değerlendirmeyi sil', 'Clear history': 'Geçmişi temizle', 'Clear all assessment history? This cannot be undone.': 'Tüm değerlendirme geçmişi silinsin mi? Bu işlem geri alınamaz.'}, 'zh': {'ACOUSTIC DIAGNOSTICS': 'å£°å­¦è¯Šæ–­', 'Motor assessment': 'ç”µæœºè¯„ä¼°', 'Analyze recorded motor sound using the frozen Motor Signature V1.1 and normalized temporal evidence models.': 'ä½¿ç”¨å·²å›ºå®šçš„ Motor Signature V1.1 å’Œå½’ä¸€åŒ–æ—¶åŸŸè¯æ®æ¨¡åž‹åˆ†æžå½•åˆ¶çš„ç”µæœºå£°éŸ³ã€‚', 'ENGINE V1.1 · EXPERIMENTAL': 'å¼•æ“Ž V1.1 · å®žéªŒç‰ˆæœ¬', 'RECORDING INPUT': 'å½•éŸ³è¾“å…¥', 'Upload motor recording': 'ä¸Šä¼ ç”µæœºå½•éŸ³', 'MAX 100 MB': 'æœ€å¤§ 100 MB', 'Machine / asset name': 'æœºå™¨ / è®¾å¤‡åç§°', 'Drop an audio recording here': 'å°†éŸ³é¢‘æ–‡ä»¶æ‹–æ”¾åˆ°æ­¤å¤„', 'or click to browse': 'æˆ–ç‚¹å‡»æµè§ˆæ–‡ä»¶', 'Run motor assessment': 'è¿è¡Œç”µæœºè¯„ä¼°', 'LOCAL RECORDS': 'æœ¬åœ°è®°å½•', 'Assessment history': 'è¯„ä¼°åŽ†å²', 'Export CSV': 'å¯¼å‡º CSV', 'Completed assessments are stored in your organisation’s cloud workspace. Original recordings remain in private cloud storage.': 'å·²å®Œæˆçš„è¯„ä¼°å°†ä¿å­˜åœ¨æ­¤æµè§ˆå™¨ä¸­ã€‚éŸ³é¢‘æ–‡ä»¶ä¸ä¼šå­˜å‚¨åœ¨è¯„ä¼°åŽ†å²è®°å½•ä¸­ã€‚', 'Important engineering limitations': 'é‡è¦å·¥ç¨‹é™åˆ¶', 'This is an experimental acoustic screening tool, not a confirmed fault diagnosis.': 'è¿™æ˜¯ä¸€ä¸ªå®žéªŒæ€§å£°å­¦ç­›æŸ¥å·¥å…·ï¼Œå¹¶éžç»è¿‡ç¡®è®¤çš„æ•…éšœè¯Šæ–­ã€‚', 'The current comparison dataset contains two healthy recordings and one faulty-labelled recording.': 'å½“å‰æ¯”è¾ƒæ•°æ®é›†åŒ…å«ä¸¤æ®µå¥åº·è®¾å¤‡å½•éŸ³å’Œä¸€æ®µæ ‡è®°ä¸ºæ•…éšœçš„å½•éŸ³ã€‚', 'The faulty label has not been independently verified by inspection or vibration analysis.': 'æ•…éšœæ ‡ç­¾å°šæœªé€šè¿‡è®¾å¤‡æ£€æŸ¥æˆ–æŒ¯åŠ¨åˆ†æžè¿›è¡Œç‹¬ç«‹éªŒè¯ã€‚', 'No universal alarm threshold, sensitivity, specificity, false-alarm rate or generalization performance has been established.': 'ç›®å‰å°šæœªå»ºç«‹é€šç”¨æŠ¥è­¦é˜ˆå€¼ã€çµæ•åº¦ã€ç‰¹å¼‚åº¦ã€è¯¯æŠ¥çŽ‡æˆ–æ³›åŒ–æ€§èƒ½æŒ‡æ ‡ã€‚', 'The Motor Anomaly Index is exploratory, not a probability. Temporal occupancy is normalized band-RMS event occupancy, not raw energy occupancy.': 'ç”µæœºå¼‚å¸¸æŒ‡æ•°ä»…ç”¨äºŽæŽ¢ç´¢æ€§åˆ†æžï¼Œå¹¶éžæ¦‚çŽ‡ã€‚æ—¶åŸŸå ç”¨çŽ‡æ˜¯å½’ä¸€åŒ–é¢‘å¸¦ RMS äº‹ä»¶å ç”¨çŽ‡ï¼Œè€Œä¸æ˜¯åŽŸå§‹èƒ½é‡å ç”¨çŽ‡ã€‚', 'File exceeds the 100 MB upload limit.': 'æ–‡ä»¶è¶…è¿‡ 100 MB ä¸Šä¼ é™åˆ¶ã€‚', 'Ready for analysis': 'å‡†å¤‡åˆ†æž', 'Remove file': 'ç§»é™¤æ–‡ä»¶', 'Analyzing recording…': 'æ­£åœ¨åˆ†æžå½•éŸ³â€¦', 'ANALYSIS COMPLETE': 'åˆ†æžå®Œæˆ', 'Acoustic assessment results': 'å£°å­¦è¯„ä¼°ç»“æžœ', 'Export JSON': 'å¯¼å‡º JSON', 'Print report': 'æ‰“å°æŠ¥å‘Š', 'RECORDING DURATION': 'å½•éŸ³æ—¶é•¿', 'ANALYZED SEGMENTS': 'å·²åˆ†æžç‰‡æ®µ', 'SIGNATURE MEDIAN': 'ç‰¹å¾ä¸­ä½æ•°', 'Exploratory anomaly index': 'æŽ¢ç´¢æ€§å¼‚å¸¸æŒ‡æ•°', 'SIGNATURE P90': 'ç‰¹å¾ P90', '90th percentile': 'ç¬¬ 90 ç™¾åˆ†ä½æ•°', 'TEMPORAL OCCUPANCY': 'æ—¶åŸŸå ç”¨çŽ‡', 'Normalized band-RMS event occupancy': 'å½’ä¸€åŒ–é¢‘å¸¦ RMS äº‹ä»¶å ç”¨çŽ‡', 'TEMPORAL EVENTS': 'æ—¶åŸŸäº‹ä»¶', 'Evidence comparison': 'è¯æ®æ¯”è¾ƒ', 'Evidence comparison returned': 'å·²è¿”å›žè¯æ®æ¯”è¾ƒç»“æžœ', 'Motor Signature elevated': 'ç”µæœºç‰¹å¾å‡é«˜', 'Temporal evidence elevated': 'æ—¶åŸŸè¯æ®å‡é«˜', 'Not supplied': 'æœªæä¾›', 'Yes': 'æ˜¯', 'No': 'å¦', 'MEASURED ACOUSTIC FEATURES': 'æµ‹å¾—çš„å£°å­¦ç‰¹å¾', 'Feature profile': 'ç‰¹å¾æ¦‚å†µ', 'No feature breakdown was returned': 'æœªè¿”å›žç‰¹å¾æ˜Žç»†', 'TEMPORAL ANALYSIS': 'æ—¶åŸŸåˆ†æž', 'Detected events': 'æ£€æµ‹åˆ°çš„äº‹ä»¶', 'EVENTS': 'äº‹ä»¶', 'Start (s)': 'å¼€å§‹ (ç§’)', 'End (s)': 'ç»“æŸ (ç§’)', 'Duration (s)': 'æŒç»­æ—¶é—´ (ç§’)', 'Peak': 'å³°å€¼', 'No individual event records were returned': 'æœªè¿”å›žå•ä¸ªäº‹ä»¶è®°å½•', 'INTERPRETATION': 'ç»“æžœè§£é‡Š', 'Assessment report': 'è¯„ä¼°æŠ¥å‘Š', 'Analysis limitations': 'åˆ†æžé™åˆ¶', 'Date': 'æ—¥æœŸ', 'Machine': 'æœºå™¨', 'Signature median': 'ç‰¹å¾ä¸­ä½æ•°', 'Occupancy': 'å ç”¨çŽ‡', 'Completed assessments': 'å·²å®Œæˆçš„è¯„ä¼°', 'Machine name': 'æœºå™¨åç§°', 'Analysis failed': 'åˆ†æžå¤±è´¥', 'Assessment completed': 'è¯„ä¼°å®Œæˆ'}};
 
 Object.assign(motorPanelTranslations.fr, {
   'Possible engineering risks': 'Risques techniques possibles',
@@ -192,9 +210,36 @@ export default function PrototypePanel({ language = 'en' }) {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [history, setHistory] = useState(readHistory)
+  const [history, setHistory] = useState([])
+  const [organizations, setOrganizations] = useState([])
+  const [assets, setAssets] = useState([])
+  const [organizationId, setOrganizationId] = useState('')
+  const [assetId, setAssetId] = useState('')
+  const [legacyHistoryCount, setLegacyHistoryCount] = useState(0)
+  const [migrationNotice, setMigrationNotice] = useState('')
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef(null)
+  const selectedOrganization = organizations.find((item) => item.id === organizationId)
+  const availableAssets = assets.filter((item) => item.organization_id === organizationId)
+  const canWrite = ['customer_admin', 'staff'].includes(selectedOrganization?.role)
+
+  useEffect(() => {
+    try {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_HISTORY_KEY) || '[]')
+      setLegacyHistoryCount(localStorage.getItem('acoustiq_motor_history_migrated_v1') === 'true' ? 0 : (Array.isArray(legacy) ? legacy.length : 0))
+    } catch { setLegacyHistoryCount(0) }
+    let active = true
+    loadMotorWorkspace()
+      .then((workspace) => {
+        if (!active) return
+        setOrganizations(workspace.organizations)
+        setAssets(workspace.assets)
+        setHistory(workspace.history)
+        setOrganizationId(workspace.organizations[0]?.id || '')
+      })
+      .catch((e) => { if (active) setError(String(e.message || e)) })
+    return () => { active = false }
+  }, [])
 
   const chooseFile = (candidate) => {
     if (!candidate) return
@@ -208,40 +253,29 @@ export default function PrototypePanel({ language = 'en' }) {
   }
 
   const analyze = async () => {
-    if (!file || busy) return
+    if (!file || busy || !canWrite) return
     setBusy(true)
     setError('')
     setResult(null)
 
     try {
-      const body = new FormData()
-      body.append('file', file)
-      const response = await fetch('/api/analyze', { method: 'POST', body })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(data.detail || data.error || `Analysis failed (${response.status})`)
-
-      setResult(data)
-
-      const signature = asObject(data.motor_signature)
-      const temporal = asObject(data.temporal_analysis)
-      const agreement = asObject(data.evidence_agreement)
-      const item = {
-        id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        createdAt: new Date().toISOString(),
-        fileName: file.name,
-        machineName: machineName.trim() || file.name.replace(/\.[^.]+$/, ''),
-        duration: firstDefined(data.recording_duration_seconds, data.duration_seconds, data.duration),
-        segments: firstDefined(data.analyzed_segment_count, data.segment_count, data.segments),
-        median: firstDefined(signature.median_anomaly_index, signature.median),
-        p90: firstDefined(signature.p90_anomaly_index, signature.p90),
-        occupancy: firstDefined(temporal.occupancy_percent, temporal.occupancy_pct, temporal.occupancy),
-        eventCount: firstDefined(temporal.event_count, temporal.events?.length, temporal.event_records?.length, data.temporal_events?.length),
-        comparison: agreement.label || agreement.summary || agreement.status || data.evidence_agreement || data.comparison || 'Assessment completed',
-        features: asObject(signature.features || signature.feature_medians || data.feature_medians || data.feature_summary),
-        raw: data,
+      if (!organizationId) throw new Error('Your account has no active organisation. Ask your organisation administrator to activate your membership.')
+      let targetAsset = assets.find((item) => item.id === assetId)
+      if (!targetAsset) {
+        const name = machineName.trim() || file.name.replace(/\.[^.]+$/, '')
+        const created = await createAsset({ organization_id: organizationId, name, asset_type: 'motor' })
+        targetAsset = created.item
+        setAssets((current) => [...current, targetAsset])
+        setAssetId(targetAsset.id)
       }
-      saveHistory(item)
-      setHistory(readHistory())
+      const response = await createMotorAssessment(targetAsset.id, file)
+      const data = response.result
+      setResult(data)
+      setMachineName(targetAsset.name)
+      const workspace = await loadMotorWorkspace()
+      setOrganizations(workspace.organizations)
+      setAssets(workspace.assets)
+      setHistory(workspace.history)
     } catch (e) {
       setError(String(e.message || e))
     } finally {
@@ -249,26 +283,63 @@ export default function PrototypePanel({ language = 'en' }) {
     }
   }
 
-  const deleteAssessment = (id) => {
-    const selected = readHistory().find((item) => item.id === id)
-    if (!selected) return
-    const label = selected.machineName || selected.fileName || 'this assessment'
-    if (!window.confirm(`${t('Delete assessment')} "${label}"? This only removes its saved history entry.`)) return
-
-    const nextHistory = readHistory().filter((item) => item.id !== id)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextHistory))
-    setHistory(nextHistory)
-    window.dispatchEvent(new Event('acoustiq-assessments-updated'))
+  const importLegacyHistory = async () => {
+    if (!organizationId || !canWrite || busy || !legacyHistoryCount) return
+    setBusy(true)
+    setError('')
+    setMigrationNotice('')
+    try {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_HISTORY_KEY) || '[]')
+      const byName = new Map(assets
+        .filter((asset) => asset.organization_id === organizationId)
+        .map((asset) => [asset.name.trim().toLowerCase(), asset]))
+      let imported = 0
+      let skipped = 0
+      let firstAssetId = ''
+      for (const [index, item] of (Array.isArray(legacy) ? legacy : []).entries()) {
+        const name = (item.machineName || item.fileName || 'Imported motor').trim()
+        let asset = byName.get(name.toLowerCase())
+        if (!asset) {
+          const created = await createAsset({
+            organization_id: organizationId,
+            name,
+            asset_type: 'motor',
+            metadata: { legacy_motor_history: true, migrated_from_device: true },
+          })
+          asset = created.item
+          byName.set(name.toLowerCase(), asset)
+          if (!firstAssetId) firstAssetId = asset.id
+        }
+        const raw = asObject(item.raw)
+        if (!raw.motor_signature || !raw.temporal_analysis) { skipped += 1; continue }
+        const response = await importLegacyMotorAssessment({
+          asset_id: asset.id,
+          legacy_id: String(item.id ?? `${item.machineName || ''}:${item.createdAt || ''}:${item.fileName || index}`),
+          assessed_at: Number.isFinite(Date.parse(item.createdAt)) ? new Date(item.createdAt).toISOString() : new Date().toISOString(),
+          result: raw,
+          evidence: asObject(raw.evidence_agreement),
+        })
+        if (!response.duplicate) imported += 1
+      }
+      const workspace = await loadMotorWorkspace()
+      setOrganizations(workspace.organizations)
+      setAssets(workspace.assets)
+      setHistory(workspace.history)
+      if (firstAssetId && !assetId) setAssetId(firstAssetId)
+      if (skipped === 0) {
+        localStorage.setItem('acoustiq_motor_history_migrated_v1', 'true')
+        setLegacyHistoryCount(0)
+      } else {
+        setLegacyHistoryCount(skipped)
+      }
+      setMigrationNotice(`Imported ${imported} previous motor assessments; ${skipped} older records lacked full assessment data and were left in the browser. Original browser history remains as a local backup.`)
+    } catch (e) {
+      setError(String(e.message || e))
+    } finally {
+      setBusy(false)
+    }
   }
 
-  const clearAssessmentHistory = () => {
-    if (!history.length) return
-    if (!window.confirm(t('Clear all assessment history? This cannot be undone.'))) return
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([]))
-    setHistory([])
-    window.dispatchEvent(new Event('acoustiq-assessments-updated'))
-  }
   const exportReport = () => {
     if (!result) return
     const report = {
@@ -358,7 +429,23 @@ export default function PrototypePanel({ language = 'en' }) {
           <span className="motor-file-limit">{t('MAX 100 MB')}</span>
         </div>
 
-        <label className="motor-field-label" htmlFor="motor-machine-name">{t('Machine / asset name')}</label>
+        <label className="motor-field-label" htmlFor="motor-organization">Organisation</label>
+        <select id="motor-organization" className="motor-machine-input" value={organizationId}
+          onChange={(event) => { setOrganizationId(event.target.value); setAssetId(''); setMachineName('') }}>
+          <option value="">Select an organisation</option>
+          {organizations.map((org) => <option key={org.id} value={org.id}>{org.name} · {org.role}</option>)}
+        </select>
+        <label className="motor-field-label" htmlFor="motor-asset">Existing equipment (optional)</label>
+        <select id="motor-asset" className="motor-machine-input" value={assetId}
+          onChange={(event) => {
+            const selected = availableAssets.find((item) => item.id === event.target.value)
+            setAssetId(event.target.value)
+            setMachineName(selected ? selected.name : '')
+          }}>
+          <option value="">Create a new asset</option>
+          {availableAssets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}
+        </select>
+        <label className="motor-field-label" htmlFor="motor-machine-name">{t('Machine / asset name')} {assetId ? '(selected asset)' : '(for new asset)'}</label>
         <input id="motor-machine-name" className="motor-machine-input" value={machineName}
           onChange={(event) => setMachineName(event.target.value)} placeholder="e.g. 30 kW drive motor — Line 2" />
 
@@ -377,10 +464,12 @@ export default function PrototypePanel({ language = 'en' }) {
         </div>
 
         {error && <div className="motor-error">{error}</div>}
-        <button className="motor-analyze-button" onClick={analyze} disabled={!file || busy}>
-          {busy ? <><span className="motor-spinner" /> Analyzing recording…</> : 'Run motor assessment →'}
+        {!organizations.length && <div className="motor-error">No active organisation is linked to this account. Sign in through /admin or ask your organisation administrator to activate your membership.</div>}
+        {selectedOrganization?.role === 'viewer' && <div className="motor-error">This membership is read-only. Ask your organisation administrator for staff access to submit assessments.</div>}
+        <button className="motor-analyze-button" onClick={analyze} disabled={!file || busy || !organizationId || !canWrite}>
+          {busy ? <><span className="motor-spinner" /> Processing in cloud…</> : 'Run motor assessment →'}
         </button>
-        <p className="motor-privacy-note">The selected recording is sent to your local ACOUSTIQ AI service at /api/analyze. It is not sent to a cloud AI provider.</p>
+        <p className="motor-privacy-note">The recording is processed by the hosted ACOUSTIQ AI engine and stored in your organisation’s private cloud storage.</p>
       </section>
 
       {result && (
@@ -493,40 +582,29 @@ export default function PrototypePanel({ language = 'en' }) {
 
       <section className="motor-result-card motor-history-card">
         <div className="motor-section-title">
-          <div><span className="dash-eyebrow">{t('LOCAL RECORDS')}</span><h2>{t('Assessment history')}</h2></div>
+          <div><span className="dash-eyebrow">{t('CLOUD RECORDS')}</span><h2>{t('Assessment history')}</h2></div>
           <div className="motor-history-actions">
+            {legacyHistoryCount > 0 && <button className="dash-secondary" onClick={importLegacyHistory} disabled={!organizationId || !canWrite || busy}>Import {legacyHistoryCount} previous records</button>}
             <button className="dash-secondary" onClick={exportHistory} disabled={!history.length}>{t('Export CSV')}</button>
-            <button className="motor-history-clear" onClick={clearAssessmentHistory} disabled={!history.length}>{t('Clear history')}</button>
           </div>
         </div>
+        {migrationNotice && <p className="motor-privacy-note" role="status">{migrationNotice}</p>}
         {history.length ? (
           <div className="motor-events-table-wrap">
             <table className="dash-table">
-              <thead><tr><th>{t('Date')}</th><th>{t('Machine')}</th><th>{t('Signature median')}</th><th>{t('Occupancy')}</th><th>Events</th><th>{t('Actions')}</th></tr></thead>
+              <thead><tr><th>{t('Date')}</th><th>{t('Machine')}</th><th>{t('Signature median')}</th><th>{t('Occupancy')}</th><th>Events</th></tr></thead>
               <tbody>{history.map((item) => (
                 <tr key={item.id}>
                   <td>{new Date(item.createdAt).toLocaleString()}</td>
                   <td>{item.machineName}</td>
                   <td>{number(item.median)}</td>
                   <td>{number(item.occupancy)}%</td>
-                  <td>{number(item.eventCount, 0)}</td>                  <td>
-                    <button
-                      type="button"
-                      className="motor-history-delete"
-                      onClick={() => deleteAssessment(item.id)}
-                      title={t('Delete assessment')}
-                      aria-label={`${t('Delete assessment')}: ${item.machineName || item.fileName}`}
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5" />
-                      </svg>
-                    </button>
-                  </td>
+                  <td>{number(item.eventCount, 0)}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
-        ) : <p className="dash-muted">Completed assessments will be saved in this browser. Audio files are not stored in assessment history.</p>}
+        ) : <p className="dash-muted">Completed assessments are stored in your organisation’s cloud workspace. Original recordings remain in private cloud storage.</p>}
       </section>
 
       <section className="dash-disclaimer">
