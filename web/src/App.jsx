@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Waterfall from './components/Waterfall.jsx'
 import HealthDial, { bandColor } from './components/HealthDial.jsx'
 import SpectrumPlot from './components/SpectrumPlot.jsx'
@@ -10,7 +10,10 @@ import { llmReport } from './dsp/report.js'
 import { loadModel } from './ml/ae.js'
 import PrototypePanel from './PrototypePanel.jsx'
 import IndustrialDashboard from './IndustrialDashboard.jsx'
+import { translate } from './i18n.js'
 
+
+import { installDOMLocalization } from './dom-localization.js'
 const SECONDS = 10
 
 const DEMO = [
@@ -33,13 +36,25 @@ const VERDICT = {
 }
 
 const NAVIGATION = [
-  { id: 'dashboard', label: 'Overview', icon: '◫', group: 'WORKSPACE' },  { id: 'workflow', label: 'Monitoring Workflow', icon: '?', group: 'MONITORING' },
-
-  { id: 'listen', label: 'Acoustic Monitor', icon: '◉', group: 'MONITORING' },
-  { id: 'prototype', label: 'Motor Intelligence', icon: '⌁', group: 'INTELLIGENCE' },
-  { id: 'history', label: 'Assessment History', icon: '▤', group: 'RECORDS' },
-  { id: 'assets', label: 'Asset Register', icon: '▦', group: 'RECORDS' },
+  { id: 'dashboard', label: 'Overview', icon: 'dashboard', group: 'WORKSPACE' },
+  { id: 'workflow', label: 'Monitoring Workflow', icon: 'workflow', group: 'MONITORING' },
+  { id: 'listen', label: 'Acoustic Monitor', icon: 'audio', group: 'MONITORING' },
+  { id: 'prototype', label: 'Motor Intelligence', icon: 'motor', group: 'INTELLIGENCE' },
+  { id: 'history', label: 'Assessment History', icon: 'history', group: 'RECORDS' },
+  { id: 'assets', label: 'Asset Register', icon: 'assets', group: 'RECORDS' },
 ]
+
+function NavIcon({ name }) {
+  const paths = {
+    dashboard: <><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></>,
+    workflow: <><path d="M6 4h12M6 12h12M6 20h12"/><circle cx="4" cy="4" r="1"/><circle cx="20" cy="12" r="1"/><circle cx="4" cy="20" r="1"/></>,
+    audio: <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4M23 11v2"/>,
+    motor: <><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h4l2-4 4 8 2-4h5"/></>,
+    history: <><path d="M3 12a9 9 0 1 0 2.7-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></>,
+    assets: <><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.7 8-4.7M12 12.2V21"/></>,
+  }
+  return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</g></svg>
+}
 
 const fmt = (value, digits = 1) =>
   Number.isFinite(Number(value))
@@ -98,7 +113,7 @@ function Evidence({ res, baseline }) {
 
   return (
     <section className="card">
-      <h3>Evidence</h3>
+      <h3>{t('Evidence')}</h3>
       <div className="rules">
         {res.rules.map((rule) => (
           <div key={rule.id} className="rule">
@@ -126,8 +141,8 @@ function Evidence({ res, baseline }) {
           <thead>
             <tr>
               <th>{top.name}: measured</th>
-              <th>Now</th>
-              <th>Baseline</th>
+              <th>{t('Now')}</th>
+              <th>{t('Baseline')}</th>
             </tr>
           </thead>
           <tbody>
@@ -163,16 +178,16 @@ function Evidence({ res, baseline }) {
         f1={res.measures.f1_hz}
       />
       <p className="legend">
-        <i className="sw now" /> now <i className="sw base" /> baseline
+        <i className="sw now" /> {t("now")} <i className="sw base" /> {t("baseline")}
       </p>
     </section>
   )
 }
 
-function Navigation({ tab, onNavigate, mobile = false }) {
+function Navigation({ tab, onNavigate, mobile = false, t }) {
   return (
     <nav className={mobile ? 'ac-mobile-nav' : 'ac-sidebar-nav'}>
-      {!mobile && <div className="ac-nav-label">WORKSPACE</div>}
+      {!mobile && <div className="ac-nav-label">{t('WORKSPACE')}</div>}
       {NAVIGATION.map((item) => (
         <button
           key={item.id}
@@ -181,8 +196,8 @@ function Navigation({ tab, onNavigate, mobile = false }) {
           onClick={() => onNavigate(item.id)}
           aria-current={tab === item.id ? 'page' : undefined}
         >
-          <span className="ac-nav-icon" aria-hidden="true">{item.icon}</span>
-          <span>{item.label}</span>
+          <span className="ac-nav-icon"><NavIcon name={item.icon} /></span>
+          <span>{t(item.label)}</span>
           {tab === item.id && <span className="ac-nav-indicator" />}
         </button>
       ))}
@@ -193,8 +208,27 @@ function Navigation({ tab, onNavigate, mobile = false }) {
 function App() {
   const [machines, setMachines] = useState([])
   const [mid, setMid] = useState(null)
-  const [tab, setTab] = useState('dashboard')
-  const [state, setState] = useState('idle')
+  const [tab, setTab] = useState(() => {
+    const moduleFromUrl = window.location.hash.replace(/^#/, '')
+    const validModules = ['dashboard', 'workflow', 'listen', 'prototype', 'history', 'assets']
+    return validModules.includes(moduleFromUrl) ? moduleFromUrl : 'dashboard'
+})
+
+// acoustiq-active-module-refresh-persistence
+useEffect(() => {
+    const validModules = ['dashboard', 'workflow', 'listen', 'prototype', 'history', 'assets']
+    const currentHash = window.location.hash.replace(/^#/, '')
+    if (validModules.includes(tab) && currentHash !== tab) {
+        const nextUrl = `${window.location.pathname}${window.location.search}#${tab}`
+        window.history.replaceState(null, '', nextUrl)
+    }
+}, [tab])
+  const [language, setLanguage] = useState(() => localStorage.getItem('acoustiq-language') || 'en')
+  const t = (value) => translate(value, language)
+
+
+  useEffect(() => installDOMLocalization((value, lang) => translate(value, lang), language), [language])
+const [state, setState] = useState('idle')
   const [progress, setProgress] = useState(0)
   const [analyser, setAnalyser] = useState(null)
   const [res, setRes] = useState(null)
@@ -213,7 +247,12 @@ function App() {
     )
     setMachines(items)
     setMid((current) => current ?? items[0]?.id ?? null)
-  }, [])
+  },[language])
+
+  useEffect(() => {
+    localStorage.setItem('acoustiq-language', language)
+    document.documentElement.lang = language
+  }, [language])
 
   useEffect(() => {
     refresh()
@@ -318,13 +357,30 @@ function App() {
   }
 
   const removeMachine = async (id) => {
-    await deleteMachine(id)
-    if (mid === id) {
-      setMid(null)
-      setState('idle')
-      setRes(null)
+    const target = machines.find((item) => item.id === id)
+    const assetName = target?.name || 'this equipment'
+
+    const confirmed = window.confirm(
+      `Delete "${assetName}" from the Asset Register? The equipment profile will be removed. Existing monitoring records and assessment history will be retained.`
+    )
+
+    if (!confirmed) return
+
+    try {
+      await deleteMachine(id)
+
+      if (mid === id) {
+        setMid(null)
+        setState('idle')
+        setRes(null)
+        setErr(null)
+      }
+
+      await refresh()
+    } catch (error) {
+      console.error('Asset deletion failed:', error)
+      window.alert('The equipment could not be deleted. Please try again.')
     }
-    await refresh()
   }
 
   const mode =
@@ -360,14 +416,14 @@ function App() {
 
         <div className="ac-sidebar-divider" />
 
-        <Navigation tab={tab} onNavigate={navigate} />
+        <Navigation tab={tab} onNavigate={navigate} t={t} />
 
         <div className="ac-sidebar-bottom">
           <div className="ac-platform-status">
             <span className="ac-status-indicator" />
             <div>
-              <strong>Local platform</strong>
-              <small>Processing environment</small>
+              <strong>{t("Local platform")}</strong>
+              <small>{t("Processing environment")}</small>
             </div>
           </div>
           <div className="ac-developer-credit">
@@ -381,18 +437,24 @@ function App() {
         <header className="ac-topbar">
           <div className="ac-topbar-heading">
             <span className="ac-topbar-kicker">ACOUSTIQ AI / WORKSPACE</span>
-            <h1>{pageTitle}</h1>
+            <h1>{t(pageTitle)}</h1>
           </div>
 
           <div className="ac-topbar-actions">
             <div className="ac-platform-chip">
               <span className="ac-status-indicator" />
-              Local processing
+              {t('Local processing')}
             </div>
+            <label className="ac-language-control">
+              <span>{t('Settings')}</span>
+              <select aria-label="Interface language" value={language} onChange={(event) => setLanguage(event.target.value)}>
+                <option value="en">English</option><option value="fr">Français</option><option value="zh">中文</option><option value="de">Deutsch</option><option value="tr">Türkçe</option>
+              </select>
+            </label>
 
             {machines.length > 0 && (
               <label className="ac-asset-selector">
-                <span>ACTIVE ASSET</span>
+                <span>{t('ACTIVE ASSET')}</span>
                 <select
                   id="machine"
                   value={mid ?? ''}
@@ -416,10 +478,11 @@ function App() {
 
         <main className="ac-content">
           {tab === 'dashboard' && (
-            <IndustrialDashboard
+            <IndustrialDashboard language={language}
               machines={machines}
               checks={checks}
               onNavigate={navigate}
+              t={t}
             />
           )}
 
@@ -433,22 +496,22 @@ function App() {
                     <section className="workflow-intro">
 
 
-                      <span className="workflow-eyebrow">OPERATING PROCEDURE</span>
+                      <span className="workflow-eyebrow">{t("OPERATING PROCEDURE")}</span>
 
 
-                      <h2>Monitoring Workflow</h2>
+                      <h2>{t("Monitoring Workflow")}</h2>
 
 
-                      <p>Follow these four stages to register equipment, establish a reference recording, assess its acoustic condition and retain results for future review.</p>
+                      <p>{t("Follow these four stages to register equipment, establish a reference recording, assess its acoustic condition and retain results for future review.")}</p>
 
 
                     </section>
 
 
-          
 
 
-                    <section className="workflow-steps" aria-label="Monitoring workflow stages">
+
+                    <section className="workflow-steps" aria-label={t("Monitoring workflow stages")}>
 
 
                       <article className="workflow-step">
@@ -460,16 +523,16 @@ function App() {
                         <div className="workflow-step-content">
 
 
-                          <span className="workflow-stage-label">ASSET SETUP</span>
+                          <span className="workflow-stage-label">{t("ASSET SETUP")}</span>
 
 
-                          <h3>Register Equipment</h3>
+                          <h3>{t("Register Equipment")}</h3>
 
 
-                          <p>Add the motor, pump or fan you intend to monitor. Select the correct asset before recording.</p>
+                          <p>{t("Add the motor, pump or fan you intend to monitor. Select the correct asset before recording.")}</p>
 
 
-                          <button type="button" className="workflow-action" onClick={() => navigate('assets')}>Open Asset Register ?</button>
+                          <button type="button" className="workflow-action" onClick={() => navigate('assets')}>{t("Open Asset Register")} <span aria-hidden="true">→</span></button>
 
 
                         </div>
@@ -478,7 +541,7 @@ function App() {
                       </article>
 
 
-          
+
 
 
                       <article className="workflow-step">
@@ -490,16 +553,16 @@ function App() {
                         <div className="workflow-step-content">
 
 
-                          <span className="workflow-stage-label">REFERENCE RECORDING</span>
+                          <span className="workflow-stage-label">{t("REFERENCE RECORDING")}</span>
 
 
-                          <h3>Establish Baseline</h3>
+                          <h3>{t("Establish Baseline")}</h3>
 
 
-                          <p>Record the equipment under normal, representative operating conditions. Keep recording distance, operating load and measurement conditions consistent during future recordings.</p>
+                          <p>{t("Record the equipment under normal, representative operating conditions. Keep recording distance, operating load and measurement conditions consistent during future recordings.")}</p>
 
 
-                          <button type="button" className="workflow-action" onClick={() => navigate('listen')}>Open Acoustic Monitor ?</button>
+                          <button type="button" className="workflow-action" onClick={() => navigate('listen')}>{t("Open Acoustic Monitor")} <span aria-hidden="true">→</span></button>
 
 
                         </div>
@@ -508,7 +571,7 @@ function App() {
                       </article>
 
 
-          
+
 
 
                       <article className="workflow-step">
@@ -520,22 +583,22 @@ function App() {
                         <div className="workflow-step-content">
 
 
-                          <span className="workflow-stage-label">CONDITION ASSESSMENT</span>
+                          <span className="workflow-stage-label">{t("CONDITION ASSESSMENT")}</span>
 
 
-                          <h3>Run Assessment</h3>
+                          <h3>{t("Run Assessment")}</h3>
 
 
-                          <p>Capture a new recording using Acoustic Monitor. Use Motor Intelligence to examine motor acoustic characteristics and review available assessment evidence. Treat findings as engineering support, not a substitute for physical inspection.</p>
+                          <p>{t("Capture a new recording using Acoustic Monitor. Use Motor Intelligence to examine motor acoustic characteristics and review available assessment evidence. Treat findings as engineering support, not a substitute for physical inspection.")}</p>
 
 
                           <div className="workflow-actions">
 
 
-                            <button type="button" className="workflow-action" onClick={() => navigate('listen')}>Record Sound ?</button>
+                            <button type="button" className="workflow-action" onClick={() => navigate('listen')}>{t("Record Sound")} <span aria-hidden="true">→</span></button>
 
 
-                            <button type="button" className="workflow-action secondary" onClick={() => navigate('prototype')}>Motor Intelligence ?</button>
+                            <button type="button" className="workflow-action secondary" onClick={() => navigate('prototype')}>{t("Motor Intelligence")} <span aria-hidden="true">→</span></button>
 
 
                           </div>
@@ -547,7 +610,7 @@ function App() {
                       </article>
 
 
-          
+
 
 
                       <article className="workflow-step">
@@ -559,16 +622,16 @@ function App() {
                         <div className="workflow-step-content">
 
 
-                          <span className="workflow-stage-label">REVIEW & RECORDS</span>
+                          <span className="workflow-stage-label">{t("REVIEW & RECORDS")}</span>
 
 
-                          <h3>Review and Retain</h3>
+                          <h3>{t("Review and Retain")}</h3>
 
 
-                          <p>Review assessment evidence and available equipment history. Retain results so future monitoring can be compared with previous observations.</p>
+                          <p>{t("Review assessment evidence and available equipment history. Retain results so future monitoring can be compared with previous observations.")}</p>
 
 
-                          <button type="button" className="workflow-action" onClick={() => navigate('history')}>Open Assessment History ?</button>
+                          <button type="button" className="workflow-action" onClick={() => navigate('history')}>{t("Open Assessment History")} <span aria-hidden="true">→</span></button>
 
 
                         </div>
@@ -580,16 +643,16 @@ function App() {
                     </section>
 
 
-          
+
 
 
                     <div className="workflow-note">
 
 
-                      <strong>Monitoring discipline</strong>
+                      <strong>{t("Monitoring discipline")}</strong>
 
 
-                      <p>Consistent recording conditions improve the usefulness of comparisons. Investigate unusual findings with appropriate maintenance checks before making equipment decisions.</p>
+                      <p>{t("Consistent recording conditions improve the usefulness of comparisons. Investigate unusual findings with appropriate maintenance checks before making equipment decisions.")}</p>
 
 
                     </div>
@@ -601,14 +664,14 @@ function App() {
                 )}
 
 
-          
+
 
           {tab === 'listen' && (
             <div className="ac-page">
               {!machine && (
                 <section className="card onboard">
-                  <div className="ac-page-eyebrow">ASSET SETUP</div>
-                  <h2>Start monitoring your equipment</h2>
+                  <div className="ac-page-eyebrow">{t("ASSET SETUP")}</div>
+                  <h2>{t('Start monitoring your equipment')}</h2>
                   <p>
                     Create an asset profile to establish its normal acoustic
                     baseline and monitor changes over time.
@@ -616,7 +679,7 @@ function App() {
                   <div className="row">
                     <input
                       id="name"
-                      placeholder="Machine name, e.g. Cooling fan"
+                      placeholder={t("Machine name, e.g. Cooling fan")}
                       value={newName}
                       onChange={(event) => setNewName(event.target.value)}
                     />
@@ -624,7 +687,7 @@ function App() {
                       className="btn"
                       onClick={() => addMachine(newName)}
                     >
-                      Add asset
+                      {t('Add asset')}
                     </button>
                   </div>
                   <button
@@ -644,7 +707,7 @@ function App() {
                 <>
                   <section className="ac-asset-heading">
                     <div>
-                      <div className="ac-page-eyebrow">ACOUSTIC MONITORING</div>
+                      <div className="ac-page-eyebrow">{t("ACOUSTIC MONITORING")}</div>
                       <h2>{machine.name}</h2>
                       <p>
                         {machine.demo
@@ -655,7 +718,7 @@ function App() {
                       </p>
                     </div>
                     <span className={`dash-status ${machine.baseline ? 'success' : 'warning'}`}>
-                      {machine.baseline ? 'BASELINE AVAILABLE' : 'SETUP REQUIRED'}
+                      {machine.baseline ? t('BASELINE AVAILABLE') : t('SETUP REQUIRED')}
                     </span>
                   </section>
 
@@ -689,14 +752,14 @@ function App() {
                             : state === 'listening'
                               ? 'Recording in progress. Keep the device still and maintain a consistent distance.'
                               : state === 'baseline-done'
-                                ? <>Baseline saved: <b>{Math.round(machine.baseline.measures.rpm)} RPM</b>, {machine.baseline.measures.blades} blades detected. You can now run an assessment.</>
+                                ? <>{t('Baseline saved:')} <b>{Math.round(machine.baseline.measures.rpm)} RPM</b>, {machine.baseline.measures.blades} blades detected. You can now run an assessment.</>
                                 : !machine.baseline
                                   ? 'Record the equipment while it is operating normally to establish its baseline.'
                                   : 'Start a recording to compare the current sound with the established baseline.'}
                         </p>
 
                         {machine.demo && machine.baseline && state !== 'listening' && state !== 'analyzing' && (
-                          <div className="chips" role="radiogroup" aria-label="Demo condition">
+                          <div className="chips" role="radiogroup" aria-label={t("Demo condition")}>
                             {DEMO.map((item) => (
                               <button
                                 key={item.id}
@@ -763,41 +826,41 @@ function App() {
             </div>
           )}
 
-          {tab === 'prototype' && <PrototypePanel />}
+          {tab === 'prototype' && <PrototypePanel language={language} />}
 
           {tab === 'history' && (
             <div className="ac-page">
               <section className="ac-asset-heading">
                 <div>
-                  <div className="ac-page-eyebrow">EQUIPMENT RECORDS</div>
-                  <h2>Monitoring history</h2>
-                  <p>Review recorded on-device acoustic monitoring results.</p>
+                  <div className="ac-page-eyebrow">{t("EQUIPMENT RECORDS")}</div>
+                  <h2>{t('Monitoring history')}</h2>
+                  <p>{t('Review recorded on-device acoustic monitoring results.')}</p>
                 </div>
               </section>
 
               <section className="card">
-                <h3>{machine?.name ?? 'Selected asset'}</h3>
+                <h3>{machine?.name ?? t('Selected asset')}</h3>
                 <History checks={checks} />
               </section>
 
               <section className="card">
                 <div className="ac-section-heading">
                   <div>
-                    <div className="ac-page-eyebrow">ASSET REGISTER</div>
-                    <h3>Registered equipment</h3>
+                    <div className="ac-page-eyebrow">{t("ASSET REGISTER")}</div>
+                    <h3>{t('Registered equipment')}</h3>
                   </div>
-                  <span className="dash-status info">{machines.length} ASSETS</span>
+                  <span className="dash-status info">{machines.length} {t('ASSETS')}</span>
                 </div>
 
                 {machines.length === 0 && (
-                  <p className="dash-muted">No equipment has been registered yet.</p>
+                  <p className="dash-muted">{t('No equipment has been registered yet.')}</p>
                 )}
 
                 {machines.map((item) => (
                   <div key={item.id} className="mrow">
                     <span>
                       {item.name}
-                      {item.demo && <span className="tag">demo</span>}
+                      {item.demo && <span className="tag">{t("demo")}</span>}
                     </span>
                     <span className="muted small">
                       {item.baseline
@@ -805,17 +868,17 @@ function App() {
                         : 'No baseline'}
                     </span>
                     <button
-                      className="link"
+                      className="asset-delete-button"
                       onClick={() => removeMachine(item.id)}
                     >
-                      Remove
+                      Delete
                     </button>
                   </div>
                 ))}
 
                 <div className="row">
                   <input
-                    placeholder="New equipment name"
+                    placeholder={t("New equipment name")}
                     value={newName}
                     onChange={(event) => setNewName(event.target.value)}
                   />
@@ -823,7 +886,7 @@ function App() {
                     className="btn"
                     onClick={() => addMachine(newName)}
                   >
-                    Add asset
+                    {t('Add asset')}
                   </button>
                 </div>
 
@@ -832,7 +895,7 @@ function App() {
                     className="btn ghost"
                     onClick={() => addMachine('Table fan', true)}
                   >
-                    Add demo equipment
+                    {t('Add demo equipment')}
                   </button>
                 )}
               </section>
@@ -844,17 +907,16 @@ function App() {
               <section className="ac-asset-heading">
                 <div>
                   <div className="ac-page-eyebrow">
-                    EQUIPMENT MANAGEMENT
+                    {t('EQUIPMENT MANAGEMENT')}
                   </div>
-                  <h2>Asset register</h2>
+                  <h2>{t('Asset register')}</h2>
                   <p>
-                    Register equipment, establish acoustic baselines
-                    and manage monitoring profiles.
+                    {t('Register equipment, establish acoustic baselines and manage monitoring profiles.')}
                   </p>
                 </div>
 
                 <span className="dash-status info">
-                  {machines.length} ASSETS
+                  {machines.length} {t('ASSETS')}
                 </span>
               </section>
 
@@ -862,17 +924,17 @@ function App() {
                 <div className="ac-section-heading">
                   <div>
                     <div className="ac-page-eyebrow">
-                      REGISTERED EQUIPMENT
+                      {t('REGISTERED EQUIPMENT')}
                     </div>
-                    <h3>Equipment profiles</h3>
+                    <h3>{t('Equipment profiles')}</h3>
                   </div>
                 </div>
 
                 {machines.length === 0 ? (
                   <div className="ops-empty">
-                    <h4>No equipment registered</h4>
+                    <h4>{t('No equipment registered')}</h4>
                     <p>
-                      Register your first machine to begin condition monitoring.
+                      {t('Register your first machine to begin condition monitoring.')}
                     </p>
                   </div>
                 ) : (
@@ -898,7 +960,7 @@ function App() {
                           <small>
                             {item.baseline
                               ? `Baseline established · ${Math.round(item.baseline.measures.rpm)} RPM`
-                              : 'Baseline not established'}
+                              : t('Baseline not established')}
                           </small>
                         </div>
 
@@ -927,10 +989,10 @@ function App() {
                           </button>
 
                           <button
-                            className="link"
+                            className="asset-delete-button"
                             onClick={() => removeMachine(item.id)}
                           >
-                            Remove
+                            Delete
                           </button>
                         </div>
                       </article>
@@ -941,19 +1003,18 @@ function App() {
 
               <section className="card">
                 <div className="ac-page-eyebrow">
-                  NEW EQUIPMENT
+                  {t('NEW EQUIPMENT')}
                 </div>
 
-                <h3>Register an asset</h3>
+                <h3>{t('Register an asset')}</h3>
 
                 <p className="muted">
-                  Create an equipment profile before recording its
-                  normal operating sound.
+                  {t('Create an equipment profile before recording its normal operating sound.')}
                 </p>
 
                 <div className="row">
                   <input
-                    placeholder="Equipment name, e.g. Main drive motor"
+                    placeholder={t("Equipment name, e.g. Main drive motor")}
                     value={newName}
                     onChange={(event) => setNewName(event.target.value)}
                   />
@@ -972,7 +1033,7 @@ function App() {
                     className="btn ghost"
                     onClick={() => addMachine('Table fan', true)}
                   >
-                    Add demo equipment
+                    {t('Add demo equipment')}
                   </button>
                 )}
               </section>
@@ -986,11 +1047,10 @@ function App() {
       </div>
 
       <div className="ac-mobile-navigation">
-        <Navigation tab={tab} onNavigate={navigate} mobile />
+        <Navigation tab={tab} onNavigate={navigate} mobile t={t} />
       </div>
     </div>
   )
 }
 
 export default App
-

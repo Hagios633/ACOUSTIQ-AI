@@ -1,3 +1,4 @@
+import { translate } from '../i18n.js'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
@@ -109,5 +110,5 @@ export default function Waterfall({ analyser, frozen = false, height = 260 }) {
     }
   }, [analyser])
 
-  return <div ref={host} className="waterfall" style={{ height }} aria-label="Live 3D spectrogram" />
+  return <div ref={host} className="waterfall" style={{ height }} aria-label={translate("Live 3D spectrogram")} />
 }

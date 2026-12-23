@@ -1,3 +1,4 @@
+import { translate } from '../i18n.js'
 import { bandColor } from './HealthDial.jsx'
 
 const NAMES = { healthy: 'Healthy', imbalance: 'Imbalance', misalignment: 'Misalignment', looseness: 'Looseness',
@@ -5,7 +6,7 @@ const NAMES = { healthy: 'Healthy', imbalance: 'Imbalance', misalignment: 'Misal
 
 /** Health timeline for one machine. */
 export default function History({ checks }) {
-  if (!checks.length) return <p className="muted">No checks yet. Run one and it will show up here.</p>
+  if (!checks.length) return <p className="muted">{translate("No checks yet. Run one and it will show up here.")}</p>
   const W = 340, H = 150, P = { l: 28, r: 10, t: 10, b: 22 }
   const t0 = checks[0].ts, t1 = checks.at(-1).ts
   const x = (t, i) => P.l + (W - P.l - P.r) * (checks.length === 1 ? 0.5 : t1 === t0 ? i / (checks.length - 1) : (t - t0) / (t1 - t0))

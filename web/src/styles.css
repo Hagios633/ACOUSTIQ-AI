@@ -2949,3 +2949,349 @@ table.ev { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 
   }
 }
 
+
+
+/* ACOUSTIQ AI language selector, SVG icon alignment and Overview hero */
+.ac-language-control{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--muted);font-size:10px;white-space:nowrap}
+.ac-language-control>span{font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.ac-language-control select{max-width:125px;padding:3px 5px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:11px;cursor:pointer}
+.ac-language-control option{background:#14212d;color:#e5edf2}
+.ac-nav-icon{display:grid;place-items:center;width:19px;height:19px;flex:0 0 19px}
+.ac-nav-icon svg,.ops-metric-icon svg,.ops-asset-icon svg,.ops-empty-icon svg{display:block;width:18px;height:18px}
+.ops-hero-visual{position:relative;height:clamp(190px,25vw,310px);margin:0 0 22px;overflow:hidden;border:1px solid var(--ops-panel-border);border-radius:12px;background:#101b28}
+.ops-hero-visual:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgba(5,11,17,.88));pointer-events:none}
+.ops-hero-visual img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center center;
+}
+.ops-hero-caption{position:absolute;z-index:1;left:22px;bottom:18px;display:flex;flex-direction:column;gap:4px}
+.ops-hero-caption span{color:#b5c4cf;font-size:9px;font-weight:700;letter-spacing:.14em}
+.ops-hero-caption strong{color:#f1f5f8;font-size:clamp(14px,2vw,20px);font-weight:650}
+@media(max-width:760px){.ac-topbar-actions{flex-wrap:wrap}.ac-language-control{padding:5px 7px}.ac-language-control>span{display:none}.ac-language-control select{max-width:105px}.ops-hero-visual{height:205px}.ops-hero-caption{left:15px;bottom:13px}}
+
+/* Overview hero alignment */
+.ops-hero-visual{margin-top:-8px}
+
+
+/* ACOUSTIQ AI hero slogan */
+.ops-hero-visual .ops-hero-caption {
+  inset: 0;
+  left: 0;
+  bottom: auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 20px;
+  text-align: center;
+  pointer-events: none;
+}
+.ops-hero-visual .ops-hero-caption span {
+  color: #d3dde5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+.ops-hero-visual .ops-hero-caption strong {
+  color: #fff;
+  font-size: clamp(21px, 3.2vw, 36px);
+  font-weight: 700;
+  letter-spacing: .015em;
+  line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0,0,0,.7);
+}
+
+/* ACOUSTIQ HERO BLURRED SIDE FILL */
+.ops-hero-visual {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #101b28;
+}
+
+.ops-hero-visual::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  z-index: 0;
+  background: url("/images/acoustiq-overview/motor-monitoring-primary.png") center / cover no-repeat;
+  filter: blur(16px);
+  opacity: 0.55;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
+.ops-hero-visual::after {
+  content: none;
+}
+
+.ops-hero-visual img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+}
+
+
+/* Compact assessment-history actions */
+.motor-history-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.motor-history-clear {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #94a3b8);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.motor-history-clear:hover:not(:disabled) {
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #ef7777;
+  background: rgba(239, 68, 68, 0.07);
+}
+
+.motor-history-clear:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.motor-history-delete {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.motor-history-delete svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.motor-history-delete:hover {
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #ef7777;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.motor-history-delete:focus-visible,
+.motor-history-clear:focus-visible {
+  outline: 2px solid var(--accent, #22c55e);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .motor-history-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+/* ACOUSTIQ AI - Asset Register delete action */
+.asset-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border: 1px solid rgba(220, 70, 70, 0.35);
+  border-radius: 7px;
+  background: rgba(220, 70, 70, 0.08);
+  color: #d95757;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.asset-delete-button:hover {
+  background: rgba(220, 70, 70, 0.16);
+  border-color: rgba(220, 70, 70, 0.65);
+}
+
+.asset-delete-button:focus-visible {
+  outline: 2px solid #d95757;
+  outline-offset: 2px;
+}
+
+/* ACOUSTIQ AI - Overview split hero */
+.ops-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: 28px;
+  min-height: 300px;
+  padding: 25px 28px;
+  margin: 0 0 2px;
+  overflow: hidden;
+  border: 1px solid var(--ops-panel-border, rgba(150,175,190,.16));
+  border-radius: 14px;
+  background: linear-gradient(115deg, #101d2a 0%, #142638 55%, #101b28 100%);
+}
+
+.ops-hero-copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  padding: 12px 0;
+}
+
+.ops-hero-eyebrow {
+  display: inline-block;
+  margin-bottom: 15px;
+  color: #65c9c0;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .19em;
+}
+
+.ops-hero-copy h2 {
+  margin: 0;
+  color: #f2f6f9;
+  font-size: clamp(25px, 3vw, 39px);
+  font-weight: 720;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+
+.ops-hero-copy p {
+  max-width: 430px;
+  margin: 16px 0 19px;
+  color: #aebdca;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.ops-hero-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #c5d3dc;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ops-hero-note-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #58c7b5;
+  box-shadow: 0 0 10px rgba(88,199,181,.45);
+}
+
+.ops-hero-layout .ops-hero-visual {
+  height: 255px;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid rgba(160,190,210,.13);
+  border-radius: 10px;
+  background: #0c1722;
+}
+
+.ops-hero-layout .ops-hero-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 760px) {
+  .ops-hero-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .ops-hero-copy {
+    padding: 2px 0;
+  }
+
+  .ops-hero-copy h2 {
+    font-size: clamp(25px, 7vw, 34px);
+  }
+
+  .ops-hero-copy p {
+    margin: 11px 0 14px;
+  }
+
+  .ops-hero-layout .ops-hero-visual {
+    height: 205px;
+  }
+}
+
+/* ACOUSTIQ_OVERVIEW_IMAGE_MANAGER_V1 â€” click-to-replace Overview imagery */
+.ops-hero-visual img,
+.ops-visual-gallery .ops-gallery-card img { cursor: pointer; }
+.ac-overview-image-controls {
+  position: absolute;
+  z-index: 8;
+  top: 9px;
+  right: 9px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity .16s ease;
+}
+.ops-hero-visual:hover .ac-overview-image-controls,
+.ops-gallery-card:hover .ac-overview-image-controls,
+.ac-overview-image-controls:focus-within { opacity: 1; }
+.ac-overview-image-controls button {
+  min-height: 29px;
+  padding: 5px 9px;
+  border: 1px solid rgba(130, 190, 195, .42);
+  border-radius: 6px;
+  background: rgba(9, 22, 31, .94);
+  color: #e8f3f4;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 2px 9px rgba(0,0,0,.22);
+}
+.ac-overview-image-controls button:hover,
+.ac-overview-image-controls button:focus-visible {
+  border-color: #55c5bb;
+  background: #12343a;
+  outline: 2px solid rgba(85,197,187,.25);
+  outline-offset: 1px;
+}
+.ac-overview-image-controls .ac-overview-image-restore { color: #c5d1d7; }
+@media (hover: none) {
+  .ac-overview-image-controls { opacity: 1; }
+}
+@media (max-width: 760px) {
+  .ac-overview-image-controls { top: 6px; right: 6px; gap: 4px; }
+  .ac-overview-image-controls button { min-height: 27px; padding: 4px 7px; font-size: 9px; }
+}
+

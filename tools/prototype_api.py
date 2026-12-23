@@ -13,7 +13,7 @@ from scipy.signal import butter, sosfiltfilt
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from analyze_field_recordings import (
+from tools.analyze_field_recordings import (
     SAMPLE_RATE,
     FRAME_LENGTH,
     HOP_LENGTH,

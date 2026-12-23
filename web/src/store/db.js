@@ -13,11 +13,7 @@ export const listMachines = async () => (await dbp).getAll('machines')
 export const saveMachine = async (m) => (await dbp).put('machines', m)
 export const deleteMachine = async (id) => {
   const db = await dbp
-  const tx = db.transaction(['machines', 'checks'], 'readwrite')
-  await tx.objectStore('machines').delete(id)
-  const idx = tx.objectStore('checks').index('byMachine')
-  for await (const cur of idx.iterate(IDBKeyRange.bound([id, 0], [id, Infinity]))) await cur.delete()
-  await tx.done
+  await db.delete('machines', id)
 }
 export const addCheck = async (c) => (await dbp).add('checks', c)
 export const machineHistory = async (id) =>
