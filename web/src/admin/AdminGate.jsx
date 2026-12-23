@@ -1,4 +1,4 @@
-﻿import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
 import AdminPortal from "./AdminPortal.jsx";
 import App from "../App.jsx";
@@ -104,6 +104,7 @@ function Login() {
       <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
       {error && <p className="ac-admin-error">{error}</p>}
       <button disabled={busy}>{busy ? "Signing in..." : "Sign in securely"}</button>
+      <a className="ac-admin-auth-link" href={`/reset-password${email.trim() ? `?email=${encodeURIComponent(email.trim())}` : ""}`}>Forgot password?</a>
     </form>
   </main>;
 }
