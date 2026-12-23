@@ -59,8 +59,10 @@ from cloud_backend import monitoring  # noqa: E402
 
 app = FastAPI(title="ACOUSTIQ AI Cloud API", version="1.0.0")
 origins = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "https://acoustiq-ai.vercel.app,http://localhost:5173,http://127.0.0.1:5173").split(",") if x.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["Authorization", "Content-Type", "apikey"])
+app.add_middleware(CORSMiddleware, allow_origins=origins,
+    allow_origin_regex=r"https://acoustiq-[a-z0-9-]+-hagios633\.vercel\.app",
+    allow_credentials=True, allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "apikey"])
 
 async def sb_request(method: str, path: str, token: str, **kwargs):
     headers = {"apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": f"Bearer {token}"}
