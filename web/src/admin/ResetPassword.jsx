@@ -27,8 +27,9 @@ export default function ResetPassword() {
       if (!alive) return;
       if (sessionError) setError(sessionError.message);
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      const isRecoveryCallback = hash.get("type") === "recovery";
-      setRecoverySession(Boolean(data.session && isRecoveryCallback));
+      const recoveryPending = sessionStorage.getItem("acoustiq_password_recovery_pending") === "1";
+      setRecoverySession(Boolean(data.session && recoveryPending));
+      if (!data.session) sessionStorage.removeItem("acoustiq_password_recovery_pending");
       setSessionReady(true);
     }
 
@@ -68,6 +69,7 @@ export default function ResetPassword() {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
+      sessionStorage.removeItem("acoustiq_password_recovery_pending");
       setComplete(true);
       setNotice("Your password has been updated successfully.");
     } catch (e) {
