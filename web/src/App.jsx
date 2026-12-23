@@ -4,10 +4,9 @@ import HealthDial, { bandColor } from './components/HealthDial.jsx'
 import SpectrumPlot from './components/SpectrumPlot.jsx'
 import History from './components/History.jsx'
 import { listenFile, listenMic } from './audio/capture.js'
-import { makeBaseline, runCheck } from './pipeline.js'
-import { addCheck, deleteMachine, listMachines, machineHistory, saveMachine } from './store/db.js'
+import { encodeWav } from './audio/wav.js'
+import { createAsset, createMonitoringBaseline, createMonitoringCheck, listAssets, listAssessments, listOrganizations, importLegacyMonitoringAssessment, updateAsset } from './cloudApi.js'
 import { llmReport } from './dsp/report.js'
-import { loadModel } from './ml/ae.js'
 import PrototypePanel from './PrototypePanel.jsx'
 import IndustrialDashboard from './IndustrialDashboard.jsx'
 import { translate } from './i18n.js'
@@ -24,6 +23,34 @@ const DEMO = [
   { id: 'bearing', label: 'Worn bearing' },
   { id: 'misalignment', label: 'Bent shaft' },
 ]
+
+function mapCloudAsset(asset) {
+  const metadata = asset.metadata || {}
+  return {
+    id: asset.id,
+    organizationId: asset.organization_id,
+    name: asset.name,
+    assetType: asset.asset_type,
+    siteName: asset.site_name,
+    created: Date.parse(asset.created_at) || Date.now(),
+    demo: Boolean(metadata.demo),
+    baseline: metadata.monitoring_baseline || null,
+  }
+}
+
+function mapCloudCheck(row) {
+  const result = row.result || {}
+  if (result.workflow !== 'monitoring' || result.kind !== 'check') return null
+  return {
+    ...result,
+    id: row.id,
+    machineId: row.asset_id,
+    ts: Date.parse(row.assessed_at) || Date.now(),
+    health: result.fused?.health,
+    label: result.fused?.label,
+    confidence: result.fused?.confidence,
+  }
+}
 
 const VERDICT = {
   healthy: 'Healthy',
@@ -208,27 +235,28 @@ function Navigation({ tab, onNavigate, mobile = false, t }) {
 function App() {
   const [machines, setMachines] = useState([])
   const [mid, setMid] = useState(null)
+  const [organizations, setOrganizations] = useState([])
+  const [organizationId, setOrganizationId] = useState('')
   const [tab, setTab] = useState(() => {
     const moduleFromUrl = window.location.hash.replace(/^#/, '')
     const validModules = ['dashboard', 'workflow', 'listen', 'prototype', 'history', 'assets']
     return validModules.includes(moduleFromUrl) ? moduleFromUrl : 'dashboard'
-})
+  })
 
-// acoustiq-active-module-refresh-persistence
-useEffect(() => {
+  useEffect(() => {
     const validModules = ['dashboard', 'workflow', 'listen', 'prototype', 'history', 'assets']
     const currentHash = window.location.hash.replace(/^#/, '')
     if (validModules.includes(tab) && currentHash !== tab) {
-        const nextUrl = `${window.location.pathname}${window.location.search}#${tab}`
-        window.history.replaceState(null, '', nextUrl)
+      const nextUrl = `${window.location.pathname}${window.location.search}#${tab}`
+      window.history.replaceState(null, '', nextUrl)
     }
-}, [tab])
+  }, [tab])
+
   const [language, setLanguage] = useState(() => localStorage.getItem('acoustiq-language') || 'en')
   const t = (value) => translate(value, language)
-
-
   useEffect(() => installDOMLocalization((value, lang) => translate(value, lang), language), [language])
-const [state, setState] = useState('idle')
+
+  const [state, setState] = useState('idle')
   const [progress, setProgress] = useState(0)
   const [analyser, setAnalyser] = useState(null)
   const [res, setRes] = useState(null)
@@ -237,32 +265,50 @@ const [state, setState] = useState('idle')
   const [err, setErr] = useState(null)
   const [newName, setNewName] = useState('')
   const [llm, setLlm] = useState(null)
+  const [migrationBusy, setMigrationBusy] = useState(false)
+  const [migrationMessage, setMigrationMessage] = useState('')
+  const [legacyMigrationDone, setLegacyMigrationDone] = useState(() => localStorage.getItem('acoustiq_local_db_migrated_v1') === 'true')
   const session = useRef(null)
 
   const machine = machines.find((item) => item.id === mid)
+  const selectedOrganization = organizations.find((item) => item.id === organizationId)
+  const machineOrganization = organizations.find((item) => item.id === machine?.organizationId)
+  const canWrite = ['customer_admin', 'staff'].includes(machineOrganization?.role)
+  const canCreate = ['customer_admin', 'staff'].includes(selectedOrganization?.role)
 
   const refresh = useCallback(async () => {
-    const items = (await listMachines()).sort(
-      (a, b) => a.created - b.created,
-    )
+    const [orgResponse, assetResponse] = await Promise.all([listOrganizations(), listAssets()])
+    const orgItems = orgResponse.items || []
+    const items = (assetResponse.items || []).map(mapCloudAsset).sort((a, b) => a.created - b.created)
+    setOrganizations(orgItems)
+    setOrganizationId((current) => orgItems.some((item) => item.id === current) ? current : (orgItems[0]?.id || ''))
     setMachines(items)
-    setMid((current) => current ?? items[0]?.id ?? null)
-  },[language])
+    setMid((current) => items.some((item) => item.id === current) ? current : (items[0]?.id || null))
+    return items
+  }, [])
+
+  const refreshHistory = useCallback(async (assetId) => {
+    if (!assetId) { setChecks([]); return }
+    const response = await listAssessments(assetId, 100)
+    setChecks((response.items || []).map(mapCloudCheck).filter(Boolean))
+  }, [])
+
+  useEffect(() => {
+    refresh().catch((error) => setErr(String(error.message || error)))
+  }, [refresh])
+
+  useEffect(() => {
+    refreshHistory(mid).catch((error) => setErr(String(error.message || error)))
+  }, [mid, refreshHistory])
+
+  useEffect(() => {
+    if (machine?.organizationId) setOrganizationId(machine.organizationId)
+  }, [mid, machine?.organizationId])
 
   useEffect(() => {
     localStorage.setItem('acoustiq-language', language)
     document.documentElement.lang = language
   }, [language])
-
-  useEffect(() => {
-    refresh()
-    loadModel().catch(() => {})
-  }, [refresh])
-
-  useEffect(() => {
-    if (mid) machineHistory(mid).then(setChecks)
-    else setChecks([])
-  }, [mid, res])
 
   const navigate = (nextTab) => {
     setTab(nextTab)
@@ -270,31 +316,40 @@ const [state, setState] = useState('idle')
   }
 
   const addMachine = async (name, demo = false) => {
-    const item = {
-      id: crypto.randomUUID(),
-      name: name || 'My machine',
-      demo,
-      created: Date.now(),
-      baseline: null,
+    if (!organizationId || !canCreate) {
+      setErr(!organizationId ? 'No active organisation is linked to this account.' : 'This membership is read-only.')
+      return
     }
-
-    await saveMachine(item)
-    await refresh()
-    setMid(item.id)
-    setState('idle')
-    setRes(null)
-    setNewName('')
-    setTab('listen')
+    try {
+      const response = await createAsset({
+        organization_id: organizationId,
+        name: name || 'My machine',
+        asset_type: 'motor',
+        metadata: { demo },
+      })
+      const item = mapCloudAsset(response.item)
+      await refresh()
+      setMid(item.id)
+      setState('idle')
+      setRes(null)
+      setNewName('')
+      setTab('listen')
+    } catch (error) {
+      setErr(String(error.message || error))
+    }
   }
 
   const listen = async () => {
     if (!machine || state === 'listening' || state === 'analyzing') return
+    if (!canWrite) {
+      setErr('This membership is read-only. Ask your organisation administrator for staff access.')
+      return
+    }
 
     setErr(null)
     setRes(null)
     setLlm(null)
     setProgress(0)
-
     const isBaseline = !machine.baseline
 
     try {
@@ -309,29 +364,19 @@ const [state, setState] = useState('idle')
       session.current = source
       setAnalyser(source.analyser)
       setState('listening')
-
       const audio = await source.done
       setState('analyzing')
-      await new Promise((resolve) => setTimeout(resolve, 30))
 
+      const filename = `${machine.name.replace(/[^a-zA-Z0-9_-]+/g, '-')}-${Date.now()}.wav`
+      const recording = new File([encodeWav(audio, 16000)], filename, { type: 'audio/wav' })
       if (isBaseline) {
-        const baseline = await makeBaseline(audio)
-        await saveMachine({ ...machine, baseline })
+        await createMonitoringBaseline(machine.id, recording)
         await refresh()
         setState('baseline-done')
       } else {
-        const result = await runCheck(audio, machine)
-
-        await addCheck({
-          machineId: machine.id,
-          ts: result.ts,
-          health: result.fused.health,
-          label: result.fused.label,
-          confidence: result.fused.confidence,
-          demo: machine.demo ? demoCond : null,
-        })
-
-        setRes(result)
+        const response = await createMonitoringCheck(machine.id, recording)
+        setRes(response.result)
+        await refreshHistory(machine.id)
         setState('result')
       }
     } catch (error) {
@@ -342,6 +387,89 @@ const [state, setState] = useState('idle')
           : String(error.message || error),
       )
       setState('idle')
+    }
+  }
+
+  const migrateLegacyData = async () => {
+    if (!organizationId || !canCreate || migrationBusy || legacyMigrationDone) return
+    setMigrationBusy(true)
+    setMigrationMessage('')
+    try {
+      const legacy = await import('./store/db.js')
+      const localMachines = await legacy.listMachines()
+      if (!localMachines.length) {
+        localStorage.setItem('acoustiq_local_db_migrated_v1', 'true')
+        setLegacyMigrationDone(true)
+        setMigrationMessage('No previous device assets were found.')
+        return
+      }
+      const cloudResponse = await listAssets()
+      const cloudAssets = [...(cloudResponse.items || [])]
+      let importedAssets = 0
+      let importedChecks = 0
+
+      for (const localMachine of localMachines) {
+        let cloudAsset = cloudAssets.find((item) => item.metadata?.legacy_local_id === String(localMachine.id))
+        if (!cloudAsset) {
+          const metadata = {
+            demo: Boolean(localMachine.demo),
+            legacy_local_id: String(localMachine.id),
+            migrated_from_device: true,
+          }
+          if (localMachine.baseline) metadata.monitoring_baseline = localMachine.baseline
+          const created = await createAsset({
+            organization_id: organizationId,
+            name: localMachine.name || 'Imported equipment',
+            asset_type: localMachine.assetType || localMachine.type || 'motor',
+            metadata,
+          })
+          cloudAsset = created.item
+          cloudAssets.push(cloudAsset)
+          importedAssets += 1
+        }
+
+        const localChecks = await legacy.machineHistory(localMachine.id)
+        for (const check of localChecks) {
+          const health = Number(check.health) || 0
+          const label = check.label || 'anomaly'
+          const result = {
+            workflow: 'monitoring',
+            kind: 'check',
+            migrated_from_device: true,
+            ts: Number(check.ts) || Date.now(),
+            fused: {
+              health,
+              label,
+              confidence: Number(check.confidence) || 0,
+              band: health >= 80 ? 'green' : health >= 50 ? 'yellow' : 'red',
+            },
+            evidence: {
+              machine: localMachine.name || 'Imported equipment',
+              health,
+              label,
+              confidence: Number(check.confidence) || 0,
+              source: 'Previous device history',
+            },
+            report: { text: 'Imported from previous device history. The original audio recording and detailed acoustic evidence were not available for migration.' },
+          }
+          const response = await importLegacyMonitoringAssessment({
+            asset_id: cloudAsset.id,
+            legacy_id: `${localMachine.id}:${check.id ?? check.ts}`,
+            assessed_at: new Date(Number(check.ts) || Date.now()).toISOString(),
+            result,
+            evidence: result.evidence,
+          })
+          if (!response.duplicate) importedChecks += 1
+        }
+      }
+      await refresh()
+      localStorage.setItem('acoustiq_local_db_migrated_v1', 'true')
+      setLegacyMigrationDone(true)
+      setMigrationMessage(`Imported ${importedAssets} equipment profiles and ${importedChecks} monitoring history records. Original device data remains as a local backup.`)
+    } catch (error) {
+      setMigrationMessage(String(error.message || error))
+    } finally {
+      setMigrationBusy(false)
     }
   }
 
@@ -365,9 +493,11 @@ const [state, setState] = useState('idle')
     )
 
     if (!confirmed) return
+    const targetOrg = organizations.find((item) => item.id === target?.organizationId)
+    if (!['customer_admin', 'staff'].includes(targetOrg?.role)) { setErr('This membership is read-only.'); return }
 
     try {
-      await deleteMachine(id)
+      await updateAsset(id, { archived: true })
 
       if (mid === id) {
         setMid(null)
@@ -834,7 +964,7 @@ const [state, setState] = useState('idle')
                 <div>
                   <div className="ac-page-eyebrow">{t("EQUIPMENT RECORDS")}</div>
                   <h2>{t('Monitoring history')}</h2>
-                  <p>{t('Review recorded on-device acoustic monitoring results.')}</p>
+                  <p>{t('Review monitoring results stored in your organisation’s cloud workspace.')}</p>
                 </div>
               </section>
 
@@ -923,6 +1053,26 @@ const [state, setState] = useState('idle')
               <section className="card">
                 <div className="ac-section-heading">
                   <div>
+                    <div className="ac-page-eyebrow">ORGANISATION</div>
+                    <h3>Active organisation</h3>
+                  </div>
+                  <select value={organizationId} onChange={(event) => setOrganizationId(event.target.value)}>
+                    {organizations.map((org) => <option key={org.id} value={org.id}>{org.name} · {org.role}</option>)}
+                  </select>
+                </div>
+                {selectedOrganization?.role === 'viewer' && <p className="muted">Read-only access. You can view assets and history but cannot create or change equipment.</p>}
+                <div className="legacy-migration-panel">
+                  <div>
+                    <strong>Import previous device records</strong>
+                    <p className="muted">Move existing equipment profiles, saved baselines and summary history from this browser into your organisation’s cloud workspace. Original local records are kept as a backup.</p>
+                    {migrationMessage && <p role="status" className="muted">{migrationMessage}</p>}
+                  </div>
+                  <button className="btn ghost" onClick={migrateLegacyData} disabled={!organizationId || !canCreate || migrationBusy || legacyMigrationDone}>
+                    {migrationBusy ? 'Importing…' : legacyMigrationDone ? 'Device records imported' : 'Import device records'}
+                  </button>
+                </div>
+                <div className="ac-section-heading">
+                  <div>
                     <div className="ac-page-eyebrow">
                       {t('REGISTERED EQUIPMENT')}
                     </div>
@@ -979,6 +1129,7 @@ const [state, setState] = useState('idle')
                             className="btn ghost"
                             onClick={() => {
                               setMid(item.id)
+                              setOrganizationId(item.organizationId)
                               setState('idle')
                               setRes(null)
                               setErr(null)
@@ -992,7 +1143,7 @@ const [state, setState] = useState('idle')
                             className="asset-delete-button"
                             onClick={() => removeMachine(item.id)}
                           >
-                            Delete
+                            Archive
                           </button>
                         </div>
                       </article>
