@@ -21,7 +21,6 @@ if (isRecoveryCallback && window.location.pathname.replace(/\/+$/, '') !== '/res
 }
 
 const route = window.location.pathname.replace(/\/+$/, '') || '/';
-const isAdminRoute = route === '/admin';
 const isLoginRoute = route === '/' || route === '/login';
 const isInviteRoute = route === '/accept-invite';
 const isResetRoute = route === '/reset-password';
@@ -52,10 +51,10 @@ class AdminErrorBoundary extends Component {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {isAdminRoute || isLoginRoute || isInviteRoute || isResetRoute ? <AdminErrorBoundary>
+    <AdminErrorBoundary>
       <Suspense fallback={<div style={{background:'#080e14',color:'#fff',minHeight:'100vh',padding:'40px'}}>Loading ACOUSTIQ AI secure access...</div>}>
         {isLoginRoute ? <LoginRoute /> : isInviteRoute ? <InviteRoute /> : isResetRoute ? <ResetPasswordRoute /> : <AdminRoute />}
       </Suspense>
-    </AdminErrorBoundary> : <App />}
+    </AdminErrorBoundary>
   </StrictMode>
 );
