@@ -67,7 +67,13 @@ export const listAssessments = async (assetId, limit = 100) => {
   const query = assetId ? `?asset_id=${encodeURIComponent(assetId)}&limit=${limit}` : `?limit=${limit}`
   return request(`/api/assessments${query}`)
 }
-export const createAsset = async (payload) => ({ item: await cloudApi.createAsset(payload.organization_id, payload.name) })
+export const createAsset = async (payload) => {
+  const response = await request('/api/assets', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  return response
+}
 export const updateAsset = async (assetId, values) => request(`/api/assets/${assetId}`, {
   method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values),
 })
