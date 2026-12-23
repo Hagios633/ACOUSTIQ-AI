@@ -1,4 +1,4 @@
-﻿import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
 import AdminPortal from "./AdminPortal.jsx";
 import App from "../App.jsx";
@@ -88,6 +88,7 @@ function Login() {
         email: email.trim(), password
       });
       if (error) throw error;
+      window.location.replace("/admin");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -106,6 +107,10 @@ function Login() {
       <button disabled={busy}>{busy ? "Signing in..." : "Sign in securely"}</button>
     </form>
   </main>;
+}
+
+export function LoginPage() {
+  return <Login />;
 }
 
 export default function AdminGate() {
