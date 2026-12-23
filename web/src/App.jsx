@@ -302,7 +302,7 @@ function App({ user, onSignOut }) {
     setErr(null)
   }
 
-  const addMachine = async (name, demo = false) => {
+  const addMachine = async (name) => {
     if (!organizationId || !canCreate) {
       setErr(!organizationId ? 'No active organisation is linked to this account.' : 'This membership is read-only.')
       return
@@ -312,7 +312,7 @@ function App({ user, onSignOut }) {
         organization_id: organizationId,
         name: name || 'My machine',
         asset_type: 'motor',
-        metadata: { demo },
+        metadata: {},
       })
       const item = mapCloudAsset(response.item)
       await refresh()
@@ -393,7 +393,6 @@ function App({ user, onSignOut }) {
         let cloudAsset = cloudAssets.find((item) => item.metadata?.legacy_local_id === String(localMachine.id))
         if (!cloudAsset) {
           const metadata = {
-            demo: Boolean(localMachine.demo),
             legacy_local_id: String(localMachine.id),
             migrated_from_device: true,
           }
@@ -837,15 +836,8 @@ function App({ user, onSignOut }) {
                       {t('Add asset')}
                     </button>
                   </div>
-                  <button
-                    id="demo"
-                    className="btn ghost"
-                    onClick={() => addMachine('Table fan', true)}
-                  >
-                    Explore demo equipment
-                  </button>
                   <p className="muted small">
-                    Acoustic monitoring is processed locally on this device.
+                    Audio analysis and assessment records are processed securely in the hosted cloud workspace.
                   </p>
                 </section>
               )}
@@ -857,10 +849,7 @@ function App({ user, onSignOut }) {
                       <div className="ac-page-eyebrow">{t("ACOUSTIC MONITORING")}</div>
                       <h2>{machine.name}</h2>
                       <p>
-                        {machine.demo
-                          ? 'Demonstration equipment'
-                          : 'Live equipment monitoring'}
-                        {' · '}
+                        {'Live equipment monitoring · '}
                         {machine.baseline ? 'Baseline established' : 'Baseline required'}
                       </p>
                     </div>
@@ -905,22 +894,6 @@ function App({ user, onSignOut }) {
                                   : 'Start a recording to compare the current sound with the established baseline.'}
                         </p>
 
-                        {machine.demo && machine.baseline && state !== 'listening' && state !== 'analyzing' && (
-                          <div className="chips" role="radiogroup" aria-label={t("Demo condition")}>
-                            {DEMO.map((item) => (
-                              <button
-                                key={item.id}
-                                type="button"
-                                className={`chip ${demoCond === item.id ? 'sel' : ''}`}
-                                onClick={() => setDemoCond(item.id)}
-                                role="radio"
-                                aria-checked={demoCond === item.id}
-                              >
-                                {item.label}
-                              </button>
-                            ))}
-                          </div>
-                        )}
                       </div>
                     </section>
                   )}
@@ -1005,7 +978,6 @@ function App({ user, onSignOut }) {
                   <div key={item.id} className="mrow">
                     <span>
                       {item.name}
-                      {item.demo && <span className="tag">{t("demo")}</span>}
                     </span>
                     <span className="muted small">
                       {item.baseline
@@ -1035,14 +1007,6 @@ function App({ user, onSignOut }) {
                   </button>
                 </div>
 
-                {!machines.some((item) => item.demo) && (
-                  <button
-                    className="btn ghost"
-                    onClick={() => addMachine('Table fan', true)}
-                  >
-                    {t('Add demo equipment')}
-                  </button>
-                )}
               </section>
             </div>
           )}
@@ -1117,9 +1081,7 @@ function App({ user, onSignOut }) {
                           <strong>{item.name}</strong>
 
                           <span>
-                            {item.demo
-                              ? 'Demonstration equipment'
-                              : 'Registered equipment'}
+                            Registered equipment
                           </span>
 
                           <small>
@@ -1194,14 +1156,6 @@ function App({ user, onSignOut }) {
                   </button>
                 </div>
 
-                {!machines.some((item) => item.demo) && (
-                  <button
-                    className="btn ghost"
-                    onClick={() => addMachine('Table fan', true)}
-                  >
-                    {t('Add demo equipment')}
-                  </button>
-                )}
               </section>
             </div>
           )}
