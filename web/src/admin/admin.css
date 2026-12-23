@@ -72,3 +72,30 @@
   display: block;
   flex-shrink: 0;
 }
+
+.ac-admin-membership-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.ac-admin-resend-button {
+  background: #123b3a !important;
+  color: #69e5d0 !important;
+  border: 1px solid #23645c !important;
+  border-radius: 6px;
+  padding: 7px 10px !important;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ac-admin-resend-button:hover:not(:disabled) {
+  background: #18504b !important;
+}
+
+.ac-admin-resend-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

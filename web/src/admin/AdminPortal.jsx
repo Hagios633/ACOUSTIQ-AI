@@ -1,4 +1,4 @@
-﻿
+
 import React, { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
 
@@ -331,6 +331,23 @@ export default function AdminPortal({ user }) {
     }, "Invitation sent.");
   }
 
+  async function resendInvitation(row) {
+    await run(async () => {
+      const { data, error } = await supabase.functions.invoke(
+        "admin-invite-user",
+        {
+          body: {
+            action: "resend",
+            organization_id: row.organization_id,
+            user_id: row.user_id,
+          },
+        }
+      );
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+    }, "Registration link resent.");
+  }
   async function changeMembership(row, field, value) {
     const allowed = {
       role: ["customer_admin", "staff", "viewer"],
@@ -839,11 +856,23 @@ export default function AdminPortal({ user }) {
                     <option value="suspended">Suspended</option>
                   </select>,
 
-                  <IconButton
-                    key={`remove-${row.user_id}-${row.organization_id}`}
-                    label="Remove user from organisation"
-                    onClick={() => removeMembership(row)}
-                  />,
+                  <div className="ac-admin-membership-actions">
+                    {row.status === "invited" && (
+                      <button
+                        type="button"
+                        className="ac-admin-resend-button"
+                        disabled={busy}
+                        onClick={() => resendInvitation(row)}
+                      >
+                        Resend invitation
+                      </button>
+                    )}
+                    <IconButton
+                      key={`remove-${row.user_id}-${row.organization_id}`}
+                      label="Remove user from organisation"
+                      onClick={() => removeMembership(row)}
+                    />
+                  </div>,
                 ])}
               />
             </section>
