@@ -6,22 +6,35 @@ import './styles.css';
 
 const recoveryHash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
 const recoveryQuery = new URLSearchParams(window.location.search);
-const isRecoveryCallback = recoveryHash.get('type') === 'recovery' || recoveryQuery.get('type') === 'recovery' || recoveryQuery.has('code');
-if (isRecoveryCallback) sessionStorage.setItem('acoustiq_password_recovery_pending', '1');
-if (isRecoveryCallback && window.location.pathname.replace(/\/+$/, '') !== '/reset-password') {
-  const callbackUrl = `/reset-password${window.location.search}${window.location.hash}`;
+const isRecoveryCallback =
+  recoveryHash.get('type') === 'recovery' ||
+  recoveryQuery.get('type') === 'recovery' ||
+  recoveryQuery.get('flow') === 'recovery' ||
+  recoveryQuery.has('code');
+
+if (isRecoveryCallback) {
+  sessionStorage.setItem('acoustiq_password_recovery_pending', '1');
+}
+
+const callbackPath = window.location.pathname.replace(/\/+$/, '') || '/';
+if (isRecoveryCallback && !['/reset-password', '/accept-invite'].includes(callbackPath)) {
+  const callbackUrl = '/reset-password' + window.location.search + window.location.hash;
   window.history.replaceState(null, '', callbackUrl);
 }
+
 const route = window.location.pathname.replace(/\/+$/, '') || '/';
-const isAdminRoute = route === '/admin';
+const isLoginRoute = route === '/' || route === '/login';
 const isInviteRoute = route === '/accept-invite';
 const isResetRoute = route === '/reset-password';
-const isWorkspaceRoute = route === '/';
 
 const AdminRoute = lazy(async () => {
   const { default: AdminGate, AuthProvider } = await import('./admin/AdminGate.jsx');
   function ProtectedAdmin() { return <AuthProvider><AdminGate /></AuthProvider>; }
   return { default: ProtectedAdmin };
+});
+const LoginRoute = lazy(async () => {
+  const { LoginPage } = await import('./admin/AdminGate.jsx');
+  return { default: LoginPage };
 });
 const InviteRoute = lazy(() => import('./admin/AcceptInvite.jsx'));
 const ResetPasswordRoute = lazy(() => import('./admin/ResetPassword.jsx'));
@@ -40,10 +53,10 @@ class AdminErrorBoundary extends Component {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {isAdminRoute || isInviteRoute || isResetRoute || isWorkspaceRoute ? <AdminErrorBoundary>
+    <AdminErrorBoundary>
       <Suspense fallback={<div style={{background:'#080e14',color:'#fff',minHeight:'100vh',padding:'40px'}}>Loading ACOUSTIQ AI secure access...</div>}>
-        {isInviteRoute ? <InviteRoute /> : isResetRoute ? <ResetPasswordRoute /> : <AdminRoute />}
+        {isLoginRoute ? <LoginRoute /> : isInviteRoute ? <InviteRoute /> : isResetRoute ? <ResetPasswordRoute /> : <AdminRoute />}
       </Suspense>
-    </AdminErrorBoundary> : <App />}
+    </AdminErrorBoundary>
   </StrictMode>
 );
