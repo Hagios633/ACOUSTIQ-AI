@@ -205,7 +205,7 @@ function App({ user, onSignOut }) {
 
 // acoustiq-active-module-refresh-persistence
 useEffect(() => {
-    const validModules = ['dashboard', 'workflow', 'listen', 'prototype', 'history', 'assets']
+    const validModules = ['dashboard', 'workflow', 'listen', 'history', 'assets']
     const currentHash = window.location.hash.replace(/^#/, '')
     if (validModules.includes(tab) && currentHash !== tab) {
         const nextUrl = `${window.location.pathname}${window.location.search}#${tab}`
