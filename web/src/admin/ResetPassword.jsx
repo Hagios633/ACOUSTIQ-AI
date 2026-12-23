@@ -2,6 +2,28 @@ import React, { useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
 import "./admin.css";
 
+function readRecoveryCallbackError() {
+  const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  for (const [key, value] of hashParams.entries()) params.set(key, value);
+
+  const code = params.get("error_code") || "";
+  const description = params.get("error_description") || params.get("error") || "";
+  if (!code && !description) return "";
+
+  const normalized = `${code} ${description}`.toLowerCase();
+  if (normalized.includes("otp_expired") || normalized.includes("expired") || normalized.includes("invalid")) {
+    return "This password reset link is invalid or has expired. Request a new reset link below.";
+  }
+  return description
+    ? `The password reset link could not be verified: ${description.replaceAll("+", " ")}`
+    : "The password reset link could not be verified. Request a new one below.";
+}
+
+function clearRecoveryCallbackUrl() {
+  window.history.replaceState(null, "", "/reset-password");
+}
+
 export default function ResetPassword() {
   const [email, setEmail] = useState(() => new URLSearchParams(window.location.search).get("email") || "");
   const [password, setPassword] = useState("");
@@ -9,52 +31,80 @@ export default function ResetPassword() {
   const [sessionReady, setSessionReady] = useState(false);
   const [recoverySession, setRecoverySession] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => readRecoveryCallbackError());
   const [notice, setNotice] = useState("");
   const [complete, setComplete] = useState(false);
 
   useEffect(() => {
     let alive = true;
 
-    // Register first so the recovery event cannot be missed while the URL is parsed.
+    // Subscribe before reading the session so the recovery event is not missed.
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!alive) return;
-      if (event === "PASSWORD_RECOVERY") setRecoverySession(Boolean(session));
+      if (event === "PASSWORD_RECOVERY" && session) {
+        sessionStorage.setItem("acoustiq_password_recovery_pending", "1");
+        setRecoverySession(true);
+        setError("");
+      }
     });
 
     async function checkSession() {
-      const recoveryPending = sessionStorage.getItem("acoustiq_password_recovery_pending") === "1";
+      const search = new URLSearchParams(window.location.search);
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const recoveryPending =
+        sessionStorage.getItem("acoustiq_password_recovery_pending") === "1" ||
+        search.get("flow") === "recovery" ||
+        search.get("type") === "recovery" ||
+        hash.get("type") === "recovery" ||
+        search.has("code");
 
-      // Supabase may still be exchanging the recovery callback in the URL for a
-      // session when this page mounts. Do not clear the recovery marker on the
-      // first empty getSession() result; wait for that exchange to finish.
       let session = null;
       let sessionError = null;
+
+      // A PKCE callback may still be exchanging its one-time code for a session.
       for (let attempt = 0; attempt < 20; attempt += 1) {
         const result = await supabase.auth.getSession();
         session = result.data?.session || null;
         sessionError = result.error || null;
-        if (session || !recoveryPending) break;
+        if (session || sessionError || !recoveryPending) break;
         await new Promise(resolve => window.setTimeout(resolve, 250));
         if (!alive) return;
       }
 
       if (!alive) return;
-      if (sessionError) setError(sessionError.message);
+
       if (session && recoveryPending) {
         setRecoverySession(true);
+        setError("");
+        // The code/tokens have been consumed into the persisted session.
+        // Remove them from the address bar but retain the recovery marker
+        // until the password update succeeds.
+        clearRecoveryCallbackUrl();
       } else if (recoveryPending) {
-        // The callback did not establish a session after the exchange window.
-        // Clear only now, so a later ordinary sign-in cannot be mistaken for
-        // a password-recovery session.
         sessionStorage.removeItem("acoustiq_password_recovery_pending");
+        setError(
+          readRecoveryCallbackError() ||
+          sessionError?.message ||
+          "The password reset link could not be verified. It may have expired or already been used. Request a new reset link below."
+        );
+        clearRecoveryCallbackUrl();
+      } else if (!error && sessionError) {
+        setError(sessionError.message);
       }
+
       setSessionReady(true);
     }
 
-    checkSession();
+    checkSession().catch(e => {
+      if (!alive) return;
+      setError(e.message || "Unable to verify the password reset link.");
+      setSessionReady(true);
+    });
 
-    return () => { alive = false; listener.subscription.unsubscribe(); };
+    return () => {
+      alive = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   async function sendReset(event) {
@@ -62,13 +112,17 @@ export default function ResetPassword() {
     setBusy(true);
     setError("");
     setNotice("");
+
     try {
       const target = email.trim();
       if (!target) throw new Error("Enter the email address associated with your account.");
+
+      const redirectTo = `${window.location.origin}/reset-password?flow=recovery`;
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(target, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo,
       });
       if (resetError) throw resetError;
+
       setNotice("If an account exists for that email address, a password reset link has been sent. Check your inbox and spam folder.");
     } catch (e) {
       setError(e.message || "Unable to send the reset link.");
@@ -81,6 +135,7 @@ export default function ResetPassword() {
     event.preventDefault();
     setError("");
     setNotice("");
+
     if (password.length < 8) return setError("Use at least 8 characters for your new password.");
     if (password !== confirmPassword) return setError("The passwords do not match.");
 
@@ -88,9 +143,11 @@ export default function ResetPassword() {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
+
       sessionStorage.removeItem("acoustiq_password_recovery_pending");
+      clearRecoveryCallbackUrl();
       setComplete(true);
-      setNotice("Your password has been updated successfully.");
+      setNotice("Your password has been updated successfully. Sign in using your new password.");
     } catch (e) {
       setError(e.message || "Unable to update the password. Request a new reset link.");
     } finally {
@@ -115,7 +172,7 @@ export default function ResetPassword() {
       </> : complete ? <>
         <h1>Password updated</h1>
         {notice && <p className="ac-admin-notice">{notice}</p>}
-        <a className="ac-admin-auth-link" href="/admin">Continue to sign in</a>
+        <a className="ac-admin-auth-link" href="/login">Return to sign in</a>
       </> : <>
         <h1>Reset your password</h1>
         <p>Enter your account email address and we will send you a secure reset link.</p>
@@ -126,7 +183,7 @@ export default function ResetPassword() {
           <button disabled={busy}>{busy ? "Sending link..." : "Send password reset link"}</button>
         </form>
       </>}
-      {!complete && <a className="ac-admin-auth-link" href="/admin">Back to sign in</a>}
+      {!complete && <a className="ac-admin-auth-link" href="/login">Back to sign in</a>}
     </section>
   </main>;
 }
