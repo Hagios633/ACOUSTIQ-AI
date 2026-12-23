@@ -1,0 +1,160 @@
+from __future__ import annotations
+import asyncio, io, os, re
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import quote
+from uuid import UUID
+import httpx
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile as StarletteUploadFile
+
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+SUPABASE_PUBLISHABLE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
+MAX_UPLOAD_BYTES = 100 * 1024 * 1024
+ALLOWED_EXTENSIONS = {".wav", ".m4a", ".mp3", ".flac", ".ogg"}
+READ_ROLES = {"customer_admin", "staff", "viewer"}
+WRITE_ROLES = {"customer_admin", "staff"}
+ENGINE_VERSION = "motor-assessment-v1.1-cloud"
+if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
+    raise RuntimeError("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be configured.")
+
+# Reuse the validated DSP implementation and its tracked frozen reference files unchanged.
+from tools import prototype_api as engine  # noqa: E402
+
+app = FastAPI(title="ACOUSTIQ AI Cloud API", version="1.0.0")
+origins = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "https://acoustiq-ai.vercel.app,http://localhost:5173,http://127.0.0.1:5173").split(",") if x.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["Authorization", "Content-Type", "apikey"])
+
+async def sb_request(method: str, path: str, token: str, **kwargs):
+    headers = {"apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": f"Bearer {token}"}
+    headers.update(kwargs.pop("headers", {}))
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(90.0, connect=15.0)) as client:
+            response = await client.request(method, f"{SUPABASE_URL}{path}", headers=headers, **kwargs)
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail="The secure data service timed out.") from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=503, detail="The secure data service is unavailable.") from exc
+    if response.status_code >= 400:
+        status = response.status_code
+        mapped = status if status in (400, 401, 403, 404, 409, 413) else (503 if status == 429 or status >= 500 else 502)
+        raise HTTPException(status_code=mapped, detail="The secure data service rejected the request.")
+    if response.status_code == 204 or not response.content:
+        return None
+    return response.json()
+
+async def current_user(authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Sign in to continue.")
+    token = authorization.split(" ", 1)[1].strip()
+    if not token: raise HTTPException(status_code=401, detail="Sign in to continue.")
+    user = await sb_request("GET", "/auth/v1/user", token)
+    if not isinstance(user, dict) or not user.get("id"):
+        raise HTTPException(status_code=401, detail="Your session is invalid. Sign in again.")
+    return {"id": user["id"], "token": token}
+
+async def active_memberships(user):
+    rows = await sb_request("GET", "/rest/v1/organization_memberships", user["token"], params={
+        "select": "organization_id,role,status", "user_id": f"eq.{user['id']}", "status": "eq.active"})
+    return [r for r in (rows or []) if r.get("organization_id") and r.get("role") in READ_ROLES]
+
+async def require_asset_access(user, asset_id: str, *, write: bool = False):
+    for membership in await active_memberships(user):
+        if membership.get('role') not in (WRITE_ROLES if write else READ_ROLES): continue
+        org_id = membership['organization_id']
+        orgs = await sb_request('GET', '/rest/v1/organizations', user['token'], params={'select':'id,status','id':f'eq.{org_id}','status':'eq.active','limit':'1'})
+        if not orgs: continue
+        assets = await sb_request('GET', '/rest/v1/assets', user['token'], params={'select':'id,organization_id,name','id':f'eq.{asset_id}','organization_id':f'eq.{org_id}','limit':'1'})
+        if assets: return org_id, assets[0]
+    if write: raise HTTPException(status_code=403, detail='An active customer administrator or staff membership is required to submit an assessment.')
+    raise HTTPException(status_code=403, detail='No access to this active equipment asset.')
+
+def safe_filename(value: str) -> str:
+    return re.sub(r'[^A-Za-z0-9._-]+', '_', Path(value or 'recording').name).strip('._')[:120] or 'recording.wav'
+
+
+def validate_audio(content: bytes, filename: str, content_type: str | None) -> str:
+    suffix = Path(filename).suffix.lower()
+    allowed_mimes = {
+        ".wav": {"audio/wav", "audio/x-wav", "audio/wave", "application/octet-stream"},
+        ".m4a": {"audio/mp4", "audio/x-m4a", "video/mp4", "application/octet-stream"},
+        ".mp3": {"audio/mpeg", "audio/mp3", "application/octet-stream"},
+        ".flac": {"audio/flac", "audio/x-flac", "application/octet-stream"},
+        ".ogg": {"audio/ogg", "application/ogg", "application/octet-stream"},
+    }
+    mime = (content_type or "application/octet-stream").split(";", 1)[0].strip().lower()
+    if mime not in allowed_mimes[suffix]:
+        raise HTTPException(status_code=415, detail="The media type does not match the file extension.")
+    valid = {
+        ".wav": content.startswith((b"RIFF", b"RF64")) and content[8:12] == b"WAVE",
+        ".m4a": len(content) >= 12 and content[4:8] == b"ftyp",
+        ".mp3": content.startswith(b"ID3") or (len(content) >= 2 and content[0] == 255 and content[1] & 224 == 224),
+        ".flac": content.startswith(b"fLaC"),
+        ".ogg": content.startswith(b"OggS"),
+    }[suffix]
+    if not valid:
+        raise HTTPException(status_code=415, detail="The uploaded file is not valid audio for its extension.")
+    return mime
+
+@app.get('/api/health')
+async def health():
+    return {'status':'ready','service':'ACOUSTIQ AI Cloud API','engine':ENGINE_VERSION,'motor_signature_baseline':'frozen V1.1','temporal_threshold':engine.TEMPORAL_THRESHOLD,'healthy_signature_reference':engine.MAX_HEALTHY_SCORE,'healthy_temporal_reference':engine.MAX_HEALTHY_OCCUPANCY}
+
+@app.post('/api/assessments')
+async def create_assessment(asset_id: UUID = Form(...), file: UploadFile = File(...), user=Depends(current_user)):
+    asset_id = str(asset_id)
+    filename = safe_filename(file.filename or 'recording.wav')
+    if Path(filename).suffix.lower() not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=400, detail='Supported formats: WAV, M4A, MP3, FLAC and OGG.')
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if not content: raise HTTPException(status_code=400, detail='The uploaded recording is empty.')
+    if len(content) > MAX_UPLOAD_BYTES: raise HTTPException(status_code=413, detail='Maximum recording size is 100 MB.')
+    content_type = validate_audio(content, filename, file.content_type)
+    org_id, asset = await require_asset_access(user, asset_id, write=True)
+    created = await sb_request('POST','/rest/v1/assessments',user['token'],json={'organization_id':org_id,'asset_id':asset_id,'recorded_by':user['id'],'engine_version':ENGINE_VERSION,'result':{},'evidence':{},'processing_status':'pending'},headers={'Prefer':'return=representation'})
+    if not created: raise HTTPException(status_code=502, detail='Could not create assessment record.')
+    assessment_id = created[0]['id']
+    storage_path = f'{org_id}/{assessment_id}/{filename}'
+    encoded = '/'.join(quote(part,safe='') for part in storage_path.split('/'))
+    storage_uploaded = False
+    metadata_saved = False
+    try:
+        await sb_request('POST',f'/storage/v1/object/acoustiq-audio/{encoded}',user['token'],content=content,headers={'Content-Type':content_type,'x-upsert':'false'})
+        storage_uploaded = True
+        await sb_request('PATCH',f'/rest/v1/assessments?id=eq.{assessment_id}',user['token'],json={'audio_storage_path':storage_path,'audio_file_name':filename,'audio_content_type':content_type,'audio_size_bytes':len(content),'processing_status':'uploaded'})
+        metadata_saved = True
+        await sb_request('PATCH',f'/rest/v1/assessments?id=eq.{assessment_id}',user['token'],json={'processing_status':'processing','processing_started_at':datetime.now(timezone.utc).isoformat(),'processing_error':None})
+        upload = StarletteUploadFile(file=io.BytesIO(content),filename=filename,headers={'content-type':content_type})
+        result = await run_in_threadpool(lambda: asyncio.run(engine.analyze_upload(upload)))
+        await sb_request('PATCH',f'/rest/v1/assessments?id=eq.{assessment_id}',user['token'],json={'result':result,'evidence':{'motor_signature':result.get('motor_signature',{}),'temporal_analysis':result.get('temporal_analysis',{}),'evidence_agreement':result.get('evidence_agreement')},'duration_seconds':result.get('recording_duration_seconds'),'processing_status':'completed','processing_error':None,'processing_completed_at':datetime.now(timezone.utc).isoformat()})
+        return {'assessment_id':assessment_id,'organization_id':org_id,'asset':asset,'processing_status':'completed','result':result}
+    except Exception as exc:
+        try: await sb_request('PATCH',f'/rest/v1/assessments?id=eq.{assessment_id}',user['token'],json={'processing_status':'failed','processing_error':'Audio processing failed.','processing_completed_at':datetime.now(timezone.utc).isoformat()})
+        except Exception: pass
+        if storage_uploaded and not metadata_saved:
+            try:
+                await sb_request('DELETE',f'/storage/v1/object/acoustiq-audio/{encoded}',user['token'])
+            except Exception:
+                pass
+        if isinstance(exc,HTTPException): raise exc
+        raise HTTPException(status_code=422,detail='The recording could not be processed.') from exc
+
+@app.get('/api/assessments')
+async def assessment_history(asset_id: UUID | None = Query(default=None), limit: int = Query(default=50,ge=1,le=100), user=Depends(current_user)):
+    memberships = await active_memberships(user)
+    membership_org_ids = [m['organization_id'] for m in memberships]
+    if not membership_org_ids: return {'items':[]}
+    active_orgs = await sb_request('GET','/rest/v1/organizations',user['token'],params={
+        'select':'id','id':f"in.({','.join(membership_org_ids)})",'status':'eq.active'})
+    org_ids = [row['id'] for row in (active_orgs or [])]
+    if not org_ids: return {'items':[]}
+    params = {'select':'id,organization_id,asset_id,recorded_by,assessed_at,engine_version,result,evidence,audio_file_name,duration_seconds,processing_status,processing_error','organization_id':f"in.({','.join(org_ids)})",'order':'assessed_at.desc','limit':str(limit)}
+    if asset_id:
+        asset_id = str(asset_id)
+        await require_asset_access(user,asset_id)
+        params['asset_id'] = f'eq.{asset_id}'
+    rows = await sb_request('GET','/rest/v1/assessments',user['token'],params=params)
+    return {'items':rows or []}
