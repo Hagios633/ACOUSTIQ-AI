@@ -128,6 +128,13 @@ export default function AdminPortal({ user }) {
   const [selectedOrg, setSelectedOrg] = useState("");
 
   const [imageKey, setImageKey] = useState("overview-hero");
+  const overviewImageKeys = [
+    ["overview-hero", "Overview hero image"],
+    ["overview-motor", "Motor monitoring image"],
+    ["overview-roller", "Roller machine image"],
+    ["overview-rotating", "Rotating equipment image"],
+    ["overview-bearing", "Bearing assembly image"],
+  ];
   const [imageAlt, setImageAlt] = useState(
     "ACOUSTIQ AI industrial dashboard"
   );
@@ -1004,22 +1011,25 @@ export default function AdminPortal({ user }) {
         {tab === "images" && (
           <>
             <section className="ac-admin-panel">
-              <h2>Shared dashboard images</h2>
+              <h2>Overview dashboard pictures</h2>
+              <p>Select any Overview picture below, then upload its replacement. Only the Platform Owner can manage these shared images.</p>
 
               <form
                 className="ac-admin-form-grid"
                 onSubmit={e => e.preventDefault()}
               >
                 <label>
-                  Image key
-                  <input
+                  Overview picture to replace
+                  <select
                     value={imageKey}
-                    onChange={e =>
-                      setImageKey(
-                        e.target.value.replace(/[^a-zA-Z0-9_-]/g, "")
-                      )
-                    }
-                  />
+                    onChange={e => setImageKey(e.target.value)}
+                  >
+                    {overviewImageKeys.map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
                 </label>
 
                 <label>
