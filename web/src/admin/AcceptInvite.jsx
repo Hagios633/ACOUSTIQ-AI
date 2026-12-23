@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
 import "./admin.css";
+import PasswordField from "./PasswordField.jsx";
 
 export default function AcceptInvite() {
   const [session, setSession] = useState(null);
@@ -69,8 +70,8 @@ export default function AcceptInvite() {
       {complete ? <p>Email verified and organisation access activated. Opening your workspace...</p>
         : session?.user ? <>
           <p>Invitation for <strong>{session.user.email}</strong></p>
-          <label>Create password<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} /></label>
-          <label>Confirm password<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>
+          <label>Create password<PasswordField autoComplete="new-password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} /></label>
+          <label>Confirm password<PasswordField autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>
           {error && <p className="ac-admin-error">{error}</p>}
           <button disabled={busy}>{busy ? "Activating account..." : "Set password and continue"}</button>
         </> : <>
