@@ -16,7 +16,8 @@ if (isRecoveryCallback) {
   sessionStorage.setItem('acoustiq_password_recovery_pending', '1');
 }
 
-if (isRecoveryCallback && window.location.pathname.replace(/\/+$/, '') !== '/reset-password') {
+const callbackPath = window.location.pathname.replace(/\/+$/, '') || '/';
+if (isRecoveryCallback && !['/reset-password', '/accept-invite'].includes(callbackPath)) {
   const callbackUrl = '/reset-password' + window.location.search + window.location.hash;
   window.history.replaceState(null, '', callbackUrl);
 }
