@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
 import "./admin.css";
+import PasswordField from "./PasswordField.jsx";
 
 function readRecoveryCallbackError() {
   const params = new URLSearchParams(window.location.search);
@@ -164,8 +165,8 @@ export default function ResetPassword() {
       {recoverySession && !complete ? <>
         <h1>Set a new password</h1>
         <form className="ac-admin-auth-form" onSubmit={savePassword}>
-          <label>New password<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} /></label>
-          <label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>
+          <label>New password<PasswordField autoComplete="new-password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} /></label>
+          <label>Confirm new password<PasswordField autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>
           {error && <p className="ac-admin-error">{error}</p>}
           <button disabled={busy}>{busy ? "Updating password..." : "Update password"}</button>
         </form>
