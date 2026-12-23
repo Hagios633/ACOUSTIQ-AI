@@ -23,13 +23,32 @@ export default function ResetPassword() {
     });
 
     async function checkSession() {
-      const { data, error: sessionError } = await supabase.auth.getSession();
+      const recoveryPending = sessionStorage.getItem("acoustiq_password_recovery_pending") === "1";
+
+      // Supabase may still be exchanging the recovery callback in the URL for a
+      // session when this page mounts. Do not clear the recovery marker on the
+      // first empty getSession() result; wait for that exchange to finish.
+      let session = null;
+      let sessionError = null;
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        const result = await supabase.auth.getSession();
+        session = result.data?.session || null;
+        sessionError = result.error || null;
+        if (session || !recoveryPending) break;
+        await new Promise(resolve => window.setTimeout(resolve, 250));
+        if (!alive) return;
+      }
+
       if (!alive) return;
       if (sessionError) setError(sessionError.message);
-      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      const recoveryPending = sessionStorage.getItem("acoustiq_password_recovery_pending") === "1";
-      setRecoverySession(Boolean(data.session && recoveryPending));
-      if (!data.session) sessionStorage.removeItem("acoustiq_password_recovery_pending");
+      if (session && recoveryPending) {
+        setRecoverySession(true);
+      } else if (recoveryPending) {
+        // The callback did not establish a session after the exchange window.
+        // Clear only now, so a later ordinary sign-in cannot be mistaken for
+        // a password-recovery session.
+        sessionStorage.removeItem("acoustiq_password_recovery_pending");
+      }
       setSessionReady(true);
     }
 
