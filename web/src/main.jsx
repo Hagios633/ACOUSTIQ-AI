@@ -5,7 +5,7 @@ import './crypto-compat.js';
 import './styles.css';
 
 const recoveryHash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-const isRecoveryCallback = recoveryHash.get('type') === 'recovery';
+const isRecoveryCallback = recoveryHash.get('type') === 'recovery' || (window.location.pathname === '/' && new URLSearchParams(window.location.search).has('code'));
 if (isRecoveryCallback) sessionStorage.setItem('acoustiq_password_recovery_pending', '1');
 if (isRecoveryCallback && window.location.pathname.replace(/\\/+$/, '') !== '/reset-password') {
   const callbackUrl = `/reset-password${window.location.search}${window.location.hash}`;
