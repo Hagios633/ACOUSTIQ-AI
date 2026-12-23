@@ -13,7 +13,7 @@ async function request(path, options = {}) {
   return payload
 }
 
-function encodeFloatWav(samples, sampleRate = 16000) {
+export function encodeFloatWav(samples, sampleRate = 16000) {
   const audio = samples instanceof Float32Array ? samples : new Float32Array(samples)
   const buffer = new ArrayBuffer(44 + audio.length * 4)
   const view = new DataView(buffer)
