@@ -171,7 +171,11 @@ export default function AdminGate() {
   if (loading) return <div className="ac-admin-loading">Loading secure workspace...</div>;
   if (!user) return <Login />;
   if (role === "platform_owner") return <AdminPortal user={user} />;
-  if (role === "customer") return <App />;
+  if (role === "customer") return <App user={user} onSignOut={async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+    window.location.replace("/login");
+  }} />;
 
   return <main className="ac-admin-login-wrap">
     <section className="ac-admin-login">
