@@ -15,12 +15,12 @@ if (isRecoveryCallback) {
   sessionStorage.setItem('acoustiq_password_recovery_pending', '1');
 }
 
-if (isRecoveryCallback && window.location.pathname.replace(/\\/+$/, '') !== '/reset-password') {
-  const callbackUrl = `/reset-password${window.location.search}${window.location.hash}`;
+if (isRecoveryCallback && window.location.pathname.replace(/\/+$/, '') !== '/reset-password') {
+  const callbackUrl = \`/reset-password\${window.location.search}\${window.location.hash}\`;
   window.history.replaceState(null, '', callbackUrl);
 }
 
-const route = window.location.pathname.replace(/\\/+$/, '') || '/';
+const route = window.location.pathname.replace(/\/+$/, '') || '/';
 const isAdminRoute = route === '/admin';
 const isInviteRoute = route === '/accept-invite';
 const isResetRoute = route === '/reset-password';
