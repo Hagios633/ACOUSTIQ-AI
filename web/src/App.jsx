@@ -3,26 +3,16 @@ import Waterfall from './components/Waterfall.jsx'
 import HealthDial, { bandColor } from './components/HealthDial.jsx'
 import SpectrumPlot from './components/SpectrumPlot.jsx'
 import History from './components/History.jsx'
-import { listenFile, listenMic } from './audio/capture.js'
-import { encodeWav } from './audio/wav.js'
+import { listenMic } from './audio/capture.js'
+import { encodeFloatWav } from './cloudApi.js'
 import { createAsset, createMonitoringBaseline, createMonitoringCheck, listAssets, listAssessments, listOrganizations, importLegacyMonitoringAssessment, updateAsset } from './cloudApi.js'
 import { llmReport } from './dsp/report.js'
-import PrototypePanel from './PrototypePanel.jsx'
 import IndustrialDashboard from './IndustrialDashboard.jsx'
 import { translate } from './i18n.js'
 
 
 import { installDOMLocalization } from './dom-localization.js'
 const SECONDS = 10
-
-const DEMO = [
-  { id: 'healthy', label: 'Normal' },
-  { id: 'imbalance', label: 'Coin on a blade' },
-  { id: 'looseness', label: 'Loose screw' },
-  { id: 'blocked', label: 'Airflow blocked' },
-  { id: 'bearing', label: 'Worn bearing' },
-  { id: 'misalignment', label: 'Bent shaft' },
-]
 
 function mapCloudAsset(asset) {
   const metadata = asset.metadata || {}
@@ -33,7 +23,6 @@ function mapCloudAsset(asset) {
     assetType: asset.asset_type,
     siteName: asset.site_name,
     created: Date.parse(asset.created_at) || Date.now(),
-    demo: Boolean(metadata.demo),
     baseline: metadata.monitoring_baseline || null,
   }
 }
@@ -66,7 +55,6 @@ const NAVIGATION = [
   { id: 'dashboard', label: 'Overview', icon: 'dashboard', group: 'WORKSPACE' },
   { id: 'workflow', label: 'Monitoring Workflow', icon: 'workflow', group: 'MONITORING' },
   { id: 'listen', label: 'Acoustic Monitor', icon: 'audio', group: 'MONITORING' },
-  { id: 'prototype', label: 'Motor Intelligence', icon: 'motor', group: 'INTELLIGENCE' },
   { id: 'history', label: 'Assessment History', icon: 'history', group: 'RECORDS' },
   { id: 'assets', label: 'Asset Register', icon: 'assets', group: 'RECORDS' },
 ]
@@ -239,7 +227,7 @@ function App() {
   const [organizationId, setOrganizationId] = useState('')
   const [tab, setTab] = useState(() => {
     const moduleFromUrl = window.location.hash.replace(/^#/, '')
-    const validModules = ['dashboard', 'workflow', 'listen', 'prototype', 'history', 'assets']
+    const validModules = ['dashboard', 'workflow', 'listen', 'history', 'assets']
     return validModules.includes(moduleFromUrl) ? moduleFromUrl : 'dashboard'
   })
 
@@ -260,7 +248,6 @@ function App() {
   const [progress, setProgress] = useState(0)
   const [analyser, setAnalyser] = useState(null)
   const [res, setRes] = useState(null)
-  const [demoCond, setDemoCond] = useState('healthy')
   const [checks, setChecks] = useState([])
   const [err, setErr] = useState(null)
   const [newName, setNewName] = useState('')
@@ -353,13 +340,7 @@ function App() {
     const isBaseline = !machine.baseline
 
     try {
-      const source = machine.demo
-        ? await listenFile(
-            `${import.meta.env.BASE_URL}demo/${isBaseline ? 'baseline' : demoCond}.wav`,
-            SECONDS,
-            setProgress,
-          )
-        : await listenMic(SECONDS, setProgress)
+      const source = await listenMic(SECONDS, setProgress)
 
       session.current = source
       setAnalyser(source.analyser)
@@ -368,7 +349,7 @@ function App() {
       setState('analyzing')
 
       const filename = `${machine.name.replace(/[^a-zA-Z0-9_-]+/g, '-')}-${Date.now()}.wav`
-      const recording = new File([encodeWav(audio, 16000)], filename, { type: 'audio/wav' })
+      const recording = new File([encodeFloatWav(audio, 16000)], filename, { type: 'audio/wav' })
       if (isBaseline) {
         await createMonitoringBaseline(machine.id, recording)
         await refresh()
@@ -524,7 +505,6 @@ function App() {
     dashboard: 'Operations Overview',
     workflow: 'Monitoring Workflow',
     listen: 'Acoustic Monitor',
-    prototype: 'Motor Intelligence',
     history: 'Assessment History',
     assets: 'Asset Register',
   }[tab]
@@ -552,8 +532,8 @@ function App() {
           <div className="ac-platform-status">
             <span className="ac-status-indicator" />
             <div>
-              <strong>{t("Local platform")}</strong>
-              <small>{t("Processing environment")}</small>
+              <strong>{t("Cloud platform")}</strong>
+              <small>{t("Hosted audio processing")}</small>
             </div>
           </div>
           <div className="ac-developer-credit">
@@ -573,7 +553,7 @@ function App() {
           <div className="ac-topbar-actions">
             <div className="ac-platform-chip">
               <span className="ac-status-indicator" />
-              {t('Local processing')}
+              {t('Cloud processing')}
             </div>
             <label className="ac-language-control">
               <span>{t('Settings')}</span>
@@ -597,7 +577,7 @@ function App() {
                 >
                   {machines.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.name}{item.demo ? ' (demo rig)' : ''}
+                      {item.name}
                     </option>
                   ))}
                 </select>
@@ -955,8 +935,6 @@ function App() {
               )}
             </div>
           )}
-
-          {tab === 'prototype' && <PrototypePanel language={language} />}
 
           {tab === 'history' && (
             <div className="ac-page">
