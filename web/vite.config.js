@@ -9,7 +9,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Stetho', short_name: 'Stetho',
+        name: 'ACOUSTIQ AI', short_name: 'ACOUSTIQ',
         description: 'Cloud-hosted acoustic condition monitoring for industrial equipment.',
         start_url: '/', scope: '/', display: 'standalone',
         theme_color: '#070b10', background_color: '#070b10',
