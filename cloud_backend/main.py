@@ -177,15 +177,15 @@ async def create_assessment(asset_id: UUID = Form(...), file: UploadFile = File(
     try:
         await sb_request('POST',f'/storage/v1/object/acoustiq-audio/{encoded}',user['token'],content=content,headers={'Content-Type':content_type,'x-upsert':'false'})
         storage_uploaded = True
-        await sb_request('PATCH',f'/rest/v1/assessments?id=eq.{assessment_id}',user['token'],json={'audio_storage_path':storage_path,'audio_file_name':filename,'audio_content_type':content_type,'audio_size_bytes':len(content),'processing_status':'uploaded'})
+        await sb_request('POST','/rest/v1/rpc/acoustiq_update_assessment',user['token'],json={'p_assessment_id':assessment_id,'p_values':{'audio_storage_path':storage_path,'audio_file_name':filename,'audio_content_type':content_type,'audio_size_bytes':len(content),'processing_status':'uploaded'}})
         metadata_saved = True
-        await sb_request('PATCH',f'/rest/v1/assessments?id=eq.{assessment_id}',user['token'],json={'processing_status':'processing','processing_started_at':datetime.now(timezone.utc).isoformat(),'processing_error':None})
+        await sb_request('POST','/rest/v1/rpc/acoustiq_update_assessment',user['token'],json={'p_assessment_id':assessment_id,'p_values':{'processing_status':'processing','processing_started_at':datetime.now(timezone.utc).isoformat(),'processing_error':None}})
         upload = StarletteUploadFile(file=io.BytesIO(content),filename=filename,headers={'content-type':content_type})
         result = await run_in_threadpool(lambda: asyncio.run(engine.analyze_upload(upload)))
-        await sb_request('PATCH',f'/rest/v1/assessments?id=eq.{assessment_id}',user['token'],json={'result':result,'evidence':{'motor_signature':result.get('motor_signature',{}),'temporal_analysis':result.get('temporal_analysis',{}),'evidence_agreement':result.get('evidence_agreement')},'duration_seconds':result.get('recording_duration_seconds'),'processing_status':'completed','processing_error':None,'processing_completed_at':datetime.now(timezone.utc).isoformat()})
+        await sb_request('POST','/rest/v1/rpc/acoustiq_update_assessment',user['token'],json={'p_assessment_id':assessment_id,'p_values':{'result':result,'evidence':{'motor_signature':result.get('motor_signature',{}),'temporal_analysis':result.get('temporal_analysis',{}),'evidence_agreement':result.get('evidence_agreement')},'duration_seconds':result.get('recording_duration_seconds'),'processing_status':'completed','processing_error':None,'processing_completed_at':datetime.now(timezone.utc).isoformat()}})
         return {'assessment_id':assessment_id,'organization_id':org_id,'asset':asset,'processing_status':'completed','result':result}
     except Exception as exc:
-        try: await sb_request('PATCH',f'/rest/v1/assessments?id=eq.{assessment_id}',user['token'],json={'processing_status':'failed','processing_error':'Audio processing failed.','processing_completed_at':datetime.now(timezone.utc).isoformat()})
+        try: await sb_request('POST','/rest/v1/rpc/acoustiq_update_assessment',user['token'],json={'p_assessment_id':assessment_id,'p_values':{'processing_status':'failed','processing_error':'Audio processing failed.','processing_completed_at':datetime.now(timezone.utc).isoformat()}})
         except Exception: pass
         if storage_uploaded and not metadata_saved:
             try:
@@ -230,11 +230,10 @@ async def _begin_audio_assessment(user, org_id, asset_id, filename, content_type
         await sb_request("POST",f"/storage/v1/object/acoustiq-audio/{encoded}",user["token"],
             content=content,headers={"Content-Type":content_type,"x-upsert":"false"})
         uploaded = True
-        await sb_request("PATCH",f"/rest/v1/assessments?id=eq.{assessment_id}",user["token"],
-            json={"audio_storage_path":storage_path,"audio_file_name":filename,
-                  "audio_content_type":content_type,"audio_size_bytes":len(content),
-                  "processing_status":"processing","processing_started_at":utc_now(),
-                  "processing_error":None})
+        await sb_request("POST","/rest/v1/rpc/acoustiq_update_assessment",user["token"],
+            json={"p_assessment_id":assessment_id,"p_values":{"audio_storage_path":storage_path,
+                  "audio_file_name":filename,"audio_content_type":content_type,"audio_size_bytes":len(content),
+                  "processing_status":"processing","processing_started_at":utc_now(),"processing_error":None}})
     except Exception:
         await _fail_audio_assessment(user,assessment_id)
         if uploaded:
@@ -244,16 +243,15 @@ async def _begin_audio_assessment(user, org_id, asset_id, filename, content_type
     return assessment_id, storage_path
 
 async def _finish_audio_assessment(user, assessment_id, result, evidence, duration):
-    await sb_request("PATCH",f"/rest/v1/assessments?id=eq.{assessment_id}",user["token"],
-        json={"result":result,"evidence":evidence,"duration_seconds":duration,
-              "processing_status":"completed","processing_error":None,
-              "processing_completed_at":utc_now()})
+    await sb_request("POST","/rest/v1/rpc/acoustiq_update_assessment",user["token"],
+        json={"p_assessment_id":assessment_id,"p_values":{"result":result,"evidence":evidence,"duration_seconds":duration,
+              "processing_status":"completed","processing_error":None,"processing_completed_at":utc_now()}})
 
 async def _fail_audio_assessment(user, assessment_id):
     try:
-        await sb_request("PATCH",f"/rest/v1/assessments?id=eq.{assessment_id}",user["token"],
-            json={"processing_status":"failed","processing_error":"Audio processing failed.",
-                  "processing_completed_at":utc_now()})
+        await sb_request("POST","/rest/v1/rpc/acoustiq_update_assessment",user["token"],
+            json={"p_assessment_id":assessment_id,"p_values":{"processing_status":"failed","processing_error":"Audio processing failed.",
+                  "processing_completed_at":utc_now()}})
     except Exception:
         pass
 
@@ -281,7 +279,7 @@ async def create_monitoring_baseline(
         metadata = dict(asset.get("metadata") or {})
         metadata["monitoring_baseline"] = baseline
         metadata["monitoring_baseline_assessment_id"] = assessment_id
-        await sb_request("PATCH",f"/rest/v1/assets?id=eq.{asset_id}",user["token"],json={"metadata":metadata})
+        await sb_request("POST","/rest/v1/rpc/acoustiq_set_monitoring_baseline",user["token"],json={"p_asset_id":asset_id,"p_baseline":baseline,"p_assessment_id":assessment_id})
         stored_result = {"workflow":"monitoring","kind":"baseline","baseline_summary":{
             "ts":baseline["ts"],"ae":baseline["ae"],"measures":baseline["measures"],
             "quality":baseline["quality"]}}
