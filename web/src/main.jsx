@@ -4,7 +4,7 @@ import App from './App.jsx';
 import './crypto-compat.js';
 import './styles.css';
 
-const route = window.location.pathname.replace(/\\/+$/, '') || '/';
+const route = window.location.pathname.replace(/\/+$/, '') || '/';
 const isAdminRoute = route === '/admin';
 const isInviteRoute = route === '/accept-invite';
 const isResetRoute = route === '/reset-password';
