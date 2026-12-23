@@ -122,6 +122,8 @@ def safe_filename(value: str) -> str:
 
 def validate_audio(content: bytes, filename: str, content_type: str | None) -> str:
     suffix = Path(filename).suffix.lower()
+    if suffix not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=415, detail="Supported formats: WAV, M4A, MP3, FLAC and OGG.")
     allowed_mimes = {
         ".wav": {"audio/wav", "audio/x-wav", "audio/wave", "application/octet-stream"},
         ".m4a": {"audio/mp4", "audio/x-m4a", "video/mp4", "application/octet-stream"},
