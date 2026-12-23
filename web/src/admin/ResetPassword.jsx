@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { supabase } from "./supabase.js";
+import { createClient } from "@supabase/supabase-js";
+const supabase = createClient("https://susuqhoznhpgognynubp.supabase.co","sb_publishable_tpp5mmtElePCZxeUt0coiw_ut-U3sfE",{auth:{storageKey:"acoustiq-recovery-v2",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"implicit"}});
 import "./admin.css";
 import PasswordField from "./PasswordField.jsx";
 
@@ -29,6 +30,7 @@ export default function ResetPassword() {
   const [email, setEmail] = useState(() => new URLSearchParams(window.location.search).get("email") || "");
   const [password, setPassword] = useState("");
   const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoveryUserId, setRecoveryUserId] = useState(null);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [sessionReady, setSessionReady] = useState(false);
   const [recoverySession, setRecoverySession] = useState(false);
@@ -40,64 +42,41 @@ export default function ResetPassword() {
   useEffect(() => {
     let alive = true;
 
-    // Subscribe before reading the session so the recovery event is not missed.
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!alive) return;
-      if (event === "PASSWORD_RECOVERY" && session) {
-        sessionStorage.setItem("acoustiq_password_recovery_pending", "1");
-        setRecoverySession(true);
-        setError("");
-      }
-    });
-
+    const { data: listener } = supabase.auth.onAuthStateChange(() => {});
     async function checkSession() {
       const search = new URLSearchParams(window.location.search);
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      const recoveryPending =
-        sessionStorage.getItem("acoustiq_password_recovery_pending") === "1" ||
-        search.get("flow") === "recovery" ||
-        search.get("type") === "recovery" ||
-        hash.get("type") === "recovery" ||
-        search.has("code");
-
-      let session = null;
-      let sessionError = null;
-
-      // A PKCE callback may still be exchanging its one-time code for a session.
-      for (let attempt = 0; attempt < 20; attempt += 1) {
-        const result = await supabase.auth.getSession();
-        session = result.data?.session || null;
-        sessionError = result.error || null;
-        if (session || sessionError || !recoveryPending) break;
-        await new Promise(resolve => window.setTimeout(resolve, 250));
-        if (!alive) return;
+      const callbackError = readRecoveryCallbackError();
+      const callback = hash.get("type") === "recovery" || search.get("type") === "recovery" || search.has("code") || search.has("token_hash");
+      if (callbackError) throw new Error(callbackError);
+      if (callback) {
+        sessionStorage.removeItem("acoustiq_verified_recovery_v2");
+        let result;
+        if (hash.get("type") === "recovery" && hash.get("access_token") && hash.get("refresh_token")) {
+          result = await supabase.auth.setSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token")});
+        } else if (search.get("type") === "recovery" && search.get("token_hash")) {
+          result = await supabase.auth.verifyOtp({token_hash:search.get("token_hash"),type:"recovery"});
+        } else if (search.has("code")) {
+          result = await supabase.auth.exchangeCodeForSession(search.get("code"));
+        } else { throw new Error("Incomplete recovery link. Request a new one."); }
+        if (result.error) throw result.error;
+        const user = result.data?.user || result.data?.session?.user;
+        if (!user?.id || !user.email) throw new Error("Recovery account missing.");
+        sessionStorage.setItem("acoustiq_verified_recovery_v2",user.id);
+        clearRecoveryCallbackUrl();
       }
-
-      if (!alive) return;
-
-      const expectedEmail = sessionStorage.getItem("acoustiq_recovery_email");
-      const actualEmail = session?.user?.email?.trim().toLowerCase();
-      if (session && recoveryPending && expectedEmail && actualEmail === expectedEmail) {
-        setRecoveryEmail(actualEmail);
+      const id = sessionStorage.getItem("acoustiq_verified_recovery_v2");
+      if (id) {
+        const {data,error} = await supabase.auth.getUser();
+        if (error) throw error;
+        if (!data.user?.email || data.user.id !== id) throw new Error("Recovery account mismatch. No password changed. Request a new link.");
+        if (!alive) return;
+        setRecoveryUserId(data.user.id);
+        setRecoveryEmail(data.user.email.trim().toLowerCase());
         setRecoverySession(true);
         setError("");
-        // The code/tokens have been consumed into the persisted session.
-        // Remove them from the address bar but retain the recovery marker
-        // until the password update succeeds.
-        clearRecoveryCallbackUrl();
-      } else if (recoveryPending) {
-        sessionStorage.removeItem("acoustiq_password_recovery_pending");
-        setError(
-          (session ? "The recovery account could not be matched. Request a new link for the correct email in this browser." : readRecoveryCallbackError()) ||
-          sessionError?.message ||
-          "The password reset link could not be verified. It may have expired or already been used. Request a new reset link below."
-        );
-        clearRecoveryCallbackUrl();
-      } else if (!error && sessionError) {
-        setError(sessionError.message);
-      }
-
-      setSessionReady(true);
+      } else if (search.get("flow") === "recovery") throw new Error("Invalid or incomplete link. Request a new one.");
+      if (alive) setSessionReady(true);
     }
 
     checkSession().catch(e => {
@@ -123,7 +102,7 @@ export default function ResetPassword() {
       if (!target) throw new Error("Enter the email address associated with your account.");
 
       const expected = target.toLowerCase();
-      sessionStorage.setItem("acoustiq_recovery_email", expected);
+      sessionStorage.removeItem("acoustiq_verified_recovery_v2");
       sessionStorage.removeItem("acoustiq_password_recovery_pending");
       const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
       if (signOutError) throw signOutError;
@@ -151,17 +130,16 @@ export default function ResetPassword() {
 
     setBusy(true);
     try {
-      const expected = sessionStorage.getItem("acoustiq_recovery_email");
+      const expected = recoveryUserId;
       const { data: verified, error: verifyError } = await supabase.auth.getUser();
       if (verifyError) throw verifyError;
-      if (!expected || verified.user?.email?.trim().toLowerCase() !== expected) {
+      if (!expected || verified.user?.id !== expected || verified.user?.email?.trim().toLowerCase() !== recoveryEmail) {
         throw new Error("Account mismatch. No password was changed. Request a new reset link for the correct email.");
       }
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
 
-      sessionStorage.removeItem("acoustiq_password_recovery_pending");
-      sessionStorage.removeItem("acoustiq_recovery_email");
+      sessionStorage.removeItem("acoustiq_verified_recovery_v2");
       await supabase.auth.signOut({ scope: "local" });
       clearRecoveryCallbackUrl();
       setComplete(true);
