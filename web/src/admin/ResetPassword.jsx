@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 const supabase = createClient("https://susuqhoznhpgognynubp.supabase.co","sb_publishable_tpp5mmtElePCZxeUt0coiw_ut-U3sfE",{auth:{storageKey:"acoustiq-recovery-v2",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"implicit"}});
 import "./admin.css";
 import PasswordField from "./PasswordField.jsx";
+let recoveryExchange = null;
 
 function readRecoveryCallbackError() {
   const params = new URLSearchParams(window.location.search);
@@ -41,54 +42,67 @@ export default function ResetPassword() {
 
   useEffect(() => {
     let alive = true;
-
-    const { data: listener } = supabase.auth.onAuthStateChange(() => {});
     async function checkSession() {
       const search = new URLSearchParams(window.location.search);
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const callbackError = readRecoveryCallbackError();
       const callback = hash.get("type") === "recovery" || search.get("type") === "recovery" || search.has("code") || search.has("token_hash");
       if (callbackError) throw new Error(callbackError);
+      let account;
       if (callback) {
-        sessionStorage.removeItem("acoustiq_verified_recovery_v2");
-        let result;
-        if (hash.get("type") === "recovery" && hash.get("access_token") && hash.get("refresh_token")) {
-          result = await supabase.auth.setSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token")});
-        } else if (search.get("type") === "recovery" && search.get("token_hash")) {
-          result = await supabase.auth.verifyOtp({token_hash:search.get("token_hash"),type:"recovery"});
-        } else if (search.has("code")) {
-          result = await supabase.auth.exchangeCodeForSession(search.get("code"));
-        } else { throw new Error("Incomplete recovery link. Request a new one."); }
-        if (result.error) throw result.error;
-        const user = result.data?.user || result.data?.session?.user;
-        if (!user?.id || !user.email) throw new Error("Recovery account missing.");
-        sessionStorage.setItem("acoustiq_verified_recovery_v2",user.id);
-        clearRecoveryCallbackUrl();
+        const key = window.location.href;
+        if (!recoveryExchange || recoveryExchange.key !== key) {
+          const promise = (async () => {
+            sessionStorage.removeItem("acoustiq_verified_recovery_v3");
+            let result;
+            if (hash.get("type") === "recovery" && hash.get("access_token") && hash.get("refresh_token")) {
+              result = await supabase.auth.setSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token")});
+            } else if (search.get("type") === "recovery" && search.get("token_hash")) {
+              result = await supabase.auth.verifyOtp({token_hash:search.get("token_hash"),type:"recovery"});
+            } else if (search.has("code")) {
+              result = await supabase.auth.exchangeCodeForSession(search.get("code"));
+            } else throw new Error("Incomplete recovery link. Request a new one.");
+            if (result.error) throw result.error;
+            const {data,error} = await supabase.auth.getUser();
+            if (error) throw error;
+            if (!data.user?.id || !data.user?.email) throw new Error("Recovery account missing.");
+            const account = {id:data.user.id,email:data.user.email.trim().toLowerCase()};
+            sessionStorage.setItem("acoustiq_verified_recovery_v3",JSON.stringify(account));
+            clearRecoveryCallbackUrl();
+            return account;
+          })();
+          recoveryExchange = {key,promise};
+        }
+        account = await recoveryExchange.promise;
+      } else {
+        const saved = sessionStorage.getItem("acoustiq_verified_recovery_v3");
+        if (saved) account = JSON.parse(saved);
+        else if (search.get("flow") === "recovery") throw new Error("Invalid or incomplete link. Request a new one.");
       }
-      const id = sessionStorage.getItem("acoustiq_verified_recovery_v2");
-      if (id) {
+      if (account) {
         const {data,error} = await supabase.auth.getUser();
         if (error) throw error;
-        if (!data.user?.email || data.user.id !== id) throw new Error("Recovery account mismatch. No password changed. Request a new link.");
+        if (data.user?.id !== account.id || data.user?.email?.trim().toLowerCase() !== account.email) {
+          sessionStorage.removeItem("acoustiq_verified_recovery_v3");
+          throw new Error("Recovery session expired. Request a new reset link.");
+        }
         if (!alive) return;
-        setRecoveryUserId(data.user.id);
-        setRecoveryEmail(data.user.email.trim().toLowerCase());
+        setRecoveryUserId(account.id);
+        setRecoveryEmail(account.email);
         setRecoverySession(true);
         setError("");
-      } else if (search.get("flow") === "recovery") throw new Error("Invalid or incomplete link. Request a new one.");
+      }
       if (alive) setSessionReady(true);
     }
-
     checkSession().catch(e => {
       if (!alive) return;
+      setRecoverySession(false);
+      setRecoveryUserId(null);
+      setRecoveryEmail("");
       setError(e.message || "Unable to verify the password reset link.");
       setSessionReady(true);
     });
-
-    return () => {
-      alive = false;
-      listener.subscription.unsubscribe();
-    };
+    return () => { alive = false; };
   }, []);
 
   async function sendReset(event) {
@@ -101,8 +115,9 @@ export default function ResetPassword() {
       const target = email.trim();
       if (!target) throw new Error("Enter the email address associated with your account.");
 
-      const expected = target.toLowerCase();
-      sessionStorage.removeItem("acoustiq_verified_recovery_v2");
+      
+      sessionStorage.removeItem("acoustiq_verified_recovery_v3");
+      recoveryExchange = null;
       sessionStorage.removeItem("acoustiq_password_recovery_pending");
       const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
       if (signOutError) throw signOutError;
@@ -157,7 +172,7 @@ export default function ResetPassword() {
     <section className="ac-admin-login">
       <div className="ac-admin-brand">ACOUSTIQ <span>AI</span></div>
       <p className="ac-admin-eyebrow">SECURE ACCOUNT RECOVERY</p>
-      {recoverySession && !complete ? <>
+      {recoverySession && recoveryUserId && recoveryEmail && !complete ? <>
         <h1>Set a new password</h1>
         <p>Account: <strong>{recoveryEmail}</strong></p>
         <form className="ac-admin-auth-form" onSubmit={savePassword}>
