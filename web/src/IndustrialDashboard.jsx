@@ -1,4 +1,5 @@
 import React, { useMemo, useEffect} from 'react'
+import { supabase } from './admin/supabase.js'
 
 function formatDate(value) {
   if (!value) return '—'
@@ -83,170 +84,44 @@ export default function IndustrialDashboard({
     ? getCondition(latest.health)
     : { label: 'No assessment', status: 'neutral' }
 
-    // ACOUSTIQ_OVERVIEW_IMAGE_MANAGER_V1
+  // Shared dashboard images are managed centrally by Platform Owners in Admin Portal.
+  // Customer workspaces only read the shared image manifest; no local upload controls.
   useEffect(() => {
-    const selector = '.ops-hero-visual img, .ops-visual-gallery .ops-gallery-card img';
-    const databaseName = 'acoustiq-overview-images';
-    const storeName = 'imageOverrides';
-    let disposed = false;
-    let observer;
-    const objectUrls = new Map();
-    const cleanups = [];
+    let active = true;
+    const imageKeys = {
+      hero: "overview-hero",
+      motor: "overview-motor",
+      roller: "overview-roller",
+      rotating: "overview-rotating",
+      bearing: "overview-bearing",
+    };
 
-    const openDatabase = () => new Promise((resolve, reject) => {
-      const request = window.indexedDB.open(databaseName, 1);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains(storeName)) db.createObjectStore(storeName);
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error('Could not open image storage.'));
-    });
+    async function applySharedImages() {
+      const { data, error } = await supabase
+        .from("shared_dashboard_assets")
+        .select("asset_key, storage_path")
+        .in("asset_key", Object.values(imageKeys));
 
-    const readImage = async (db, key) => new Promise((resolve, reject) => {
-      const request = db.transaction(storeName, 'readonly').objectStore(storeName).get(key);
-      request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => reject(request.error);
-    });
-
-    const writeImage = async (db, key, blob) => new Promise((resolve, reject) => {
-      const tx = db.transaction(storeName, 'readwrite');
-      tx.objectStore(storeName).put(blob, key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error || new Error('Image could not be saved.'));
-      tx.onabort = () => reject(tx.error || new Error('Image save was cancelled.'));
-    });
-
-    const removeImage = async (db, key) => new Promise((resolve, reject) => {
-      const tx = db.transaction(storeName, 'readwrite');
-      tx.objectStore(storeName).delete(key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error || new Error('Saved image could not be removed.'));
-    });
-
-    const setDisplayedImage = (img, key, blob) => {
-      const oldUrl = objectUrls.get(key);
-      if (oldUrl) URL.revokeObjectURL(oldUrl);
-      if (!blob) {
-        objectUrls.delete(key);
-        img.src = img.dataset.acoustiqOriginalSrc;
+      if (error) {
+        console.error("ACOUSTIQ shared Overview images:", error);
         return;
       }
-      const url = URL.createObjectURL(blob);
-      objectUrls.set(key, url);
-      img.src = url;
-    };
+      if (!active) return;
 
-    const prepareImage = async (img, key, db) => {
-      if (!img.dataset.acoustiqOriginalSrc) img.dataset.acoustiqOriginalSrc = img.getAttribute('src') || img.src;
-      img.dataset.acoustiqImageKey = key;
-      const saved = await readImage(db, key);
-      if (!disposed && saved) setDisplayedImage(img, key, saved);
-      if (img.dataset.acoustiqImageReady === '1') return;
-      img.dataset.acoustiqImageReady = '1';
-
-      const parent = img.parentElement;
-      if (!parent) return;
-      if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
-
-      const controls = document.createElement('div');
-      controls.className = 'ac-overview-image-controls';
-      controls.setAttribute('aria-label', 'Image controls');
-
-      const change = document.createElement('button');
-      change.type = 'button';
-      change.className = 'ac-overview-image-change';
-      change.textContent = 'Change image';
-      change.setAttribute('aria-label', 'Change this Overview image');
-
-      const restore = document.createElement('button');
-      restore.type = 'button';
-      restore.className = 'ac-overview-image-restore';
-      restore.textContent = 'Restore';
-      restore.setAttribute('aria-label', 'Restore original Overview image');
-
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/png,image/jpeg,image/webp,image/gif';
-      input.hidden = true;
-      controls.append(change, restore);
-      parent.append(controls, input);
-
-      const chooseFile = () => input.click();
-      const imageClick = (event) => {
-        if (event.target.closest('.ac-overview-image-controls')) return;
-        chooseFile();
-      };
-      const changeClick = (event) => { event.stopPropagation(); chooseFile(); };
-      const restoreClick = async (event) => {
-        event.stopPropagation();
-        if (!window.confirm('Restore the original image in this position?')) return;
-        try {
-          await removeImage(db, key);
-          setDisplayedImage(img, key, null);
-        } catch (error) {
-          window.alert(error.message || 'Could not restore the original image.');
+      const assets = new Map((data || []).map((item) => [item.asset_key, item.storage_path]));
+      Object.entries(imageKeys).forEach(([key, assetKey]) => {
+        const image = document.querySelector(`[data-acoustiq-image-key="${key}"]`);
+        const path = assets.get(assetKey);
+        if (image && path) {
+          image.src = supabase.storage
+            .from("acoustiq-shared-assets")
+            .getPublicUrl(path).data.publicUrl;
         }
-      };
-      const fileChange = async () => {
-        const file = input.files && input.files[0];
-        if (!file) return;
-        if (!file.type.startsWith('image/')) {
-          window.alert('Choose a valid image file.'); input.value = ''; return;
-        }
-        if (file.size > 10 * 1024 * 1024) {
-          window.alert('Please choose an image smaller than 10 MB.'); input.value = ''; return;
-        }
-        try {
-          await writeImage(db, key, file);
-          setDisplayedImage(img, key, file);
-        } catch (error) {
-          window.alert(error.message || 'Image could not be saved in this browser.');
-        } finally {
-          input.value = '';
-        }
-      };
-
-      img.addEventListener('click', imageClick);
-      change.addEventListener('click', changeClick);
-      restore.addEventListener('click', restoreClick);
-      input.addEventListener('change', fileChange);
-      cleanups.push(() => {
-        img.removeEventListener('click', imageClick);
-        change.removeEventListener('click', changeClick);
-        restore.removeEventListener('click', restoreClick);
-        input.removeEventListener('change', fileChange);
-        controls.remove(); input.remove();
       });
-    };
+    }
 
-    let db;
-    const scan = async () => {
-      if (disposed) return;
-      try {
-        if (!db) db = await openDatabase();
-        const hero = document.querySelector('.ops-hero-visual img');
-        if (hero) await prepareImage(hero, 'hero', db);
-        const gallery = [...document.querySelectorAll('.ops-visual-gallery .ops-gallery-card img')];
-        for (let i = 0; i < gallery.length; i += 1) {
-          await prepareImage(gallery[i], `gallery-${i}`, db);
-        }
-      } catch (error) {
-        console.error('ACOUSTIQ Overview image manager:', error);
-      }
-    };
-
-    scan();
-    observer = new MutationObserver(() => scan());
-    observer.observe(document.querySelector('.ops-dashboard') || document.body, { childList: true, subtree: true });
-
-    return () => {
-      disposed = true;
-      if (observer) observer.disconnect();
-      cleanups.forEach((cleanup) => cleanup());
-      objectUrls.forEach((url) => URL.revokeObjectURL(url));
-      if (db) db.close();
-    };
+    applySharedImages();
+    return () => { active = false; };
   }, []);
 
 return (
@@ -267,6 +142,7 @@ return (
         <section className="ops-hero-visual" aria-label="Industrial motor monitoring">
           <img
             src="/images/acoustiq-overview/motor-monitoring-primary.png"
+            data-acoustiq-image-key="hero"
             alt={t("Industrial electric motor for acoustic condition monitoring")}
             fetchPriority="high"
           />
@@ -463,6 +339,7 @@ return (
           <article className="ops-gallery-card">
             <img
               src="/images/acoustiq-overview/motor-monitoring-primary.png"
+              data-acoustiq-image-key="motor"
               alt="Industrial electric motor"
               loading="lazy"
             />
@@ -475,6 +352,7 @@ return (
           <article className="ops-gallery-card">
             <img
               src="/images/acoustiq-overview/roller.jpg"
+              data-acoustiq-image-key="roller"
               alt="Opened industrial roller machine with exposed rollers"
               loading="lazy"
             />
@@ -487,6 +365,7 @@ return (
           <article className="ops-gallery-card">
             <img
               src="/images/acoustiq-overview/motor2.jpg"
+              data-acoustiq-image-key="rotating"
               alt="Industrial electric motor machinery"
               loading="lazy"
             />
@@ -498,6 +377,7 @@ return (
           <article className="ops-gallery-card">
             <img
               src="/images/acoustiq-overview/bearing-monitoring-primary.png"
+              data-acoustiq-image-key="bearing"
               alt="Precision industrial bearing assembly"
               loading="lazy"
             />
