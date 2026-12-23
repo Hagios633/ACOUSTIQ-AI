@@ -60,3 +60,25 @@ export const cloudApi = {
     return request('/api/monitoring/check', { method: 'POST', body })
   },
 }
+
+export const listOrganizations = async () => ({ items: await cloudApi.organizations() })
+export const listAssets = async () => ({ items: await cloudApi.assets() })
+export const listAssessments = async (assetId, limit = 100) => {
+  const query = assetId ? `?asset_id=${encodeURIComponent(assetId)}&limit=${limit}` : `?limit=${limit}`
+  return request(`/api/assessments${query}`)
+}
+export const createAsset = async (payload) => ({ item: await cloudApi.createAsset(payload.organization_id, payload.name) })
+export const updateAsset = async (assetId, values) => request(`/api/assets/${assetId}`, {
+  method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values),
+})
+export const createMonitoringBaseline = async (assetId, file) => {
+  const body = new FormData(); body.append('asset_id', assetId); body.append('file', file)
+  return request('/api/monitoring/baseline', { method: 'POST', body })
+}
+export const createMonitoringCheck = async (assetId, file) => {
+  const body = new FormData(); body.append('asset_id', assetId); body.append('file', file)
+  return request('/api/monitoring/check', { method: 'POST', body })
+}
+export const importLegacyMonitoringAssessment = async (payload) => request('/api/assessments/import', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+})
