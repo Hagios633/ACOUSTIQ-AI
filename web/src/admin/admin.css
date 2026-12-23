@@ -99,3 +99,13 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+
+.ac-admin-auth-link{color:#42e0c5;text-align:center;text-decoration:none;font-size:13px;font-weight:600}
+.ac-admin-auth-link:hover{text-decoration:underline;color:#8ff3df}
+.ac-admin-auth-form{display:grid;gap:15px}
+.ac-admin-auth-form label{display:grid;gap:6px;color:#b9c6ce;font-size:13px}
+.ac-admin-auth-form input{width:100%;box-sizing:border-box;background:#09121a;color:#e7eef4;border:1px solid #30434f;border-radius:6px;padding:12px}
+.ac-admin-auth-form button{width:100%;background:#16bfa8;border:0;border-radius:6px;color:#041512;padding:10px 14px;font-weight:700;cursor:pointer}
+.ac-admin-auth-form button:hover{background:#42e0c5}
+.ac-admin-auth-form button:disabled{opacity:.6;cursor:wait}
