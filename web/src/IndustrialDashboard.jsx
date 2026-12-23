@@ -415,9 +415,7 @@ return (
                   <div className="ops-asset-info">
                     <strong>{machine.name}</strong>
                     <small>
-                      {machine.demo
-                        ? t('Demonstration equipment')
-                        : t('Registered equipment')}
+                      {t('Registered equipment')}
                     </small>
                   </div>
 
