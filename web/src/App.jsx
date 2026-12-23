@@ -3,27 +3,17 @@ import Waterfall from './components/Waterfall.jsx'
 import HealthDial, { bandColor } from './components/HealthDial.jsx'
 import SpectrumPlot from './components/SpectrumPlot.jsx'
 import History from './components/History.jsx'
-import { listenFile, listenMic } from './audio/capture.js'
+import { listenMic } from './audio/capture.js'
 import { makeBaseline, runCheck } from './pipeline.js'
 import { addCheck, deleteMachine, listMachines, machineHistory, saveMachine } from './store/db.js'
 import { llmReport } from './dsp/report.js'
 import { loadModel } from './ml/ae.js'
-import PrototypePanel from './PrototypePanel.jsx'
 import IndustrialDashboard from './IndustrialDashboard.jsx'
 import { translate } from './i18n.js'
 
 
 import { installDOMLocalization } from './dom-localization.js'
 const SECONDS = 10
-
-const DEMO = [
-  { id: 'healthy', label: 'Normal' },
-  { id: 'imbalance', label: 'Coin on a blade' },
-  { id: 'looseness', label: 'Loose screw' },
-  { id: 'blocked', label: 'Airflow blocked' },
-  { id: 'bearing', label: 'Worn bearing' },
-  { id: 'misalignment', label: 'Bent shaft' },
-]
 
 const VERDICT = {
   healthy: 'Healthy',
@@ -39,7 +29,6 @@ const NAVIGATION = [
   { id: 'dashboard', label: 'Overview', icon: 'dashboard', group: 'WORKSPACE' },
   { id: 'workflow', label: 'Monitoring Workflow', icon: 'workflow', group: 'MONITORING' },
   { id: 'listen', label: 'Acoustic Monitor', icon: 'audio', group: 'MONITORING' },
-  { id: 'prototype', label: 'Motor Intelligence', icon: 'motor', group: 'INTELLIGENCE' },
   { id: 'history', label: 'Assessment History', icon: 'history', group: 'RECORDS' },
   { id: 'assets', label: 'Asset Register', icon: 'assets', group: 'RECORDS' },
 ]
@@ -210,13 +199,13 @@ function App({ user, onSignOut }) {
   const [mid, setMid] = useState(null)
   const [tab, setTab] = useState(() => {
     const moduleFromUrl = window.location.hash.replace(/^#/, '')
-    const validModules = ['dashboard', 'workflow', 'listen', 'prototype', 'history', 'assets']
+    const validModules = ['dashboard', 'workflow', 'listen', 'history', 'assets']
     return validModules.includes(moduleFromUrl) ? moduleFromUrl : 'dashboard'
 })
 
 // acoustiq-active-module-refresh-persistence
 useEffect(() => {
-    const validModules = ['dashboard', 'workflow', 'listen', 'prototype', 'history', 'assets']
+    const validModules = ['dashboard', 'workflow', 'listen', 'history', 'assets']
     const currentHash = window.location.hash.replace(/^#/, '')
     if (validModules.includes(tab) && currentHash !== tab) {
         const nextUrl = `${window.location.pathname}${window.location.search}#${tab}`
@@ -232,7 +221,6 @@ const [state, setState] = useState('idle')
   const [progress, setProgress] = useState(0)
   const [analyser, setAnalyser] = useState(null)
   const [res, setRes] = useState(null)
-  const [demoCond, setDemoCond] = useState('healthy')
   const [checks, setChecks] = useState([])
   const [err, setErr] = useState(null)
   const [newName, setNewName] = useState('')
@@ -269,11 +257,10 @@ const [state, setState] = useState('idle')
     setErr(null)
   }
 
-  const addMachine = async (name, demo = false) => {
+  const addMachine = async (name) => {
     const item = {
       id: crypto.randomUUID(),
       name: name || 'My machine',
-      demo,
       created: Date.now(),
       baseline: null,
     }
@@ -298,13 +285,7 @@ const [state, setState] = useState('idle')
     const isBaseline = !machine.baseline
 
     try {
-      const source = machine.demo
-        ? await listenFile(
-            `${import.meta.env.BASE_URL}demo/${isBaseline ? 'baseline' : demoCond}.wav`,
-            SECONDS,
-            setProgress,
-          )
-        : await listenMic(SECONDS, setProgress)
+      const source = await listenMic(SECONDS, setProgress)
 
       session.current = source
       setAnalyser(source.analyser)
@@ -328,7 +309,6 @@ const [state, setState] = useState('idle')
           health: result.fused.health,
           label: result.fused.label,
           confidence: result.fused.confidence,
-          demo: machine.demo ? demoCond : null,
         })
 
         setRes(result)
@@ -394,7 +374,6 @@ const [state, setState] = useState('idle')
     dashboard: 'Operations Overview',
     workflow: 'Monitoring Workflow',
     listen: 'Acoustic Monitor',
-    prototype: 'Motor Intelligence',
     history: 'Assessment History',
     assets: 'Asset Register',
   }[tab]
@@ -419,13 +398,6 @@ const [state, setState] = useState('idle')
         <Navigation tab={tab} onNavigate={navigate} t={t} />
 
         <div className="ac-sidebar-bottom">
-          <div className="ac-platform-status">
-            <span className="ac-status-indicator" />
-            <div>
-              <strong>{t("Local platform")}</strong>
-              <small>{t("Processing environment")}</small>
-            </div>
-          </div>
           <div className="ac-developer-credit">
             <span>ENGINEERED SOFTWARE</span>
             <strong>Developed by Davitech</strong>
@@ -486,7 +458,7 @@ const [state, setState] = useState('idle')
                 >
                   {machines.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.name}{item.demo ? ' (demo rig)' : ''}
+                      {item.name}
                     </option>
                   ))}
                 </select>
@@ -608,7 +580,7 @@ const [state, setState] = useState('idle')
                           <h3>{t("Run Assessment")}</h3>
 
 
-                          <p>{t("Capture a new recording using Acoustic Monitor. Use Motor Intelligence to examine motor acoustic characteristics and review available assessment evidence. Treat findings as engineering support, not a substitute for physical inspection.")}</p>
+                          <p>{t("Capture a new recording using Acoustic Monitor and review the resulting assessment evidence. Treat findings as engineering support, not a substitute for physical inspection.")}</p>
 
 
                           <div className="workflow-actions">
@@ -616,8 +588,6 @@ const [state, setState] = useState('idle')
 
                             <button type="button" className="workflow-action" onClick={() => navigate('listen')}>{t("Record Sound")} <span aria-hidden="true">→</span></button>
 
-
-                            <button type="button" className="workflow-action secondary" onClick={() => navigate('prototype')}>{t("Motor Intelligence")} <span aria-hidden="true">→</span></button>
 
 
                           </div>
@@ -709,16 +679,6 @@ const [state, setState] = useState('idle')
                       {t('Add asset')}
                     </button>
                   </div>
-                  <button
-                    id="demo"
-                    className="btn ghost"
-                    onClick={() => addMachine('Table fan', true)}
-                  >
-                    Explore demo equipment
-                  </button>
-                  <p className="muted small">
-                    Acoustic monitoring is processed locally on this device.
-                  </p>
                 </section>
               )}
 
@@ -729,9 +689,7 @@ const [state, setState] = useState('idle')
                       <div className="ac-page-eyebrow">{t("ACOUSTIC MONITORING")}</div>
                       <h2>{machine.name}</h2>
                       <p>
-                        {machine.demo
-                          ? 'Demonstration equipment'
-                          : 'Live equipment monitoring'}
+                        Live equipment monitoring
                         {' · '}
                         {machine.baseline ? 'Baseline established' : 'Baseline required'}
                       </p>
@@ -777,22 +735,6 @@ const [state, setState] = useState('idle')
                                   : 'Start a recording to compare the current sound with the established baseline.'}
                         </p>
 
-                        {machine.demo && machine.baseline && state !== 'listening' && state !== 'analyzing' && (
-                          <div className="chips" role="radiogroup" aria-label={t("Demo condition")}>
-                            {DEMO.map((item) => (
-                              <button
-                                key={item.id}
-                                type="button"
-                                className={`chip ${demoCond === item.id ? 'sel' : ''}`}
-                                onClick={() => setDemoCond(item.id)}
-                                role="radio"
-                                aria-checked={demoCond === item.id}
-                              >
-                                {item.label}
-                              </button>
-                            ))}
-                          </div>
-                        )}
                       </div>
                     </section>
                   )}
@@ -812,9 +754,8 @@ const [state, setState] = useState('idle')
                         </p>
                         <p className="muted small">
                           {llm?.source ?? res.report.source}
-                          {' · '}Analyzed in {Math.round(res.timing.totalMs)} ms on this device
                           {llm?.error && (
-                            <>. LLM unavailable ({llm.error}). Showing the on-device report.</>
+                            <>. Report generation service unavailable ({llm.error}).</>
                           )}
                         </p>
                         <div className="row">
@@ -845,15 +786,13 @@ const [state, setState] = useState('idle')
             </div>
           )}
 
-          {tab === 'prototype' && <PrototypePanel language={language} />}
-
           {tab === 'history' && (
             <div className="ac-page">
               <section className="ac-asset-heading">
                 <div>
                   <div className="ac-page-eyebrow">{t("EQUIPMENT RECORDS")}</div>
                   <h2>{t('Monitoring history')}</h2>
-                  <p>{t('Review recorded on-device acoustic monitoring results.')}</p>
+                  <p>{t('Review recorded acoustic monitoring results.')}</p>
                 </div>
               </section>
 
@@ -879,7 +818,6 @@ const [state, setState] = useState('idle')
                   <div key={item.id} className="mrow">
                     <span>
                       {item.name}
-                      {item.demo && <span className="tag">{t("demo")}</span>}
                     </span>
                     <span className="muted small">
                       {item.baseline
@@ -908,15 +846,6 @@ const [state, setState] = useState('idle')
                     {t('Add asset')}
                   </button>
                 </div>
-
-                {!machines.some((item) => item.demo) && (
-                  <button
-                    className="btn ghost"
-                    onClick={() => addMachine('Table fan', true)}
-                  >
-                    {t('Add demo equipment')}
-                  </button>
-                )}
               </section>
             </div>
           )}
@@ -971,9 +900,7 @@ const [state, setState] = useState('idle')
                           <strong>{item.name}</strong>
 
                           <span>
-                            {item.demo
-                              ? 'Demonstration equipment'
-                              : 'Registered equipment'}
+                            Registered equipment
                           </span>
 
                           <small>
@@ -1046,15 +973,6 @@ const [state, setState] = useState('idle')
                     Register asset
                   </button>
                 </div>
-
-                {!machines.some((item) => item.demo) && (
-                  <button
-                    className="btn ghost"
-                    onClick={() => addMachine('Table fan', true)}
-                  >
-                    {t('Add demo equipment')}
-                  </button>
-                )}
               </section>
             </div>
           )}
