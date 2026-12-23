@@ -1,5 +1,5 @@
 from __future__ import annotations
-import asyncio, io, os, re
+import asyncio, io, os, re, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -7,6 +7,7 @@ from uuid import UUID
 import httpx
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
@@ -17,11 +18,30 @@ ALLOWED_EXTENSIONS = {".wav", ".m4a", ".mp3", ".flac", ".ogg"}
 READ_ROLES = {"customer_admin", "staff", "viewer"}
 WRITE_ROLES = {"customer_admin", "staff"}
 ENGINE_VERSION = "motor-assessment-v1.1-cloud"
+
+class AssetCreate(BaseModel):
+    organization_id: UUID
+    name: str = Field(min_length=1, max_length=120)
+    asset_type: str = "motor"
+    site_name: str | None = None
+    location_description: str | None = None
+    metadata: dict = Field(default_factory=dict)
+
+
+class AssetUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    asset_type: str | None = None
+    site_name: str | None = None
+    location_description: str | None = None
+    metadata: dict | None = None
+    archived: bool | None = None
+
 if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
     raise RuntimeError("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be configured.")
 
 # Reuse the validated DSP implementation and its tracked frozen reference files unchanged.
 from tools import prototype_api as engine  # noqa: E402
+from cloud_backend import monitoring  # noqa: E402
 
 app = FastAPI(title="ACOUSTIQ AI Cloud API", version="1.0.0")
 origins = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "https://acoustiq-ai.vercel.app,http://localhost:5173,http://127.0.0.1:5173").split(",") if x.strip()]
@@ -72,10 +92,13 @@ async def require_asset_access(user, asset_id: str, *, write: bool = False):
         org_id = membership['organization_id']
         orgs = await sb_request('GET', '/rest/v1/organizations', user['token'], params={'select':'id,status','id':f'eq.{org_id}','status':'eq.active','limit':'1'})
         if not orgs: continue
-        assets = await sb_request('GET', '/rest/v1/assets', user['token'], params={'select':'id,organization_id,name','id':f'eq.{asset_id}','organization_id':f'eq.{org_id}','limit':'1'})
-        if assets: return org_id, assets[0]
+        assets = await sb_request('GET', '/rest/v1/assets', user['token'], params={'select':'id,organization_id,name,asset_type,site_name,location_description,metadata,created_at','id':f'eq.{asset_id}','organization_id':f'eq.{org_id}','limit':'1'})
+        if assets and not (assets[0].get('metadata') or {}).get('archived'): return org_id, assets[0]
     if write: raise HTTPException(status_code=403, detail='An active customer administrator or staff membership is required to submit an assessment.')
     raise HTTPException(status_code=403, detail='No access to this active equipment asset.')
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat()
 
 def safe_filename(value: str) -> str:
     return re.sub(r'[^A-Za-z0-9._-]+', '_', Path(value or 'recording').name).strip('._')[:120] or 'recording.wav'
@@ -163,3 +186,188 @@ async def assessment_history(asset_id: UUID | None = Query(default=None), limit:
         params['asset_id'] = f'eq.{asset_id}'
     rows = await sb_request('GET','/rest/v1/assessments',user['token'],params=params)
     return {'items':rows or []}
+
+MONITORING_ENGINE_VERSION = "monitoring-v1-cloud"
+
+async def _begin_audio_assessment(user, org_id, asset_id, filename, content_type, content):
+    created = await sb_request("POST", "/rest/v1/assessments", user["token"],
+        json={"organization_id":org_id,"asset_id":asset_id,"recorded_by":user["id"],
+              "engine_version":MONITORING_ENGINE_VERSION,"result":{},"evidence":{},
+              "processing_status":"pending"},
+        headers={"Prefer":"return=representation"})
+    if not created:
+        raise HTTPException(502, "Could not create monitoring assessment.")
+    assessment_id = created[0]["id"]
+    storage_path = f"{org_id}/{assessment_id}/{filename}"
+    encoded = "/".join(quote(part,safe="") for part in storage_path.split("/"))
+    uploaded = False
+    try:
+        await sb_request("POST",f"/storage/v1/object/acoustiq-audio/{encoded}",user["token"],
+            content=content,headers={"Content-Type":content_type,"x-upsert":"false"})
+        uploaded = True
+        await sb_request("PATCH",f"/rest/v1/assessments?id=eq.{assessment_id}",user["token"],
+            json={"audio_storage_path":storage_path,"audio_file_name":filename,
+                  "audio_content_type":content_type,"audio_size_bytes":len(content),
+                  "processing_status":"processing","processing_started_at":utc_now(),
+                  "processing_error":None})
+    except Exception:
+        await _fail_audio_assessment(user,assessment_id)
+        if uploaded:
+            try: await sb_request("DELETE",f"/storage/v1/object/acoustiq-audio/{encoded}",user["token"])
+            except Exception: pass
+        raise
+    return assessment_id, storage_path
+
+async def _finish_audio_assessment(user, assessment_id, result, evidence, duration):
+    await sb_request("PATCH",f"/rest/v1/assessments?id=eq.{assessment_id}",user["token"],
+        json={"result":result,"evidence":evidence,"duration_seconds":duration,
+              "processing_status":"completed","processing_error":None,
+              "processing_completed_at":utc_now()})
+
+async def _fail_audio_assessment(user, assessment_id):
+    try:
+        await sb_request("PATCH",f"/rest/v1/assessments?id=eq.{assessment_id}",user["token"],
+            json={"processing_status":"failed","processing_error":"Audio processing failed.",
+                  "processing_completed_at":utc_now()})
+    except Exception:
+        pass
+
+def _decode_audio_content(content, filename):
+    with tempfile.NamedTemporaryFile(suffix=Path(filename).suffix) as tmp:
+        tmp.write(content); tmp.flush()
+        return engine.decode_uploaded_audio(tmp.name)
+
+@app.post("/api/monitoring/baseline")
+async def create_monitoring_baseline(
+    asset_id: UUID = Form(...), file: UploadFile = File(...), user=Depends(current_user)
+):
+    asset_id = str(asset_id)
+    filename = safe_filename(file.filename or "recording.wav")
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if not content: raise HTTPException(400, "The uploaded recording is empty.")
+    if len(content) > MAX_UPLOAD_BYTES: raise HTTPException(413, "Maximum recording size is 100 MB.")
+    content_type = validate_audio(content, filename, file.content_type)
+    org_id, asset = await require_asset_access(user, asset_id, write=True)
+    assessment_id = None
+    try:
+        assessment_id, _ = await _begin_audio_assessment(user,org_id,asset_id,filename,content_type,content)
+        audio = await run_in_threadpool(_decode_audio_content,content,filename)
+        baseline = await run_in_threadpool(monitoring.make_baseline,audio)
+        metadata = dict(asset.get("metadata") or {})
+        metadata["monitoring_baseline"] = baseline
+        metadata["monitoring_baseline_assessment_id"] = assessment_id
+        await sb_request("PATCH",f"/rest/v1/assets?id=eq.{asset_id}",user["token"],json={"metadata":metadata})
+        stored_result = {"workflow":"monitoring","kind":"baseline","baseline_summary":{
+            "ts":baseline["ts"],"ae":baseline["ae"],"measures":baseline["measures"],
+            "quality":baseline["quality"]}}
+        evidence = {"kind":"monitoring_baseline","rpm":baseline["measures"]["rpm"],"quality":baseline["quality"]}
+        await _finish_audio_assessment(user,assessment_id,stored_result,evidence,len(audio)/engine.RATE)
+        return {"assessment_id":assessment_id,"asset_id":asset_id,"processing_status":"completed","baseline":baseline}
+    except Exception as exc:
+        if assessment_id: await _fail_audio_assessment(user,assessment_id)
+        if isinstance(exc,HTTPException): raise
+        raise HTTPException(422,"The monitoring baseline could not be processed.") from exc
+
+
+@app.post("/api/monitoring/check")
+async def create_monitoring_check(
+    asset_id: UUID = Form(...), file: UploadFile = File(...), user=Depends(current_user)
+):
+    asset_id = str(asset_id)
+    filename = safe_filename(file.filename or "recording.wav")
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if not content: raise HTTPException(400,"The uploaded recording is empty.")
+    if len(content) > MAX_UPLOAD_BYTES: raise HTTPException(413,"Maximum recording size is 100 MB.")
+    content_type = validate_audio(content,filename,file.content_type)
+    org_id, asset = await require_asset_access(user,asset_id,write=True)
+    baseline = (asset.get("metadata") or {}).get("monitoring_baseline")
+    if not baseline: raise HTTPException(409,"Establish a healthy monitoring baseline for this asset first.")
+    assessment_id = None
+    try:
+        assessment_id, _ = await _begin_audio_assessment(user,org_id,asset_id,filename,content_type,content)
+        audio = await run_in_threadpool(_decode_audio_content,content,filename)
+        result = await run_in_threadpool(monitoring.run_check,audio,baseline,asset["name"])
+        result["workflow"] = "monitoring"
+        result["kind"] = "check"
+        await _finish_audio_assessment(user,assessment_id,result,result["evidence"],len(audio)/engine.RATE)
+        return {"assessment_id":assessment_id,"asset_id":asset_id,"processing_status":"completed","result":result}
+    except Exception as exc:
+        if assessment_id: await _fail_audio_assessment(user,assessment_id)
+        if isinstance(exc,HTTPException): raise
+        raise HTTPException(422,"The monitoring assessment could not be processed.") from exc
+
+async def require_org_access(user, org_id: str, *, write=False):
+    roles = WRITE_ROLES if write else READ_ROLES
+    membership = next((m for m in await active_memberships(user)
+                       if m["organization_id"] == org_id and m["role"] in roles), None)
+    if not membership:
+        raise HTTPException(403,"No access to this organisation.")
+    rows = await sb_request("GET","/rest/v1/organizations",user["token"],
+        params={"select":"id,name,status","id":f"eq.{org_id}","status":"eq.active","limit":"1"})
+    if not rows:
+        raise HTTPException(403,"This organisation is not active.")
+    return membership, rows[0]
+
+
+@app.get("/api/organizations")
+async def list_organizations(user=Depends(current_user)):
+    memberships = await active_memberships(user)
+    ids = [m["organization_id"] for m in memberships]
+    if not ids: return {"items":[]}
+    rows = await sb_request("GET","/rest/v1/organizations",user["token"],
+        params={"select":"id,name,status","id":f"in.({','.join(ids)})","status":"eq.active"})
+    roles = {m["organization_id"]:m["role"] for m in memberships}
+    return {"items":[{**row,"role":roles[row["id"]]} for row in (rows or [])]}
+
+
+@app.get("/api/assets")
+async def list_assets(user=Depends(current_user)):
+    memberships = await active_memberships(user)
+    ids = [m["organization_id"] for m in memberships]
+    if not ids: return {"items":[]}
+    orgs = await sb_request("GET","/rest/v1/organizations",user["token"],
+        params={"select":"id","id":f"in.({','.join(ids)})","status":"eq.active"})
+    active_ids = [o["id"] for o in (orgs or [])]
+    if not active_ids: return {"items":[]}
+    rows = await sb_request("GET","/rest/v1/assets",user["token"],
+        params={"select":"id,organization_id,name,asset_type,site_name,location_description,metadata,created_at,updated_at",
+                "organization_id":f"in.({','.join(active_ids)})","order":"created_at.asc"})
+    items = [r for r in (rows or []) if not (r.get("metadata") or {}).get("archived")]
+    return {"items":items}
+
+
+@app.post("/api/assets")
+async def create_asset(payload: AssetCreate, user=Depends(current_user)):
+    org_id = str(payload.organization_id)
+    name = payload.name.strip()
+    if not name: raise HTTPException(422,"Asset name cannot be blank.")
+    await require_org_access(user,org_id,write=True)
+    created = await sb_request("POST","/rest/v1/assets",user["token"],
+        json={"organization_id":org_id,"name":name,"asset_type":payload.asset_type,
+              "site_name":payload.site_name,"location_description":payload.location_description,
+              "metadata":payload.metadata,"created_by":user["id"]},
+        headers={"Prefer":"return=representation"})
+    if not created: raise HTTPException(502,"Could not create the equipment asset.")
+    return {"item":created[0]}
+
+
+@app.patch("/api/assets/{asset_id}")
+async def update_asset(asset_id: UUID, payload: AssetUpdate, user=Depends(current_user)):
+    asset_id = str(asset_id)
+    org_id, asset = await require_asset_access(user,asset_id,write=True)
+    values = payload.model_dump(exclude_unset=True)
+    if "name" in values:
+        if values["name"] is None or not values["name"].strip():
+            raise HTTPException(422,"Asset name cannot be blank.")
+        values["name"] = values["name"].strip()
+    archived = values.pop("archived",None)
+    metadata = values.pop("metadata",None)
+    merged = dict(asset.get("metadata") or {})
+    if metadata is not None: merged.update(metadata)
+    if archived is not None:
+        merged["archived"] = archived
+        merged["archived_at"] = utc_now() if archived else None
+    if metadata is not None or archived is not None: values["metadata"] = merged
+    if not values: return {"item":asset}
+    await sb_request("PATCH",f"/rest/v1/assets?id=eq.{asset_id}",user["token"],json=values)
+    return {"item":{**asset,**values}}
