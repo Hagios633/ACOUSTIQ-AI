@@ -20,7 +20,11 @@ Render hosts the authenticated API and reuses the validated scientific implement
 - POST /api/monitoring/baseline — create and persist a healthy Monitoring Workflow baseline.
 - POST /api/monitoring/check — run the ONNX autoencoder and physics assessment against the saved baseline.
 - GET /api/assessments — tenant-scoped assessment history.
+- POST /api/assessments/import — idempotent migration of previous device Monitoring Workflow summaries.
+- POST /api/assessments/import-motor — idempotent migration of previous device Motor Assessment results.
 - GET /api/health — deployment and frozen-reference health.
+
+The two import routes accept only validated legacy result shapes, are idempotent by legacy record ID, and do not upload or invent missing historical audio. Device data remains in the browser as a backup after migration.
 
 The API uses the caller's Supabase JWT for Auth, PostgREST, and private Storage. It does not use a service-role key. Active customer_admin and staff memberships can create or update assets and submit assessments. Active customer_admin, staff, and viewer memberships can read assets and assessment history, subject to the existing tenant RLS policies. The organisation must be active and the asset must belong to that organisation.
 
