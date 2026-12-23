@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 from io import BytesIO
 import json
 import tempfile
@@ -105,7 +105,8 @@ def decode_uploaded_audio(path):
         "-vn",
         "-ac", "1",
         "-ar", str(RATE),
-        "-f", "wav",
+        "-f", "f32le",
+        "-acodec", "pcm_f32le",
         "pipe:1",
     ]
 
@@ -123,15 +124,12 @@ def decode_uploaded_audio(path):
             result.stderr.decode("utf-8", errors="replace")
         )
 
-    audio, sample_rate = sf.read(
-        BytesIO(result.stdout),
-        dtype="float32",
-    )
+    # Match the original validated field-analysis decoder: direct float32 PCM.
+    # WAV's default 16-bit quantisation changes the frozen Motor Signature outputs.
+    audio = np.frombuffer(result.stdout, dtype=np.float32).copy()
+    audio = np.nan_to_num(audio)
 
-    if audio.ndim > 1:
-        audio = np.mean(audio, axis=1)
-
-    if sample_rate != RATE or len(audio) == 0:
+    if len(audio) == 0:
         raise ValueError("Unable to decode valid 16 kHz audio.")
 
     return np.asarray(audio, dtype=np.float64)
@@ -312,7 +310,8 @@ def build_temporal_reference():
     return median + 3.0 * sigma
 
 
-TEMPORAL_THRESHOLD = build_temporal_reference()
+# Frozen by Temporal Persistence Analysis V1; do not recalculate at service startup.
+TEMPORAL_THRESHOLD = 0.21075299202770115
 
 
 @app.get("/api/health")
