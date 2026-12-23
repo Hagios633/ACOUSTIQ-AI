@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
 import "./admin.css";
 import PasswordField from "./PasswordField.jsx";
@@ -28,20 +28,22 @@ export default function AcceptInvite() {
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
 
-  async function accept(event) {
-    event.preventDefault();
+  async function accept(event, updatePassword = true) {
+    event?.preventDefault();
     setError("");
 
-    if (password.length < 8) return setError("Use at least 8 characters for your password.");
-    if (password !== confirmPassword) return setError("The passwords do not match.");
+    if (updatePassword && password.length < 8) return setError("Use at least 8 characters for your password.");
+    if (updatePassword && password !== confirmPassword) return setError("The passwords do not match.");
 
     setBusy(true);
     try {
       if (!session?.user) throw new Error("Invitation session missing or expired. Reopen the latest invitation email.");
       if (!session.user.email_confirmed_at) throw new Error("Email verification is incomplete. Reopen the invitation email.");
 
-      const { error: passwordError } = await supabase.auth.updateUser({ password });
-      if (passwordError) throw passwordError;
+      if (updatePassword) {
+        const { error: passwordError } = await supabase.auth.updateUser({ password });
+        if (passwordError) throw passwordError;
+      }
 
       const { data, error: activationError } = await supabase.functions.invoke(
         "complete-organization-registration"
@@ -74,6 +76,9 @@ export default function AcceptInvite() {
           <label>Confirm password<PasswordField autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>
           {error && <p className="ac-admin-error">{error}</p>}
           <button disabled={busy}>{busy ? "Activating account..." : "Set password and continue"}</button>
+          <button type="button" className="ac-admin-button-secondary" disabled={busy} onClick={() => accept(null, false)}>
+            {busy ? "Activating account..." : "I have already set my password — activate access"}
+          </button>
         </> : <>
           <p>The invitation did not establish a valid session. It may have expired or already been used.</p>
           {error && <p className="ac-admin-error">{error}</p>}
