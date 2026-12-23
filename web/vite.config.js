@@ -1,4 +1,4 @@
-﻿import { defineConfig } from 'vite'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -10,7 +10,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Stetho', short_name: 'Stetho',
-        description: 'A stethoscope for machines: on-device acoustic fault detection.',
+        description: 'Cloud-hosted acoustic condition monitoring for industrial equipment.',
         start_url: '/', scope: '/', display: 'standalone',
         theme_color: '#070b10', background_color: '#070b10',
         icons: [
@@ -20,8 +20,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // the model (1 MB) and the WASM runtime (~12 MB) must be precached to work offline
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,wasm,onnx,wav}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,wav}'],
         maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
@@ -29,6 +28,6 @@ export default defineConfig({
     }),
   ],
   server: { proxy: { '/api': 'http://127.0.0.1:8765' } },
-  optimizeDeps: { exclude: ['onnxruntime-web'] },
 })
+
 
