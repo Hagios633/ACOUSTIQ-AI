@@ -1021,8 +1021,10 @@ export default function AdminPortal({ user }) {
                 <label>
                   Overview picture to replace
                   <select
+                    size={5}
                     value={imageKey}
                     onChange={e => setImageKey(e.target.value)}
+                    aria-label="Choose one of the five Overview dashboard pictures"
                   >
                     {overviewImageKeys.map(([key, label]) => (
                       <option key={key} value={key}>
