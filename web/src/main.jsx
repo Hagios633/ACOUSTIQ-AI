@@ -4,7 +4,13 @@ import App from './App.jsx';
 import './crypto-compat.js';
 import './styles.css';
 
-const route = window.location.pathname.replace(/\/+$/, '') || '/';
+const recoveryHash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+const isRecoveryCallback = recoveryHash.get('type') === 'recovery';
+if (isRecoveryCallback && window.location.pathname.replace(/\\/+$/, '') !== '/reset-password') {
+  const callbackUrl = `/reset-password${window.location.search}${window.location.hash}`;
+  window.history.replaceState(null, '', callbackUrl);
+}
+const route = window.location.pathname.replace(/\\/+$/, '') || '/';
 const isAdminRoute = route === '/admin';
 const isInviteRoute = route === '/accept-invite';
 const isResetRoute = route === '/reset-password';
