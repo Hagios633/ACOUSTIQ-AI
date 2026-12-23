@@ -475,7 +475,7 @@ function App({ user, onSignOut }) {
 
     if (!confirmed) return
     const targetOrg = organizations.find((item) => item.id === target?.organizationId)
-    if (!['customer_admin', 'staff'].includes(targetOrg?.role)) { setErr('This membership is read-only.'); return }
+    if (targetOrg?.role !== 'customer_admin') { setErr('Only an organisation administrator can archive equipment.'); return }
 
     try {
       await updateAsset(id, { archived: true })
@@ -589,7 +589,21 @@ function App({ user, onSignOut }) {
               </label>
             )}
 
-            {machines.length > 0 && (
+            {organizations.length > 1 && (
+              <label className="ac-asset-selector">
+                <span>{t('ORGANISATION')}</span>
+                <select value={organizationId} onChange={(event) => {
+                  const nextOrg = event.target.value
+                  setOrganizationId(nextOrg)
+                  const firstAsset = machines.find((item) => item.organizationId === nextOrg)
+                  setMid(firstAsset?.id || null)
+                  setRes(null); setChecks([]); setState('idle'); setErr(null)
+                }}>
+                  {organizations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+            )}
+            {machines.filter((item) => item.organizationId === organizationId).length > 0 && (
               <label className="ac-asset-selector">
                 <span>{t('ACTIVE ASSET')}</span>
                 <select
@@ -602,10 +616,8 @@ function App({ user, onSignOut }) {
                     setErr(null)
                   }}
                 >
-                  {machines.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
+                  {machines.filter((item) => item.organizationId === organizationId).map((item) => (
+                    <option key={item.id} value={item.id}>{item.name}</option>
                   ))}
                 </select>
               </label>
