@@ -28,6 +28,7 @@ function clearRecoveryCallbackUrl() {
 export default function ResetPassword() {
   const [email, setEmail] = useState(() => new URLSearchParams(window.location.search).get("email") || "");
   const [password, setPassword] = useState("");
+  const [recoveryEmail, setRecoveryEmail] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [sessionReady, setSessionReady] = useState(false);
   const [recoverySession, setRecoverySession] = useState(false);
@@ -74,7 +75,10 @@ export default function ResetPassword() {
 
       if (!alive) return;
 
-      if (session && recoveryPending) {
+      const expectedEmail = sessionStorage.getItem("acoustiq_recovery_email");
+      const actualEmail = session?.user?.email?.trim().toLowerCase();
+      if (session && recoveryPending && expectedEmail && actualEmail === expectedEmail) {
+        setRecoveryEmail(actualEmail);
         setRecoverySession(true);
         setError("");
         // The code/tokens have been consumed into the persisted session.
@@ -84,7 +88,7 @@ export default function ResetPassword() {
       } else if (recoveryPending) {
         sessionStorage.removeItem("acoustiq_password_recovery_pending");
         setError(
-          readRecoveryCallbackError() ||
+          (session ? "The recovery account could not be matched. Request a new link for the correct email in this browser." : readRecoveryCallbackError()) ||
           sessionError?.message ||
           "The password reset link could not be verified. It may have expired or already been used. Request a new reset link below."
         );
@@ -118,6 +122,11 @@ export default function ResetPassword() {
       const target = email.trim();
       if (!target) throw new Error("Enter the email address associated with your account.");
 
+      const expected = target.toLowerCase();
+      sessionStorage.setItem("acoustiq_recovery_email", expected);
+      sessionStorage.removeItem("acoustiq_password_recovery_pending");
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+      if (signOutError) throw signOutError;
       const redirectTo = `${window.location.origin}/reset-password?flow=recovery`;
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(target, {
         redirectTo,
@@ -142,10 +151,18 @@ export default function ResetPassword() {
 
     setBusy(true);
     try {
+      const expected = sessionStorage.getItem("acoustiq_recovery_email");
+      const { data: verified, error: verifyError } = await supabase.auth.getUser();
+      if (verifyError) throw verifyError;
+      if (!expected || verified.user?.email?.trim().toLowerCase() !== expected) {
+        throw new Error("Account mismatch. No password was changed. Request a new reset link for the correct email.");
+      }
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
 
       sessionStorage.removeItem("acoustiq_password_recovery_pending");
+      sessionStorage.removeItem("acoustiq_recovery_email");
+      await supabase.auth.signOut({ scope: "local" });
       clearRecoveryCallbackUrl();
       setComplete(true);
       setNotice("Your password has been updated successfully. Sign in using your new password.");
@@ -164,6 +181,7 @@ export default function ResetPassword() {
       <p className="ac-admin-eyebrow">SECURE ACCOUNT RECOVERY</p>
       {recoverySession && !complete ? <>
         <h1>Set a new password</h1>
+        <p>Account: <strong>{recoveryEmail}</strong></p>
         <form className="ac-admin-auth-form" onSubmit={savePassword}>
           <label>New password<PasswordField autoComplete="new-password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} /></label>
           <label>Confirm new password<PasswordField autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></label>
