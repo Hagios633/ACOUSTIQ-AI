@@ -1,4 +1,4 @@
-"""Train the on-device model, evaluate the full pipeline, export ONNX + demo audio.
+"""Train the monitoring model, evaluate the full pipeline, export ONNX + demo audio.
 
 1. Train one AE on healthy fans: simulated table/PC fans + real MIMII fan
    normals (if fetched). It's a *generic* "healthy rotating machine" model;
@@ -6,7 +6,7 @@
 2. Evaluate the complete app pipeline (baseline -> check -> AE + physics ->
    fused health + label) on UNSEEN simulated machines: confusion matrix,
    false-alarm rate, severity sweep, noise robustness, AE/physics ablation.
-3. Export web/public/models/stetho_ae.onnx and the demo WAVs.
+3. Export ml/models/stetho_ae.onnx and the demo WAVs.
 """
 from __future__ import annotations
 
