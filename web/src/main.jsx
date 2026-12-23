@@ -7,6 +7,7 @@ import './styles.css';
 const route = window.location.pathname.replace(/\/+$/, '') || '/';
 const isAdminRoute = route === '/admin';
 const isInviteRoute = route === '/accept-invite';
+const isWorkspaceRoute = route === '/';
 
 const AdminRoute = lazy(async () => {
   const { default: AdminGate, AuthProvider } = await import('./admin/AdminGate.jsx');
@@ -29,7 +30,7 @@ class AdminErrorBoundary extends Component {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {isAdminRoute || isInviteRoute ? <AdminErrorBoundary>
+    {isAdminRoute || isInviteRoute || isWorkspaceRoute ? <AdminErrorBoundary>
       <Suspense fallback={<div style={{background:'#080e14',color:'#fff',minHeight:'100vh',padding:'40px'}}>Loading ACOUSTIQ AI secure access...</div>}>
         {isInviteRoute ? <InviteRoute /> : <AdminRoute />}
       </Suspense>
