@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { supabase } from '../admin/supabase.js'
 import { translate } from '../i18n.js'
 import { bandColor } from './HealthDial.jsx'
 
@@ -6,6 +8,32 @@ const NAMES = { healthy: 'Healthy', imbalance: 'Imbalance', misalignment: 'Misal
 
 /** Health timeline for one machine. */
 export default function History({ checks }) {
+  const [downloading, setDownloading] = useState(null)
+  const [downloadError, setDownloadError] = useState('')
+
+  async function downloadAudio(check) {
+    if (!check.id || downloading) return
+    setDownloading(check.id)
+    setDownloadError('')
+    try {
+      const { data: row, error: rowError } = await supabase
+        .from('assessments')
+        .select('audio_storage_path,audio_file_name')
+        .eq('id', check.id)
+        .single()
+      if (rowError) throw rowError
+      if (!row?.audio_storage_path) throw new Error('The original audio is no longer available.')
+      const { data, error } = await supabase.storage
+        .from('acoustiq-audio')
+        .createSignedUrl(row.audio_storage_path, 60, { download: row.audio_file_name || true })
+      if (error) throw error
+      window.location.assign(data.signedUrl)
+    } catch (error) {
+      setDownloadError(error.message || 'Audio download could not be prepared.')
+    } finally {
+      setDownloading(null)
+    }
+  }
   if (!checks.length) return <p className="muted">{translate("No checks yet. Run one and it will show up here.")}</p>
   const W = 340, H = 150, P = { l: 28, r: 10, t: 10, b: 22 }
   const t0 = checks[0].ts, t1 = checks.at(-1).ts
@@ -42,9 +70,15 @@ export default function History({ checks }) {
             <span>{NAMES[c.label] ?? c.label}</span>
             <span className="mono">{Math.round(c.health)}</span>
             <span className="muted">{new Date(c.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+            {c.audioAvailable && (
+              <button type="button" className="btn small" onClick={() => downloadAudio(c)} disabled={Boolean(downloading)}>
+                {downloading === c.id ? 'Preparing…' : 'Download audio'}
+              </button>
+            )}
           </li>
         ))}
       </ul>
+      {downloadError && <p className="muted small" role="alert">{downloadError}</p>}
     </div>
   )
 }
