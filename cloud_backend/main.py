@@ -234,10 +234,18 @@ async def _manage_assessment(user, assessment_id: UUID, action: str):
     if membership.get('role') != 'customer_admin':
         raise HTTPException(403,'Only an organisation administrator can manage assessments.')
 
-    if action == 'delete' and row.get('audio_storage_path'):
-        storage_path = row['audio_storage_path']
-        encoded = '/'.join(quote(part,safe='') for part in storage_path.split('/'))
-        await sb_request('DELETE',f'/storage/v1/object/acoustiq-audio/{encoded}',user['token'])
+    if action == 'delete':
+        asset_rows = await sb_request('GET','/rest/v1/assets',user['token'],params={
+            'select':'id,metadata','id':f"eq.{row['asset_id']}",
+            'organization_id':f"eq.{row['organization_id']}",'limit':'1'
+        })
+        asset_metadata = (asset_rows[0].get('metadata') or {}) if asset_rows else {}
+        if asset_metadata.get('monitoring_baseline_assessment_id') == str(assessment_id):
+            raise HTTPException(409,'This assessment is the active equipment baseline. Establish a replacement baseline before deleting it.')
+        if row.get('audio_storage_path'):
+            storage_path = row['audio_storage_path']
+            encoded = '/'.join(quote(part,safe='') for part in storage_path.split('/'))
+            await sb_request('DELETE',f'/storage/v1/object/acoustiq-audio/{encoded}',user['token'])
 
     await sb_request('POST','/rest/v1/rpc/acoustiq_manage_assessment',user['token'],
         json={'p_assessment_id':str(assessment_id),'p_action':action})
