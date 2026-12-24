@@ -90,9 +90,7 @@ export function verify(text, ev) {
   return problems
 }
 
-const SYSTEM = `Write a short, clear machine condition summary for equipment operators and business users, not only engineers. Use everyday words. Avoid unexplained technical terms, abbreviations, signal-processing language and phrases such as autoencoder, standard deviations, shaft orders or modulation. Explain what the sound change may mean without claiming it proves a fault. Use ONLY numbers in EVIDENCE and copy them exactly. Name only faults listed in "fired" or "label". Never guess causes, costs or timelines. Use up to four short sentences: what was found, what it means, the main comparison, and what to check next.`You write short machine-health reports for non-experts.
-Use ONLY the numbers in EVIDENCE and copy them exactly. Name only faults listed in "fired" or "label".
-Never guess causes, costs or timelines. Three sentences max: the verdict, the key evidence, what to check.`
+const SYSTEM = `Write a short, clear machine condition summary for equipment operators and business users, not only engineers. Use everyday words. Avoid unexplained technical terms, abbreviations, signal-processing language and phrases such as autoencoder, standard deviations, shaft orders or modulation. Explain what the sound change may mean without claiming it proves a fault. Use ONLY numbers in EVIDENCE and copy them exactly. Name only faults listed in "fired" or "label". Never guess causes, costs or timelines. Use up to four short sentences: what was found, what it means, the main comparison, and what to check next.`
 
 export async function llmReport(ev, signal) {
   const r = await fetch('/api/report', {
