@@ -831,7 +831,8 @@ function App({ user, onSignOut }) {
                     />
                     <button
                       className="btn"
-                      onClick={() => addMachine(newName)}
+                      disabled={!canCreate || !newName.trim()}
+                      onClick={() => addMachine(newName.trim())}
                     >
                       {t('Add asset')}
                     </button>
@@ -875,11 +876,12 @@ function App({ user, onSignOut }) {
                       </div>
 
                       <div className="ac-monitor-control">
+                        {!canWrite && <p className="muted small" role="status">Read-only access. Ask your organisation administrator for staff access to record baselines or assessments.</p>}
                         <ListenButton
                           mode={mode}
                           progress={progress}
                           onClick={listen}
-                          disabled={state === 'analyzing'}
+                          disabled={state === 'analyzing' || !canWrite}
                         />
 
                         <p className="hint">
@@ -913,9 +915,9 @@ function App({ user, onSignOut }) {
                         </p>
                         <p className="muted small">
                           {llm?.source ?? res.report.source}
-                          {' · '}Analyzed in {Math.round(res.timing.totalMs)} ms on this device
+                          {' · '}Cloud processing time: {Math.round(res.timing.totalMs)} ms
                           {llm?.error && (
-                            <>. LLM unavailable ({llm.error}). Showing the on-device report.</>
+                            <>. LLM unavailable ({llm.error}). Showing the verified cloud report.</>
                           )}
                         </p>
                         <div className="row">
@@ -984,12 +986,14 @@ function App({ user, onSignOut }) {
                         ? `${Math.round(item.baseline.measures.rpm)} RPM baseline`
                         : 'No baseline'}
                     </span>
-                    <button
-                      className="asset-delete-button"
-                      onClick={() => removeMachine(item.id)}
-                    >
-                      Delete
-                    </button>
+                    {organizations.find((org) => org.id === item.organizationId)?.role === 'customer_admin' && (
+                      <button
+                        className="asset-delete-button"
+                        onClick={() => removeMachine(item.id)}
+                      >
+                        Archive
+                      </button>
+                    )}
                   </div>
                 ))}
 
@@ -1001,7 +1005,8 @@ function App({ user, onSignOut }) {
                   />
                   <button
                     className="btn"
-                    onClick={() => addMachine(newName)}
+                    disabled={!canCreate || !newName.trim()}
+                    onClick={() => addMachine(newName.trim())}
                   >
                     {t('Add asset')}
                   </button>
@@ -1116,12 +1121,14 @@ function App({ user, onSignOut }) {
                             Monitor
                           </button>
 
-                          <button
-                            className="asset-delete-button"
-                            onClick={() => removeMachine(item.id)}
-                          >
-                            Archive
-                          </button>
+                          {organizations.find((org) => org.id === item.organizationId)?.role === 'customer_admin' && (
+                            <button
+                              className="asset-delete-button"
+                              onClick={() => removeMachine(item.id)}
+                            >
+                              Archive
+                            </button>
+                          )}
                         </div>
                       </article>
                     ))}
@@ -1149,7 +1156,7 @@ function App({ user, onSignOut }) {
 
                   <button
                     className="btn"
-                    disabled={!newName.trim()}
+                    disabled={!canCreate || !newName.trim()}
                     onClick={() => addMachine(newName.trim())}
                   >
                     Register asset

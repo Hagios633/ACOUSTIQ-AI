@@ -122,6 +122,8 @@ def safe_filename(value: str) -> str:
 
 def validate_audio(content: bytes, filename: str, content_type: str | None) -> str:
     suffix = Path(filename).suffix.lower()
+    if suffix not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=415, detail="Supported formats: WAV, M4A, MP3, FLAC and OGG.")
     allowed_mimes = {
         ".wav": {"audio/wav", "audio/x-wav", "audio/wave", "application/octet-stream"},
         ".m4a": {"audio/mp4", "audio/x-m4a", "video/mp4", "application/octet-stream"},
@@ -378,7 +380,15 @@ async def create_asset(payload: AssetCreate, user=Depends(current_user)):
 async def update_asset(asset_id: UUID, payload: AssetUpdate, user=Depends(current_user)):
     asset_id = str(asset_id)
     org_id, asset = await require_asset_access(user,asset_id,write=True)
+    membership, _ = await require_org_access(user, org_id, write=False)
+    if membership.get("role") != "customer_admin":
+        raise HTTPException(403, "Only an organisation administrator can update or archive equipment.")
     values = payload.model_dump(exclude_unset=True)
+    metadata_patch = values.get("metadata")
+    if metadata_patch is not None and any(
+        key in metadata_patch for key in ("monitoring_baseline", "monitoring_baseline_assessment_id")
+    ):
+        raise HTTPException(422, "Monitoring baselines can only be changed through the baseline recording workflow.")
     if "name" in values:
         if values["name"] is None or not values["name"].strip():
             raise HTTPException(422,"Asset name cannot be blank.")
