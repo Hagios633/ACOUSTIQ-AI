@@ -130,11 +130,28 @@ export default function History({ checks, canManage = false, onRefresh }) {
           <div className="assessment-detail">
             <p><b>Assessment:</b> {label}</p>
             <p><b>Date:</b> {new Date(c.ts).toLocaleString()}</p>
-            <p><b>Score:</b> {isBaseline ? 'Baseline reference' : (Number.isFinite(Number(c.health)) ? `${Math.round(c.health)} / 100` : 'Not available')}</p>
-            <p><b>Confidence:</b> {Number.isFinite(Number(c.confidence)) ? `${Math.round(c.confidence * 100)}%` : 'Not provided'}</p>
+            <p><b>Equipment health score:</b> {isBaseline ? 'Normal sound reference' : (Number.isFinite(Number(c.health)) ? `${Math.round(c.health)} out of 100` : 'Not available')}</p>
+            <p><b>System confidence:</b> {Number.isFinite(Number(c.confidence)) ? `${Math.round(c.confidence * 100)}% (how sure the system is)` : 'Not provided'}</p>
             <p><b>Recording:</b> {c.audioFileName || (c.audioAvailable ? 'Available in secure storage' : 'No recording attached')}</p>
-            {c.evidence && <details><summary>Evidence details</summary><pre>{JSON.stringify(c.evidence, null, 2)}</pre></details>}
-            {c.result && <details><summary>Full technical result</summary><pre>{JSON.stringify(c.result, null, 2)}</pre></details>}
+            {c.result && (
+              <div className="assessment-plain-summary">
+                <h5>What this result means</h5>
+                <p>{c.result.report?.text || (isBaseline
+                  ? 'This recording has been saved as the normal sound reference for this equipment.'
+                  : 'The recording was assessed and saved. A written explanation is not available for this older record.')}</p>
+                {c.result.rules?.length > 0 && (
+                  <>
+                    <h5>What the system noticed</h5>
+                    <ul>
+                      {c.result.rules.filter((rule) => rule.severity >= 0.2).slice(0, 3).map((rule) => (
+                        <li key={rule.id}>{NAMES[rule.id] || rule.name || rule.id}: a {rule.severity >= 0.5 ? 'strong' : 'small'} change from the normal recording was found ({Math.round(rule.severity * 100)}%).</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {c.result.migrated_from_device && <p className="muted small">This older record was brought in from a previous device. Its original recording and detailed sound measurements were not available.</p>}
+              </div>
+            )}
           </div>
         )}
       </li>
@@ -162,7 +179,7 @@ export default function History({ checks, canManage = false, onRefresh }) {
 
       {monitoringChecks.length > 1 && (
         <p className="trend">
-          Health scores (oldest to newest): <b>{scoreSequence.join(' → ')}</b> across {monitoringChecks.length} checks.
+          Equipment health scores, oldest to newest: <b>{scoreSequence.join(' → ')}</b> across {monitoringChecks.length} checks. Higher scores generally indicate a healthier sound pattern.
         </p>
       )}
 
