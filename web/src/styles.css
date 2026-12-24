@@ -3334,3 +3334,20 @@ table.ev { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 
   .ac-account-email { max-width: 120px; }
   .ac-account-popover { width: min(245px, calc(100vw - 32px)); }
 }
+
+/* Assessment history actions and expanded record details. */
+.history-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.history-toolbar h4 { margin: 10px 0; }
+.checks li { grid-template-columns: 14px minmax(100px, 1fr) 64px auto; }
+.history-actions { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.assessment-detail { grid-column: 2 / -1; min-width: 0; padding: 12px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.025); }
+.assessment-detail p { margin: 4px 0; }
+.assessment-detail details { margin-top: 8px; }
+.assessment-detail summary { cursor: pointer; color: var(--muted); }
+.assessment-detail pre { max-width: 100%; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; color: var(--muted); }
+.assessment-archived { opacity: .72; }
+@media (max-width: 620px) {
+  .checks li { grid-template-columns: 12px minmax(70px, 1fr) 44px; gap: 6px; }
+  .checks li > .muted { grid-column: 2 / -1; }
+  .history-actions, .assessment-detail { grid-column: 2 / -1; }
+}
