@@ -378,7 +378,7 @@ function App({ user, onSignOut }) {
   const importAudio = async (event) => {
     const file = event.target.files?.[0]
     if (!file) return
-    const allowedExtensions = ['.wav', '.mp3', '.m4a', '.flac', '.ogg', '.webm', '.aac', '.aiff', '.aif']
+    const allowedExtensions = ['.wav', '.m4a', '.mp3', '.flac', '.ogg']
     const extension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'))
     const isAudio = (file.type || '').startsWith('audio/') || allowedExtensions.includes(extension)
 
@@ -393,7 +393,7 @@ function App({ user, onSignOut }) {
       return
     }
     if (!isAudio) {
-      setErr('Choose a supported audio recording (WAV, MP3, M4A, FLAC, OGG or another recognised audio file).')
+      setErr('Choose a supported audio recording: WAV, M4A, MP3, FLAC or OGG.')
       event.target.value = ''
       return
     }
@@ -955,7 +955,7 @@ function App({ user, onSignOut }) {
                           {uploading ? 'Uploading audio…' : 'Import audio file'}
                           <input
                             type="file"
-                            accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.webm,.aac,.aiff,.aif"
+                            accept=".wav,.m4a,.mp3,.flac,.ogg,audio/wav,audio/mp4,audio/mpeg,audio/flac,audio/ogg"
                             onChange={importAudio}
                             disabled={uploading || !canWrite}
                             style={{ display: 'none' }}
