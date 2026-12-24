@@ -94,12 +94,12 @@ export default function History({ checks, canManage = false, onRefresh }) {
   function renderEntry(c) {
     const isBaseline = c.kind === 'baseline'
     const isArchived = Boolean(c.archivedAt)
-    const label = isBaseline ? 'Baseline recording' : (NAMES[c.label] ?? c.label ?? 'Monitoring check')
+    const label = isBaseline ? 'Normal sound recording' : (NAMES[c.label] ?? c.label ?? 'Monitoring check')
     return (
       <li key={c.id ?? c.ts} className={isArchived ? 'assessment-archived' : ''}>
         <span className="dot" style={{ background: isBaseline ? 'var(--accent, #19e3c4)' : bandColor(c.health) }} />
         <span>{label}{isArchived ? ' · Archived' : ''}</span>
-        <span className="mono">{isBaseline ? 'Baseline' : (Number.isFinite(Number(c.health)) ? Math.round(c.health) : '—')}</span>
+        <span className="mono">{isBaseline ? 'Normal sound' : (Number.isFinite(Number(c.health)) ? Math.round(c.health) : '—')}</span>
         <span className="muted">{new Date(c.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
         <div className="history-actions">
           <button type="button" className="history-icon-button" title={selectedId === c.id ? 'Close details' : 'View details'} aria-label={selectedId === c.id ? 'Close details' : 'View details'} onClick={() => setSelectedId(selectedId === c.id ? null : c.id)}>
@@ -207,7 +207,7 @@ export default function History({ checks, canManage = false, onRefresh }) {
           <li className="baseline-history-group">
             <details>
               <summary>
-                <span>Baseline recordings ({baselineEntries.length})</span>
+                <span>Normal sound recordings ({baselineEntries.length})</span>
                 <span className="muted">{latestBaseline ? new Date(latestBaseline.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</span>
               </summary>
               <ul className="checks baseline-history-list">{baselineEntries.map(renderEntry)}</ul>
