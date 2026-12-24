@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase.js";
 import AdminPortal from "./AdminPortal.jsx";
 import App from "../App.jsx";
@@ -8,69 +8,112 @@ import PasswordField from "./PasswordField.jsx";
 const AuthContext = createContext(null);
 export function useAcoustiqAuth() { return useContext(AuthContext); }
 
+async function resolveUserRole(currentUser) {
+  if (!currentUser) return null;
+
+  const { data: owner, error: ownerError } = await supabase
+    .from("platform_owners").select("user_id")
+    .eq("user_id", currentUser.id).maybeSingle();
+
+  if (ownerError) throw ownerError;
+  if (owner) return "platform_owner";
+
+  const { data: memberships, error } = await supabase
+    .from("organization_memberships").select("role,status")
+    .eq("user_id", currentUser.id);
+
+  if (error) throw error;
+
+  return memberships?.some(m => m.status === "active") ? "customer"
+    : memberships?.some(m => m.status === "invited") ? "invited"
+    : memberships?.some(m => m.status === "suspended") ? "suspended"
+    : "unassigned";
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState("");
-
-  async function resolveRole(currentUser) {
-    if (!currentUser) { setRole(null); return null; }
-
-    const { data: owner, error: ownerError } = await supabase
-      .from("platform_owners").select("user_id")
-      .eq("user_id", currentUser.id).maybeSingle();
-
-    if (ownerError) throw ownerError;
-    if (owner) { setRole("platform_owner"); return "platform_owner"; }
-
-    const { data: memberships, error } = await supabase
-      .from("organization_memberships").select("role,status")
-      .eq("user_id", currentUser.id);
-
-    if (error) throw error;
-
-    let next = memberships?.some(m => m.status === "active") ? "customer"
-      : memberships?.some(m => m.status === "invited") ? "invited"
-      : memberships?.some(m => m.status === "suspended") ? "suspended"
-      : "unassigned";
-
-    setRole(next);
-    return next;
-  }
+  const authRevision = useRef(0);
+  const activeUserId = useRef(null);
 
   useEffect(() => {
     let alive = true;
 
-    async function initialize() {
-      try {
-        const { data, error } = await supabase.auth.getSession();
-        if (error) throw error;
-        const current = data.session?.user ?? null;
-        if (!alive) return;
-        setUser(current);
-        await resolveRole(current);
-      } catch (e) {
-        if (alive) setAuthError(e.message);
-      } finally {
-        if (alive) setLoading(false);
-      }
-    }
-
-    initialize();
-
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       const current = session?.user ?? null;
+      const nextUserId = current?.id ?? null;
+
+      // Supabase Auth persists one session per browser profile and broadcasts
+      // session changes between tabs. Never leave a previous account's role or
+      // dashboard visible while a different account is being resolved.
+      if (event === "TOKEN_REFRESHED" && nextUserId === activeUserId.current) return;
+
+      activeUserId.current = nextUserId;
+      const revision = ++authRevision.current;
+      setLoading(true);
+      setAuthError("");
       setUser(current);
-      if (!current) { setRole(null); return; }
-      queueMicrotask(() => resolveRole(current).catch(e => setAuthError(e.message)));
+      setRole(null);
+
+      if (!current) {
+        setLoading(false);
+        return;
+      }
+
+      // Keep the auth callback synchronous; perform database role lookups
+      // after Supabase has completed its internal auth-state notification.
+      queueMicrotask(async () => {
+        try {
+          const nextRole = await resolveUserRole(current);
+          if (!alive || revision !== authRevision.current) return;
+          setRole(nextRole);
+        } catch (error) {
+          if (!alive || revision !== authRevision.current) return;
+          setAuthError(error.message || "Unable to verify account permissions.");
+        } finally {
+          if (alive && revision === authRevision.current) setLoading(false);
+        }
+      });
     });
 
-    return () => { alive = false; listener.subscription.unsubscribe(); };
+    return () => {
+      alive = false;
+      authRevision.current += 1;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
+  const refreshRole = async () => {
+    const revision = ++authRevision.current;
+    setLoading(true);
+    setAuthError("");
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      const current = data.user ?? null;
+      if (!current) {
+        setUser(null);
+        setRole(null);
+        activeUserId.current = null;
+        return null;
+      }
+      activeUserId.current = current.id;
+      setUser(current);
+      const nextRole = await resolveUserRole(current);
+      if (revision === authRevision.current) setRole(nextRole);
+      return nextRole;
+    } catch (error) {
+      if (revision === authRevision.current) setAuthError(error.message || "Unable to verify account permissions.");
+      throw error;
+    } finally {
+      if (revision === authRevision.current) setLoading(false);
+    }
+  };
+
   return <AuthContext.Provider value={{
-    user, role, loading, authError, refreshRole: () => resolveRole(user)
+    user, role, loading, authError, refreshRole
   }}>{children}</AuthContext.Provider>;
 }
 
@@ -170,8 +213,8 @@ export default function AdminGate() {
 
   if (loading) return <div className="ac-admin-loading">Loading secure workspace...</div>;
   if (!user) return <Login />;
-  if (role === "platform_owner") return <AdminPortal user={user} />;
-  if (role === "customer") return <App user={user} onSignOut={async () => {
+  if (role === "platform_owner") return <AdminPortal key={user.id} user={user} />;
+  if (role === "customer") return <App key={user.id} user={user} onSignOut={async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
     window.location.replace("/login");
