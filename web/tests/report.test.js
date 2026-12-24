@@ -39,6 +39,12 @@ test('accepts a faithful paraphrase', () => {
 test('reports use readable measurement names and explain the health condition', () => {
   const report = templateReport(ev).text
   assert.match(report, /health score is 30 out of 100\. This means the equipment is in need of prompt inspection/i)
-  assert.match(report, /vibration once during each full motor turn/i)
   assert.doesNotMatch(report, /modulation|harmonic|shaft orders|kurtosis|autoencoder|standard deviations/i)
+  const ratioEvidence = {
+    ...ev,
+    top_rule: { ...ev.top_rule, evidence: [{ name: '2x/1x ratio', now: 0.1, baseline: 0.5, unit: 'ratio' }] },
+  }
+  const comparison = templateReport(ratioEvidence).text
+  assert.match(comparison, /comparison of vibration once and twice per turn/i)
+  assert.doesNotMatch(comparison, /2x\/1x ratio|modulation/i)
 })
