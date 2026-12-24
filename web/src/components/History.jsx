@@ -7,6 +7,17 @@ import { bandColor } from './HealthDial.jsx'
 const NAMES = { healthy: 'Healthy', imbalance: 'Imbalance', misalignment: 'Misalignment', looseness: 'Looseness',
   bearing: 'Bearing wear', airflow: 'Airflow blocked', anomaly: 'Anomaly' }
 
+function ActionIcon({ name }) {
+  const paths = {
+    view: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
+    audio: <><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></>,
+    archive: <><path d="M3 4h18v4H3z" /><path d="M5 8v12h14V8" /><path d="M10 12h4" /></>,
+    restore: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></>,
+    delete: <><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="m19 6-1 14H6L5 6" /><path d="M10 11v5M14 11v5" /></>
+  }
+  return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>
+}
+
 /** Cloud assessment history with detail, archive, restore and delete actions. */
 export default function History({ checks, canManage = false, onRefresh }) {
   const [downloading, setDownloading] = useState(null)
@@ -69,6 +80,9 @@ export default function History({ checks, canManage = false, onRefresh }) {
     .filter((item) => item.kind === 'check' && Number.isFinite(Number(item.health)))
     .sort((a, b) => a.ts - b.ts)
   const entries = [...checks].sort((a, b) => b.ts - a.ts).slice(0, 100)
+  const baselineEntries = entries.filter((item) => item.kind === 'baseline')
+  const monitoringEntries = entries.filter((item) => item.kind !== 'baseline')
+  const latestBaseline = baselineEntries[0]
   const W = 340, H = 150, P = { l: 28, r: 10, t: 10, b: 22 }
   const t0 = monitoringChecks[0]?.ts ?? 0
   const t1 = monitoringChecks.at(-1)?.ts ?? t0
@@ -76,6 +90,56 @@ export default function History({ checks, canManage = false, onRefresh }) {
   const y = (h) => P.t + (H - P.t - P.b) * (1 - h / 100)
   const pts = monitoringChecks.map((c, i) => [x(c.ts, i), y(c.health)])
   const scoreSequence = monitoringChecks.map((c) => Math.round(c.health))
+
+  function renderEntry(c) {
+    const isBaseline = c.kind === 'baseline'
+    const isArchived = Boolean(c.archivedAt)
+    const label = isBaseline ? 'Baseline recording' : (NAMES[c.label] ?? c.label ?? 'Monitoring check')
+    return (
+      <li key={c.id ?? c.ts} className={isArchived ? 'assessment-archived' : ''}>
+        <span className="dot" style={{ background: isBaseline ? 'var(--accent, #19e3c4)' : bandColor(c.health) }} />
+        <span>{label}{isArchived ? ' · Archived' : ''}</span>
+        <span className="mono">{isBaseline ? 'Baseline' : (Number.isFinite(Number(c.health)) ? Math.round(c.health) : '—')}</span>
+        <span className="muted">{new Date(c.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+        <div className="history-actions">
+          <button type="button" className="history-icon-button" title={selectedId === c.id ? 'Close details' : 'View details'} aria-label={selectedId === c.id ? 'Close details' : 'View details'} onClick={() => setSelectedId(selectedId === c.id ? null : c.id)}>
+            <ActionIcon name="view" />
+          </button>
+          {c.audioAvailable && (
+            <button type="button" className="history-icon-button" title="Download audio" aria-label="Download audio" onClick={() => downloadAudio(c)} disabled={Boolean(downloading)}>
+              <ActionIcon name="audio" />
+            </button>
+          )}
+          {canManage && !isArchived && (
+            <button type="button" className="history-icon-button" title="Archive assessment" aria-label="Archive assessment" onClick={() => manage(c, 'archive')} disabled={Boolean(busyId)}>
+              <ActionIcon name="archive" />
+            </button>
+          )}
+          {canManage && isArchived && (
+            <button type="button" className="history-icon-button" title="Restore assessment" aria-label="Restore assessment" onClick={() => manage(c, 'restore')} disabled={Boolean(busyId)}>
+              <ActionIcon name="restore" />
+            </button>
+          )}
+          {canManage && (
+            <button type="button" className="history-icon-button danger" title="Permanently delete assessment" aria-label="Permanently delete assessment" onClick={() => manage(c, 'delete')} disabled={Boolean(busyId)}>
+              <ActionIcon name="delete" />
+            </button>
+          )}
+        </div>
+        {selectedId === c.id && (
+          <div className="assessment-detail">
+            <p><b>Assessment:</b> {label}</p>
+            <p><b>Date:</b> {new Date(c.ts).toLocaleString()}</p>
+            <p><b>Score:</b> {isBaseline ? 'Baseline reference' : (Number.isFinite(Number(c.health)) ? `${Math.round(c.health)} / 100` : 'Not available')}</p>
+            <p><b>Confidence:</b> {Number.isFinite(Number(c.confidence)) ? `${Math.round(c.confidence * 100)}%` : 'Not provided'}</p>
+            <p><b>Recording:</b> {c.audioFileName || (c.audioAvailable ? 'Available in secure storage' : 'No recording attached')}</p>
+            {c.evidence && <details><summary>Evidence details</summary><pre>{JSON.stringify(c.evidence, null, 2)}</pre></details>}
+            {c.result && <details><summary>Full technical result</summary><pre>{JSON.stringify(c.result, null, 2)}</pre></details>}
+          </div>
+        )}
+      </li>
+    )
+  }
 
   return (
     <div>
@@ -122,55 +186,18 @@ export default function History({ checks, canManage = false, onRefresh }) {
       )}
 
       <ul className="checks">
-        {entries.map((c) => {
-          const isBaseline = c.kind === 'baseline'
-          const isArchived = Boolean(c.archivedAt)
-          const label = isBaseline ? 'Baseline recording' : (NAMES[c.label] ?? c.label ?? 'Monitoring check')
-          return (
-            <li key={c.id ?? c.ts} className={isArchived ? 'assessment-archived' : ''}>
-              <span className="dot" style={{ background: isBaseline ? 'var(--accent, #19e3c4)' : bandColor(c.health) }} />
-              <span>{label}{isArchived ? ' · Archived' : ''}</span>
-              <span className="mono">{isBaseline ? 'Baseline' : (Number.isFinite(Number(c.health)) ? Math.round(c.health) : '—')}</span>
-              <span className="muted">{new Date(c.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-              <div className="history-actions">
-                <button type="button" className="btn small" onClick={() => setSelectedId(selectedId === c.id ? null : c.id)}>
-                  {selectedId === c.id ? 'Close' : 'View'}
-                </button>
-                {c.audioAvailable && (
-                  <button type="button" className="btn small" onClick={() => downloadAudio(c)} disabled={Boolean(downloading)}>
-                    {downloading === c.id ? 'Preparing…' : 'Audio'}
-                  </button>
-                )}
-                {canManage && !isArchived && (
-                  <button type="button" className="btn small" onClick={() => manage(c, 'archive')} disabled={Boolean(busyId)}>
-                    {busyId === c.id ? 'Working…' : 'Archive'}
-                  </button>
-                )}
-                {canManage && isArchived && (
-                  <button type="button" className="btn small" onClick={() => manage(c, 'restore')} disabled={Boolean(busyId)}>
-                    {busyId === c.id ? 'Working…' : 'Restore'}
-                  </button>
-                )}
-                {canManage && (
-                  <button type="button" className="btn small" onClick={() => manage(c, 'delete')} disabled={Boolean(busyId)}>
-                    Delete
-                  </button>
-                )}
-              </div>
-              {selectedId === c.id && (
-                <div className="assessment-detail">
-                  <p><b>Assessment:</b> {label}</p>
-                  <p><b>Date:</b> {new Date(c.ts).toLocaleString()}</p>
-                  <p><b>Score:</b> {isBaseline ? 'Baseline reference' : (Number.isFinite(Number(c.health)) ? `${Math.round(c.health)} / 100` : 'Not available')}</p>
-                  <p><b>Confidence:</b> {Number.isFinite(Number(c.confidence)) ? `${Math.round(c.confidence * 100)}%` : 'Not provided'}</p>
-                  <p><b>Recording:</b> {c.audioFileName || (c.audioAvailable ? 'Available in secure storage' : 'No recording attached')}</p>
-                  {c.evidence && <details><summary>Evidence details</summary><pre>{JSON.stringify(c.evidence, null, 2)}</pre></details>}
-                  {c.result && <details><summary>Full technical result</summary><pre>{JSON.stringify(c.result, null, 2)}</pre></details>}
-                </div>
-              )}
-            </li>
-          )
-        })}
+        {baselineEntries.length > 0 && (
+          <li className="baseline-history-group">
+            <details>
+              <summary>
+                <span>Baseline recordings ({baselineEntries.length})</span>
+                <span className="muted">{latestBaseline ? new Date(latestBaseline.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</span>
+              </summary>
+              <ul className="checks baseline-history-list">{baselineEntries.map(renderEntry)}</ul>
+            </details>
+          </li>
+        )}
+        {monitoringEntries.map(renderEntry)}
       </ul>
       {error && <p className="muted small" role="alert">{error}</p>}
     </div>
