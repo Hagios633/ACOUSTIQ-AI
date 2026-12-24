@@ -56,8 +56,15 @@ The Render service uses the `cloud-backend-foundation` branch, has automatic dep
 
 ### Backups and recovery
 
+- **Raw audio retention is 60 days** from the assessment record's creation time. A daily Supabase scheduled job checks for upcoming expiry and expired objects.
+- Seven days before expiry, an `audio_retention_upcoming` audit event is written for the organisation; customer administrators can review it in the organisation audit log.
+- At 60 days, only the original object in the private `acoustiq-audio` bucket is deleted. The assessment row, result, evidence, measurements, history and audit trail remain.
+- Monitoring baseline recordings (`workflow=monitoring, kind=baseline`) are excluded and retained as reference material.
+- Deletion runs through the service-role-only retention Edge Function. A separate random secret is stored in Supabase Vault; the daily `pg_cron` job passes it through `pg_net`. The function validates the secret before accessing data.
+- The scheduled function processes up to 500 assessment records per run. Review its invocation logs and the `audio_retention_events` table after deployment.
+- Assessment rows imported from older local clients without a cloud audio object are not affected.
+- Assessment rows and results remain available after audio expiry; the audio download is no longer available after expiry.
 - Assessment rows, results, evidence and audio object references are stored in Supabase.
-- Raw recordings are kept in the private bucket; no automatic audio-expiry/retention job is configured yet. Set and publish a customer data-retention period before onboarding external organisations; do not assume recordings are automatically deleted.
 - Legacy browser records are not deleted by the migration process; they remain a local backup until the customer confirms migration.
 - Equipment archive is a soft archive; it does not delete assessment history.
 - Before destructive database or Storage maintenance, confirm a current Supabase backup/restore point in the Supabase dashboard and record the restore point.
