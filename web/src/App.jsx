@@ -121,7 +121,7 @@ function ListenButton({ mode, progress, onClick, disabled }) {
           {listening
             ? `${Math.ceil(SECONDS * (1 - progress))}s`
             : mode === 'baseline'
-              ? 'Baseline'
+              ? 'Normal sound'
               : 'Listen'}
         </b>
       </span>
@@ -762,7 +762,7 @@ function App({ user, onSignOut }) {
                           <span className="workflow-stage-label">{t("REFERENCE RECORDING")}</span>
 
 
-                          <h3>{t("Establish Baseline")}</h3>
+                          <h3>{t("Record normal sound")}</h3>
 
 
                           <p>{t("Record the equipment under normal, representative operating conditions. Keep recording distance, operating load and measurement conditions consistent during future recordings.")}</p>
@@ -910,7 +910,7 @@ function App({ user, onSignOut }) {
                       <h2>{machine.name}</h2>
                       <p>
                         {'Live equipment monitoring · '}
-                        {machine.baseline ? 'Baseline established' : 'Baseline required'}
+                        {machine.baseline ? 'Normal sound saved' : 'Normal sound needed'}
                       </p>
                     </div>
                     <span className={`dash-status ${machine.baseline ? 'success' : 'warning'}`}>
@@ -965,7 +965,7 @@ function App({ user, onSignOut }) {
                               : state === 'listening'
                               ? 'Recording in progress. Keep the device still and maintain a consistent distance.'
                               : state === 'baseline-done'
-                                ? <>{t('Baseline saved:')} <b>{Math.round(machine.baseline.measures.rpm)} RPM</b>, {machine.baseline.measures.blades} blades detected. You can now run an assessment.</>
+                                ? <>Normal sound reference saved. The equipment was running at about <b>{Math.round(machine.baseline.measures.rpm)} revolutions per minute</b>, with {machine.baseline.measures.blades} rotating blades detected. You can now check for changes.</>
                                 : !machine.baseline
                                   ? 'Record the equipment while it is operating normally, or import an existing recording, to establish its baseline.'
                                   : 'Record equipment or import an audio file to compare its current sound with the established baseline.'}
@@ -1063,7 +1063,7 @@ function App({ user, onSignOut }) {
                     </span>
                     <span className="muted small">
                       {item.baseline
-                        ? `${Math.round(item.baseline.measures.rpm)} RPM baseline`
+                        ? `Normal sound reference · ${Math.round(item.baseline.measures.rpm)} revolutions per minute`
                         : 'No baseline'}
                     </span>
                     {organizations.find((org) => org.id === item.organizationId)?.role === 'customer_admin' && (
@@ -1172,7 +1172,7 @@ function App({ user, onSignOut }) {
 
                           <small>
                             {item.baseline
-                              ? `Baseline established · ${Math.round(item.baseline.measures.rpm)} RPM`
+                              ? `Normal sound saved · ${Math.round(item.baseline.measures.rpm)} revolutions per minute`
                               : t('Baseline not established')}
                           </small>
                         </div>
