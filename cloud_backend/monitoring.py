@@ -8,7 +8,7 @@ from ml.stetho.health import ae_health, baseline_stats
 from ml.stetho.physics import analyze, band_analytic, diagnose, envelope_spectrum
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "web/public/models/stetho_ae.onnx"
-FAULT_NAMES = {"imbalance":"Imbalance","misalignment":"Misalignment","looseness":"Mechanical looseness","bearing":"Bearing wear","airflow":"Airflow blockage"}
+FAULT_NAMES = {"imbalance":"Fan imbalance","misalignment":"Parts out of line","looseness":"Loose parts","bearing":"Possible bearing wear","airflow":"Restricted airflow"}
 ADVICE = {
  "imbalance":"Inspect the fan blades for dust, damage or bending. Check that the blade hub is fitted straight.",
  "misalignment":"Check that the motor shaft and the part it drives are lined up correctly. Look for a twisted guard or housing.",
