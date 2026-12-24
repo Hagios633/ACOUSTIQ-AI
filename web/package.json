@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "A stethoscope for machines: on-device acoustic fault detection.",
+  "description": "A stethoscope for machines: cloud-hosted acoustic condition monitoring.",
   "author": "Amartya Vikram Singh",
   "license": "MIT",
   "scripts": {
