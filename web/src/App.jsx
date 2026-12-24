@@ -876,6 +876,7 @@ function App({ user, onSignOut }) {
                       </div>
 
                       <div className="ac-monitor-control">
+                        {!canWrite && <p className="muted small" role="status">Read-only access. Ask your organisation administrator for staff access to record baselines or assessments.</p>}
                         <ListenButton
                           mode={mode}
                           progress={progress}
