@@ -225,18 +225,23 @@ The earlier browser benchmark is retained below only as historical DSP reference
 | **Recording → verdict** | Historical local reference: 446 ms; hosted latency not published pending field and production-traffic measurements |
 | First baseline (full shaft-speed and blade search) | Historical local reference: 2.8 s, once per machine |
 
-Model: **1.07 MB** (266k parameters, fp32). The whole app, including the WASM runtime, is cached by the service worker and works **fully offline**. The JS DSP reproduces the Python pipeline exactly: log-mel within 0.01 dB, and every physics measure within 0.1% ([`parity.test.js`](web/tests/parity.test.js)).
+Model: **1.07 MB** (266k parameters, fp32), loaded by the hosted cloud API. The service worker can cache the application shell, but **recording analysis requires an authenticated internet connection**. The former JS DSP implementation was used for numerical parity validation; it is not part of the production analysis path.
 
 ---
 
 ## Run it
 
 ```bash
-# web app (demo rig works with no hardware, mic mode needs https or localhost)
-cd web && npm install && npm run dev          # → http://localhost:5173
+# customer web app (set the Supabase and cloud API values from web/.env.example)
+cd web && npm ci && npm run dev               # → http://localhost:5173
 
-# tests: Python↔JS DSP parity + report verifier
-cd web && npm test
+# frontend regression tests and production build
+cd web && npm test && npm run build
+
+# cloud API syntax and hardware-independent security tests (Python 3.11)
+python -m pip install -r cloud_backend/requirements.txt
+python -m compileall -q cloud_backend tools ml/stetho
+SUPABASE_URL=https://example.supabase.co SUPABASE_PUBLISHABLE_KEY=ci-placeholder PYTHONPATH=. python -m unittest cloud_backend.test_security -v
 ```
 
 ```bash
@@ -289,7 +294,7 @@ results/               metrics JSON from every experiment
 - **Why physics rules on top?** "Anomaly score 7.4" is not actionable, but "1× up 16 dB → check the blades" is. The rules also make the system *auditable*, because every verdict carries the numbers that caused it.
 - **Why envelope analysis instead of the raw FFT?** Phone microphones lose almost everything below 100 Hz, where shaft orders live. Modulation survives.
 - **Why cloud?** Organisation-scoped access, centralised equipment baselines, shared history, private recording storage and consistent analysis across devices. A network connection is required to run assessments.
-- **Why a template report by default?** It is deterministic, free, offline and verifiable. The LLM is an optional nicety, never a dependency.
+- **Why a template report by default?** It is deterministic, free and verifiable. The LLM is optional and never a dependency.
 </details>
 
 ---
