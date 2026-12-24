@@ -129,78 +129,62 @@ function ListenButton({ mode, progress, onClick, disabled }) {
   )
 }
 
+const EVIDENCE_LABELS = {
+  "4x-10x harmonic modulation change": "Higher-pitched vibration patterns",
+  "half-order (0.5x, 1.5x, 2.5x) change": "Vibration between normal rotation steps",
+  "shaft harmonics present": "Repeated vibration patterns",
+  "1x shaft modulation change": "Vibration linked to each full shaft turn",
+  "2x shaft modulation change": "Vibration occurring twice per shaft turn",
+  "3x shaft modulation change": "Vibration occurring three times per shaft turn",
+  "2x/1x ratio": "Comparison of vibration once and twice per turn",
+  "2.5-7.5 kHz energy change": "Higher-frequency sound energy",
+  "high-band kurtosis": "Sharp or impact-like sound changes",
+  "non-synchronous tone prominence": "Unusual tones not tied to shaft speed",
+  "broadband noise floor change": "Overall background noise level",
+  "blade-pass tonality change": "Fan blade sound pattern",
+  "speed change": "Change in running speed",
+}
+
 function Evidence({ res, baseline }) {
   const top = res.rules[0]
-
   return (
     <section className="card">
-      <h3>{t('Evidence')}</h3>
+      <h3>What the recording showed</h3>
+      <p className="muted small">These indicators compare the current recording with this equipment’s normal sound. Higher percentages mean a stronger change in that sound pattern; they do not prove a fault on their own.</p>
       <div className="rules">
         {res.rules.map((rule) => (
           <div key={rule.id} className="rule">
-            <span>{rule.name}</span>
+            <span>{VERDICT[rule.id] || rule.name}</span>
             <div className="bar">
-              <i
-                style={{
-                  width: `${Math.max(2, rule.severity * 100)}%`,
-                  background:
-                    rule.severity >= 0.5
-                      ? 'var(--bad)'
-                      : rule.severity > 0.2
-                        ? 'var(--warn)'
-                        : 'var(--ok)',
-                }}
-              />
+              <i style={{ width: `${Math.max(2, rule.severity * 100)}%`, background: rule.severity >= 0.5 ? 'var(--bad)' : rule.severity > 0.2 ? 'var(--warn)' : 'var(--ok)' }} />
             </div>
             <span className="mono">{Math.round(rule.severity * 100)}%</span>
           </div>
         ))}
       </div>
-
       {top && (
-        <table className="ev">
-          <thead>
-            <tr>
-              <th>{top.name}: measured</th>
-              <th>{t('Now')}</th>
-              <th>{t('Baseline')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {top.evidence.map(([name, now, base, unit]) => (
-              <tr key={name}>
-                <td>{name}</td>
-                <td className="mono">
-                  {unit === 'dB' && base === 0 && now > 0 ? '+' : ''}
-                  {fmt(now)}
-                  {unit && unit !== 'count' && unit !== 'ratio' ? ` ${unit}` : ''}
-                </td>
-                <td className="mono muted">
-                  {base === 0 && (unit === 'dB' || unit === '%')
-                    ? '0'
-                    : fmt(base)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <>
+          <h4>What was compared</h4>
+          <p className="muted small">The values below show how the latest recording compares with the normal recording saved for this equipment.</p>
+          <table className="ev">
+            <thead><tr><th>Sound or movement checked</th><th>Current</th><th>Normal</th></tr></thead>
+            <tbody>
+              {top.evidence.map(([name, now, base, unit]) => (
+                <tr key={name}>
+                  <td>{EVIDENCE_LABELS[name] || name.replace(/\b(1x|2x|3x|4x|10x)\b/g, (_, v) => ({ '1x': 'once per turn', '2x': 'twice per turn', '3x': 'three times per turn', '4x': 'four times per turn', '10x': 'ten times per turn' }[v])).replace(/modulation/gi, 'vibration pattern').replace(/\bchange\b/gi, 'difference')}</td>
+                  <td className="mono">{unit === 'dB' && base === 0 && now > 0 ? '+' : ''}{fmt(now)}{unit && unit !== 'count' && unit !== 'ratio' ? ` ${unit}` : ''}</td>
+                  <td className="mono muted">{base === 0 && (unit === 'dB' || unit === '%') ? '0' : fmt(base)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
-
-      <h4>
-        Envelope spectrum{' '}
-        <span className="muted">
-          · shaft orders of {fmt(res.measures.f1_hz)} Hz (
-          {Math.round(res.measures.rpm)} RPM)
-        </span>
-      </h4>
-      <SpectrumPlot
-        env={res.spectra.env}
-        baseEnv={baseline.env}
-        f1={res.measures.f1_hz}
-      />
-      <p className="legend">
-        <i className="sw now" /> {t("now")} <i className="sw base" /> {t("baseline")}
-      </p>
+      <h4>Sound pattern comparison</h4>
+      <p className="muted small">This chart compares sound patterns in the latest recording (current) with the equipment’s saved normal recording.</p>
+      <SpectrumPlot env={res.spectra.env} baseEnv={baseline.env} f1={res.measures.f1_hz} />
+      <p className="legend"><i className="sw now" /> Current recording <i className="sw base" /> Normal recording</p>
+      <p className="muted small">The system uses the equipment’s running speed (about {Math.round(res.measures.rpm)} revolutions per minute) to line up the sound patterns for comparison.</p>
     </section>
   )
 }
@@ -999,16 +983,16 @@ function App({ user, onSignOut }) {
                         <HealthDial
                           value={res.fused.health}
                           label={VERDICT[res.fused.label]}
-                          sub={`confidence ${Math.round(res.fused.confidence * 100)}%`}
+                          sub={`System confidence: ${Math.round(res.fused.confidence * 100)}% — how sure the system is`}
                         />
                         <p className="report" id="report">
                           {llm?.text ?? res.report.text}
                         </p>
                         <p className="muted small">
                           {llm?.source ?? res.report.source}
-                          {' · '}Cloud processing time: {Math.round(res.timing.totalMs)} ms
+                          {' · '}Analysis completed in {Math.round(res.timing.totalMs)} milliseconds
                           {llm?.error && (
-                            <>. LLM unavailable ({llm.error}). Showing the verified cloud report.</>
+                            <>. The optional report writer is unavailable, so the verified assessment summary is shown.</>
                           )}
                         </p>
                         <div className="row">
