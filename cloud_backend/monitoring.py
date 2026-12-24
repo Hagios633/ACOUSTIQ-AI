@@ -18,7 +18,7 @@ ADVICE = {
  "anomaly":"The sound has changed, but the system cannot match it to a specific known problem. Record it again in a quieter setting and arrange an inspection if the change remains.",
  "healthy":"No unusual change was detected. Continue normal checks and compare future recordings to watch for changes.",
 }
-LABELS = {"imbalance":"imbalance","misalignment":"misalignment","looseness":"mechanical looseness","bearing":"bearing wear","airflow":"airflow blockage","anomaly":"an unclassified anomaly","healthy":"healthy"}
+LABELS = {"imbalance":"fan imbalance","misalignment":"parts out of line","looseness":"loose or poorly secured parts","bearing":"possible bearing wear","airflow":"restricted airflow","anomaly":"an unusual sound pattern","healthy":"healthy"}
 _session = None
 
 def _model():
