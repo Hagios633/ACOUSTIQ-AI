@@ -73,6 +73,28 @@ class AuthenticationAndAuthorizationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(org_id, "org-1")
         self.assertEqual(asset["id"], "asset-1")
 
+    async def test_staff_cannot_archive_or_update_asset(self):
+        asset = {"id": "asset-1", "organization_id": "org-1", "name": "Motor", "metadata": {}}
+        with patch.object(api, "require_asset_access", new=AsyncMock(return_value=("org-1", asset))):
+            with patch.object(api, "require_org_access", new=AsyncMock(return_value=(
+                {"role": "staff"}, {"id": "org-1", "status": "active"}
+            ))):
+                with self.assertRaises(HTTPException) as raised:
+                    await api.update_asset("asset-1", api.AssetUpdate(archived=True), {"id": "staff-1", "token": "jwt"})
+        self.assertEqual(raised.exception.status_code, 403)
+
+    async def test_admin_cannot_overwrite_baseline_through_asset_patch(self):
+        asset = {"id": "asset-1", "organization_id": "org-1", "name": "Motor", "metadata": {}}
+        with patch.object(api, "require_asset_access", new=AsyncMock(return_value=("org-1", asset))):
+            with patch.object(api, "require_org_access", new=AsyncMock(return_value=(
+                {"role": "customer_admin"}, {"id": "org-1", "status": "active"}
+            ))):
+                with self.assertRaises(HTTPException) as raised:
+                    await api.update_asset("asset-1", api.AssetUpdate(metadata={
+                        "monitoring_baseline": {"fake": True}
+                    }), {"id": "admin-1", "token": "jwt"})
+        self.assertEqual(raised.exception.status_code, 422)
+
     async def test_archived_asset_is_not_accessible(self):
         user = {"id": "admin-1", "token": "jwt"}
         memberships = [{"organization_id": "org-1", "role": "customer_admin", "status": "active"}]
