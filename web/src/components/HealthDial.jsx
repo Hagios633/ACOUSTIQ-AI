@@ -30,7 +30,7 @@ export default function HealthDial({ value, label, sub }) {
   const end = START + (SWEEP * shown) / 100
   const [nx, ny] = polar(end, R)
   return (
-    <svg viewBox="0 0 220 200" className="dial" role="img" aria-label={`Health ${Math.round(value)} of 100`}>
+    <svg viewBox="0 0 220 200" className="dial" role="img" aria-label={`Equipment health score: ${Math.round(value)} out of 100`}>
       <path d={arc(START, START + SWEEP)} className="dial-track" />
       <path d={arc(START, START + SWEEP * 0.5)} className="dial-zone" stroke="var(--bad)" />
       <path d={arc(START + SWEEP * 0.5, START + SWEEP * 0.8)} className="dial-zone" stroke="var(--warn)" />
