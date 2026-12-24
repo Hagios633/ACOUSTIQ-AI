@@ -157,7 +157,7 @@ export default function History({ checks, canManage = false, onRefresh }) {
                     <h5>What the system noticed</h5>
                     <ul>
                       {c.result.rules.filter((rule) => rule.severity >= 0.2).slice(0, 3).map((rule) => (
-                        <li key={rule.id}>{NAMES[rule.id] || rule.name || rule.id}: a {rule.severity >= 0.5 ? 'strong' : 'small'} change from the normal recording was found ({Math.round(rule.severity * 100)}%).</li>
+                        <li key={rule.id}>{NAMES[rule.id] || 'Other sound pattern'}: the system marked this as a {rule.severity >= 0.5 ? 'strong' : 'small'} warning ({Math.round(rule.severity * 100)}%). This is not a fault probability.</li>
                       ))}
                     </ul>
                   </>
