@@ -97,7 +97,7 @@ def _evidence(result, machine):
 def _report(ev):
     label = ev["label"]
     confidence = "high" if ev["confidence_pct"] >= 80 else "moderate" if ev["confidence_pct"] >= 60 else "low"
-    condition = "good" if ev["health"] >= 80 else "needs attention" if ev["health"] >= 60 else "needs prompt inspection"
+    condition = "good" if ev["band"] == "green" else "needs attention" if ev["band"] == "yellow" else "needs prompt inspection"
     if label == "healthy":
         lead = f'{ev["machine"]}: no unusual sound change was detected. The equipment health score is {ev["health"]} out of 100.'
     elif label == "anomaly":
