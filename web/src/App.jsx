@@ -171,7 +171,7 @@ function Evidence({ res, baseline }) {
             <tbody>
               {top.evidence.map(([name, now, base, unit]) => (
                 <tr key={name}>
-                  <td>{EVIDENCE_LABELS[name] || 'Other sound measurement'</td>
+                  <td>{EVIDENCE_LABELS[name] || 'Other sound measurement'}</td>
                   <td className="mono">{unit === 'dB' && base === 0 && now > 0 ? '+' : ''}{fmt(now)}{unit === 'dB' ? ' decibels' : unit && unit !== 'count' && unit !== 'ratio' ? ` ${unit}` : ''}</td>
                   <td className="mono muted">{base === 0 && (unit === 'dB' || unit === '%') ? '0' : fmt(base)}</td>
                 </tr>
