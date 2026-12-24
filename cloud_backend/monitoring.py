@@ -98,13 +98,13 @@ def _evidence(result, machine):
 def _report(ev):
     label = ev["label"]
     confidence = "high" if ev["confidence_pct"] >= 80 else "moderate" if ev["confidence_pct"] >= 60 else "low"
-    condition = {"green": "good condition", "yellow": "in need of attention", "red": "in need of prompt inspection"}.get(ev["band"], "in need of inspection")
+    condition = {"green": "in good condition", "yellow": "in need of attention", "red": "in need of prompt inspection"}.get(ev["band"], "in need of inspection")
     if label == "healthy":
         lead = f'{ev["machine"]}: no unusual sound change was detected. The equipment health score is {ev["health"]} out of 100.'
     elif label == "anomaly":
         lead = f'{ev["machine"]}: the sound is different from its normal recording. The system could not identify one specific problem. The equipment health score is {ev["health"]} out of 100.'
     else:
-        lead = f'{ev["machine"]}: the sound pattern most closely matches {LABELS[label]}. The equipment health score is {ev["health"]} out of 100. This means the equipment is in {condition}. The system confidence is {confidence} ({ev["confidence_pct"]}%).'
+        lead = f'{ev["machine"]}: the sound pattern most closely matches {LABELS[label]}. The equipment health score is {ev["health"]} out of 100. This means the equipment is {condition}. The system confidence is {confidence} ({ev["confidence_pct"]}%).'
     why = ""
     if label not in ("healthy", "anomaly"):
         item = ev["top_rule"]["evidence"][0]
