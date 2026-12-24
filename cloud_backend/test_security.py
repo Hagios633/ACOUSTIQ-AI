@@ -95,6 +95,23 @@ class AuthenticationAndAuthorizationTests(unittest.IsolatedAsyncioTestCase):
                     }), {"id": "admin-1", "token": "jwt"})
         self.assertEqual(raised.exception.status_code, 422)
 
+    async def test_asset_from_another_organisation_is_denied(self):
+        user = {"id": "staff-org-1", "token": "jwt"}
+        memberships = [{"organization_id": "org-1", "role": "staff", "status": "active"}]
+        async def sb_side_effect(method, path, token, **kwargs):
+            if path == "/rest/v1/organizations":
+                return [{"id": "org-1", "status": "active"}]
+            if path == "/rest/v1/assets":
+                # The asset lookup is constrained to the caller's organisation.
+                self.assertEqual(kwargs["params"]["organization_id"], "eq.org-1")
+                return []
+            raise AssertionError(path)
+        with patch.object(api, "active_memberships", new=AsyncMock(return_value=memberships)):
+            with patch.object(api, "sb_request", new=AsyncMock(side_effect=sb_side_effect)):
+                with self.assertRaises(HTTPException) as raised:
+                    await api.require_asset_access(user, "asset-in-org-2")
+        self.assertEqual(raised.exception.status_code, 403)
+
     async def test_archived_asset_is_not_accessible(self):
         user = {"id": "admin-1", "token": "jwt"}
         memberships = [{"organization_id": "org-1", "role": "customer_admin", "status": "active"}]

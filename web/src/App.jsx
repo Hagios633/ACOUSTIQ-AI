@@ -825,6 +825,7 @@ function App({ user, onSignOut }) {
                   <div className="row">
                     <input
                       id="name"
+                      aria-label={t("Machine name, e.g. Cooling fan")}
                       placeholder={t("Machine name, e.g. Cooling fan")}
                       value={newName}
                       onChange={(event) => setNewName(event.target.value)}
@@ -900,7 +901,7 @@ function App({ user, onSignOut }) {
                     </section>
                   )}
 
-                  {err && <p className="error">{err}</p>}
+                  {err && <p className="error" role="alert">{err}</p>}
 
                   {machine && state === 'result' && res && (
                     <div className="result">
@@ -999,6 +1000,7 @@ function App({ user, onSignOut }) {
 
                 <div className="row">
                   <input
+                    aria-label={t("New equipment name")}
                     placeholder={t("New equipment name")}
                     value={newName}
                     onChange={(event) => setNewName(event.target.value)}
@@ -1040,7 +1042,7 @@ function App({ user, onSignOut }) {
                     <div className="ac-page-eyebrow">ORGANISATION</div>
                     <h3>Active organisation</h3>
                   </div>
-                  <select value={organizationId} onChange={(event) => setOrganizationId(event.target.value)}>
+                  <select aria-label={t("Active organisation")} value={organizationId} onChange={(event) => setOrganizationId(event.target.value)}>
                     {organizations.map((org) => <option key={org.id} value={org.id}>{org.name} · {org.role}</option>)}
                   </select>
                 </div>
@@ -1149,6 +1151,7 @@ function App({ user, onSignOut }) {
 
                 <div className="row">
                   <input
+                    aria-label={t("Equipment name, e.g. Main drive motor")}
                     placeholder={t("Equipment name, e.g. Main drive motor")}
                     value={newName}
                     onChange={(event) => setNewName(event.target.value)}

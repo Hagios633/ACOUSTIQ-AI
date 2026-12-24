@@ -1,6 +1,6 @@
 // Grounded report. The writer (template or LLM) only ever sees the evidence
 // object; a verifier rejects any text containing a number or fault name that
-// is not in that evidence. The template is the offline default and fallback.
+// is not in that evidence. The hosted cloud template is the default and fallback.
 
 export const ADVICE = {
   imbalance: 'Check the blades for dust build-up, a chip or a bent blade, and make sure the blade hub is seated straight.',
@@ -63,7 +63,7 @@ export function templateReport(ev) {
   } else if (ev.label === 'anomaly') {
     why = ` The autoencoder's error is ${ev.ae_z} standard deviations above this machine's baseline.`
   }
-  return { text: `${lead}${why} ${ADVICE[ev.label]}`, source: 'on-device template' }
+  return { text: `${lead}${why} ${ADVICE[ev.label]}`, source: 'cloud template' }
 }
 
 /** Reject text that cites numbers or faults not present in the evidence. */
