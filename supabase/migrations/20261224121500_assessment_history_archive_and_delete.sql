@@ -24,7 +24,7 @@ begin
   if auth.uid() is null then
     raise exception 'Authentication required' using errcode = '28000';
   end if;
-  if p_action not in ('archive', 'restore', 'delete') then
+  if p_action is null or p_action not in ('archive', 'restore', 'delete') then
     raise exception 'Unsupported assessment action' using errcode = '22023';
   end if;
 
