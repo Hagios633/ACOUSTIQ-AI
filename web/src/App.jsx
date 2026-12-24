@@ -41,6 +41,9 @@ function mapCloudCheck(row) {
     kind: result.kind,
     audioAvailable: Boolean(row.audio_available),
     audioFileName: row.audio_file_name || null,
+    archivedAt: row.archived_at || null,
+    result,
+    evidence: row.evidence || {},
   }
 }
 
@@ -265,6 +268,7 @@ function App({ user, onSignOut }) {
   const selectedOrganization = organizations.find((item) => item.id === organizationId)
   const machineOrganization = organizations.find((item) => item.id === machine?.organizationId)
   const canWrite = ['customer_admin', 'staff'].includes(machineOrganization?.role)
+  const canManageAssessments = machineOrganization?.role === 'customer_admin'
   const canCreate = ['customer_admin', 'staff'].includes(selectedOrganization?.role)
 
   const refresh = useCallback(async () => {
@@ -278,9 +282,9 @@ function App({ user, onSignOut }) {
     return items
   }, [])
 
-  const refreshHistory = useCallback(async (assetId) => {
+  const refreshHistory = useCallback(async (assetId, includeArchived = false) => {
     if (!assetId) { setChecks([]); return }
-    const response = await listAssessments(assetId, 100)
+    const response = await listAssessments(assetId, 100, includeArchived)
     setChecks((response.items || []).map(mapCloudCheck).filter(Boolean))
   }, [])
 
@@ -1047,7 +1051,11 @@ function App({ user, onSignOut }) {
 
               <section className="card">
                 <h3>{machine?.name ?? t('Selected asset')}</h3>
-                <History checks={checks} />
+                <History
+                  checks={checks}
+                  canManage={canManageAssessments}
+                  onRefresh={(includeArchived) => refreshHistory(mid, includeArchived)}
+                />
               </section>
 
               <section className="card">
