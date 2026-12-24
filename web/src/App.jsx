@@ -29,15 +29,21 @@ function mapCloudAsset(asset) {
 
 function mapCloudCheck(row) {
   const result = row.result || {}
-  if (result.workflow !== 'monitoring' || result.kind !== 'check') return null
+  if (result.workflow !== 'monitoring' || !['baseline', 'check'].includes(result.kind)) return null
   return {
     ...result,
     id: row.id,
     machineId: row.asset_id,
-    ts: Date.parse(row.assessed_at) || Date.now(),
+    ts: Date.parse(row.assessed_at || row.created_at) || Date.now(),
     health: result.fused?.health,
     label: result.fused?.label,
     confidence: result.fused?.confidence,
+    kind: result.kind,
+    audioAvailable: Boolean(row.audio_available),
+    audioFileName: row.audio_file_name || null,
+    archivedAt: row.archived_at || null,
+    result,
+    evidence: row.evidence || {},
   }
 }
 
@@ -245,6 +251,7 @@ function App({ user, onSignOut }) {
   useEffect(() => installDOMLocalization((value, lang) => translate(value, lang), language), [language])
 
   const [state, setState] = useState('idle')
+  const [uploading, setUploading] = useState(false)
   const [progress, setProgress] = useState(0)
   const [analyser, setAnalyser] = useState(null)
   const [res, setRes] = useState(null)
@@ -261,6 +268,7 @@ function App({ user, onSignOut }) {
   const selectedOrganization = organizations.find((item) => item.id === organizationId)
   const machineOrganization = organizations.find((item) => item.id === machine?.organizationId)
   const canWrite = ['customer_admin', 'staff'].includes(machineOrganization?.role)
+  const canManageAssessments = machineOrganization?.role === 'customer_admin'
   const canCreate = ['customer_admin', 'staff'].includes(selectedOrganization?.role)
 
   const refresh = useCallback(async () => {
@@ -274,9 +282,9 @@ function App({ user, onSignOut }) {
     return items
   }, [])
 
-  const refreshHistory = useCallback(async (assetId) => {
+  const refreshHistory = useCallback(async (assetId, includeArchived = false) => {
     if (!assetId) { setChecks([]); return }
-    const response = await listAssessments(assetId, 100)
+    const response = await listAssessments(assetId, 100, includeArchived)
     setChecks((response.items || []).map(mapCloudCheck).filter(Boolean))
   }, [])
 
@@ -327,7 +335,7 @@ function App({ user, onSignOut }) {
   }
 
   const listen = async () => {
-    if (!machine || state === 'listening' || state === 'analyzing') return
+    if (!machine || state === 'listening' || state === 'analyzing' || uploading) return
     if (!canWrite) {
       setErr('This membership is read-only. Ask your organisation administrator for staff access.')
       return
@@ -354,11 +362,12 @@ function App({ user, onSignOut }) {
         await createMonitoringBaseline(machine.id, recording)
         await refresh()
         setState('baseline-done')
+        refreshHistory(machine.id).catch((error) => setErr(`Baseline saved, but history could not refresh: ${error.message || error}`))
       } else {
         const response = await createMonitoringCheck(machine.id, recording)
         setRes(response.result)
-        await refreshHistory(machine.id)
         setState('result')
+        refreshHistory(machine.id).catch((error) => setErr(`Assessment completed, but history could not refresh: ${error.message || error}`))
       }
     } catch (error) {
       console.error(error)
@@ -368,6 +377,71 @@ function App({ user, onSignOut }) {
           : String(error.message || error),
       )
       setState('idle')
+    }
+  }
+
+  const importAudio = async (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const allowedExtensions = ['.wav', '.m4a', '.mp3', '.flac', '.ogg']
+    const extension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'))
+    const isAudio = allowedExtensions.includes(extension)
+
+    if (!machine) {
+      setErr('Select an equipment profile before importing audio.')
+      event.target.value = ''
+      return
+    }
+    if (!canWrite) {
+      setErr('This membership is read-only. Ask your organisation administrator for staff access.')
+      event.target.value = ''
+      return
+    }
+    if (!isAudio) {
+      setErr('Choose a supported audio recording: WAV, M4A, MP3, FLAC or OGG.')
+      event.target.value = ''
+      return
+    }
+    if (file.size === 0) {
+      setErr('The selected audio file is empty.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      setErr('The audio file exceeds the 100 MB upload limit.')
+      event.target.value = ''
+      return
+    }
+    if (state === 'listening' || state === 'analyzing' || uploading) {
+      event.target.value = ''
+      return
+    }
+
+    const isBaseline = !machine.baseline
+    setErr(null)
+    setRes(null)
+    setLlm(null)
+    setUploading(true)
+    setState('uploading')
+    try {
+      if (isBaseline) {
+        await createMonitoringBaseline(machine.id, file)
+        await refresh()
+        setState('baseline-done')
+        refreshHistory(machine.id).catch((error) => setErr(`Baseline saved, but history could not refresh: ${error.message || error}`))
+      } else {
+        const response = await createMonitoringCheck(machine.id, file)
+        setRes(response.result)
+        setState('result')
+        refreshHistory(machine.id).catch((error) => setErr(`Assessment completed, but history could not refresh: ${error.message || error}`))
+      }
+    } catch (error) {
+      console.error('Imported audio processing failed:', error)
+      setErr(String(error.message || error))
+      setState('idle')
+    } finally {
+      setUploading(false)
+      event.target.value = ''
     }
   }
 
@@ -860,7 +934,7 @@ function App({ user, onSignOut }) {
                     </span>
                   </section>
 
-                  {(state === 'listening' || state === 'analyzing' || state === 'idle' || state === 'baseline-done') && (
+                  {(state === 'listening' || state === 'analyzing' || state === 'uploading' || state === 'idle' || state === 'baseline-done') && (
                     <section className="ac-monitor-workspace">
                       <div className="ac-monitor-visual">
                         {state === 'listening' || state === 'analyzing' ? (
@@ -882,19 +956,35 @@ function App({ user, onSignOut }) {
                           mode={mode}
                           progress={progress}
                           onClick={listen}
-                          disabled={state === 'analyzing' || !canWrite}
+                          disabled={state === 'analyzing' || state === 'uploading' || uploading || !canWrite}
                         />
 
+                        <label
+                          className="btn ghost"
+                          style={{ opacity: uploading || !canWrite ? 0.5 : 1, pointerEvents: uploading || !canWrite ? 'none' : 'auto' }}
+                        >
+                          {uploading ? 'Uploading audio…' : 'Import audio file'}
+                          <input
+                            type="file"
+                            accept=".wav,.m4a,.mp3,.flac,.ogg,audio/wav,audio/mp4,audio/mpeg,audio/flac,audio/ogg"
+                            onChange={importAudio}
+                            disabled={uploading || !canWrite}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+
                         <p className="hint">
-                          {state === 'analyzing'
-                            ? 'Analyzing acoustic recording…'
-                            : state === 'listening'
+                          {state === 'uploading'
+                            ? 'Uploading recording to secure cloud storage and processing it…'
+                            : state === 'analyzing'
+                              ? 'Analyzing acoustic recording…'
+                              : state === 'listening'
                               ? 'Recording in progress. Keep the device still and maintain a consistent distance.'
                               : state === 'baseline-done'
                                 ? <>{t('Baseline saved:')} <b>{Math.round(machine.baseline.measures.rpm)} RPM</b>, {machine.baseline.measures.blades} blades detected. You can now run an assessment.</>
                                 : !machine.baseline
-                                  ? 'Record the equipment while it is operating normally to establish its baseline.'
-                                  : 'Start a recording to compare the current sound with the established baseline.'}
+                                  ? 'Record the equipment while it is operating normally, or import an existing recording, to establish its baseline.'
+                                  : 'Record equipment or import an audio file to compare its current sound with the established baseline.'}
                         </p>
 
                       </div>
@@ -961,7 +1051,11 @@ function App({ user, onSignOut }) {
 
               <section className="card">
                 <h3>{machine?.name ?? t('Selected asset')}</h3>
-                <History checks={checks} />
+                <History
+                  checks={checks}
+                  canManage={canManageAssessments}
+                  onRefresh={(includeArchived) => refreshHistory(mid, includeArchived)}
+                />
               </section>
 
               <section className="card">
