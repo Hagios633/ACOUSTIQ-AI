@@ -1,5 +1,5 @@
 -- Initial authenticated cloud-processing RPCs and private audio bucket policies.
--- The next migration corrects the JSONB key-column alias in the assessment RPC.
+-- The next migration reasserts the corrected JSONB key-column alias for upgrade parity.
 
 create or replace function public.acoustiq_can_access_audio_object(
   object_name text,
@@ -119,7 +119,7 @@ begin
     raise exception 'Invalid assessment update' using errcode = '22023';
   end if;
   if exists (
-    select 1 from jsonb_object_keys(p_values) as key
+    select 1 from jsonb_object_keys(p_values) as keys(key)
     where key not in (
       'audio_storage_path','audio_file_name','audio_content_type','audio_size_bytes',
       'duration_seconds','processing_status','processing_error','processing_started_at',
