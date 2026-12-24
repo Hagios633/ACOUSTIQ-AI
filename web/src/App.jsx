@@ -49,12 +49,12 @@ function mapCloudCheck(row) {
 
 const VERDICT = {
   healthy: 'Healthy',
-  imbalance: 'Imbalance',
-  misalignment: 'Misalignment',
-  looseness: 'Looseness',
-  bearing: 'Bearing wear',
-  airflow: 'Airflow blocked',
-  anomaly: 'Abnormal sound',
+  imbalance: 'Fan imbalance',
+  misalignment: 'Parts out of line',
+  looseness: 'Loose parts',
+  bearing: 'Possible bearing wear',
+  airflow: 'Restricted airflow',
+  anomaly: 'Unusual sound pattern',
 }
 
 const NAVIGATION = [
@@ -983,8 +983,9 @@ function App({ user, onSignOut }) {
                         <HealthDial
                           value={res.fused.health}
                           label={VERDICT[res.fused.label]}
-                          sub={`System confidence: ${Math.round(res.fused.confidence * 100)}% — how sure the system is`}
+                          sub={`Confidence: ${Math.round(res.fused.confidence * 100)}%`}
                         />
+                        <p className="muted small">Health score: 0 to 100. A higher score means the sound is closer to the equipment’s normal recording. Confidence shows how sure the system is about this result.</p>
                         <p className="report" id="report">
                           {llm?.text ?? res.report.text}
                         </p>
