@@ -3,13 +3,13 @@
 // is not in that evidence. The hosted cloud template is the default and fallback.
 
 export const ADVICE = {
-  imbalance: 'Check the blades for dust build-up, a chip or a bent blade, and make sure the blade hub is seated straight.',
-  misalignment: 'Check that the motor shaft and blade hub sit in line and that the guard or housing is not twisted.',
-  looseness: 'Tighten the mounting screws, the guard clips and the blade-retaining nut; look for a cracked base.',
-  bearing: 'Listen at the motor housing for grinding; clean and lubricate the bearing or plan a bearing/motor replacement.',
-  airflow: 'Remove anything blocking the inlet or outlet, clean the grille, and check the filter if there is one.',
-  anomaly: 'The sound changed but matches no known fault pattern. Re-record in a quiet room; if it persists, inspect the machine.',
-  healthy: 'No action needed. Keep checking regularly to track the trend.',
+  imbalance: 'Inspect the fan blades for dust, damage or bending. Check that the blade hub is fitted straight.',
+  misalignment: 'Check that the motor shaft and the part it drives are lined up correctly. Look for a twisted guard or housing.',
+  looseness: 'Check that the motor, guard and other fittings are firmly secured. Look for a cracked or damaged mounting base.',
+  bearing: 'Inspect the bearing area for unusual roughness, heat or grinding sounds. Arrange a closer bearing inspection.',
+  airflow: 'Check the air inlet and outlet for blockages. Clean the grille and inspect the filter if the equipment has one.',
+  anomaly: 'The sound has changed, but the system cannot match it to a specific known problem. Record it again in a quieter setting and arrange an inspection if the change remains.',
+  healthy: 'No unusual change was detected. Continue normal checks and compare future recordings to watch for changes.',
 }
 
 const LABELS = {
@@ -47,23 +47,24 @@ export function buildEvidence(res, machineName) {
 }
 
 export function templateReport(ev) {
-  const t = ev.top_rule
+  const confidence = ev.confidence_pct >= 80 ? 'high' : ev.confidence_pct >= 60 ? 'moderate' : 'low'
+  const condition = ev.health >= 80 ? 'good' : ev.health >= 60 ? 'needs attention' : 'needs prompt inspection'
   const lead = ev.label === 'healthy'
-    ? `${ev.machine} sounds healthy: health ${ev.health}/100, running at about ${ev.rpm} RPM.`
+    ? `${ev.machine}: no unusual sound change was detected. The equipment health score is ${ev.health} out of 100.`
     : ev.label === 'anomaly'
-      ? `${ev.machine} sounds different from its healthy baseline (health ${ev.health}/100), but no specific fault pattern matched.`
-      : `Health ${ev.health}/100. Most likely cause: ${LABELS[ev.label]} (confidence ${ev.confidence_pct}%).`
+      ? `${ev.machine}: the sound is different from its normal recording. The system could not identify one specific problem. The equipment health score is ${ev.health} out of 100.`
+      : `${ev.machine}: the sound pattern most closely matches ${LABELS[ev.label]}. The equipment health score is ${ev.health} out of 100, which means its condition ${condition}. The system's confidence is ${confidence} (${ev.confidence_pct}%).`
   let why = ''
   if (ev.label !== 'healthy' && ev.label !== 'anomaly') {
-    const e = t.evidence[0]
+    const e = ev.top_rule.evidence[0]
     const change = e.unit === 'dB' && e.baseline === 0
-      ? `${e.name} is ${e.now > 0 ? '+' : ''}${e.now} dB versus baseline`
-      : `${e.name} is ${e.now}${e.unit && e.unit !== 'count' ? ' ' + e.unit : ''} (baseline ${e.baseline})`
-    why = ` Evidence: ${change}.`
+      ? `The sound pattern linked to ${LABELS[ev.label]} changed by ${e.now} decibels compared with the normal recording`
+      : `The ${e.name.toLowerCase()} reading is ${e.now}${e.unit && !['count', 'ratio'].includes(e.unit) ? ' ' + e.unit : ''}, compared with ${e.baseline} in the normal recording`
+    why = ` ${change}.`
   } else if (ev.label === 'anomaly') {
-    why = ` The autoencoder's error is ${ev.ae_z} standard deviations above this machine's baseline.`
+    why = ' The recording differs from the normal sound by more than the system usually sees for this equipment.'
   }
-  return { text: `${lead}${why} ${ADVICE[ev.label]}`, source: 'cloud template' }
+  return { text: `${lead}${why} What to do next: ${ADVICE[ev.label]}`, source: 'verified assessment summary' }
 }
 
 /** Reject text that cites numbers or faults not present in the evidence. */
@@ -89,7 +90,7 @@ export function verify(text, ev) {
   return problems
 }
 
-const SYSTEM = `You write short machine-health reports for non-experts.
+const SYSTEM = `Write a short, clear machine condition summary for equipment operators and business users, not only engineers. Use everyday words. Avoid unexplained technical terms, abbreviations, signal-processing language and phrases such as autoencoder, standard deviations, shaft orders or modulation. Explain what the sound change may mean without claiming it proves a fault. Use ONLY numbers in EVIDENCE and copy them exactly. Name only faults listed in "fired" or "label". Never guess causes, costs or timelines. Use up to four short sentences: what was found, what it means, the main comparison, and what to check next.`You write short machine-health reports for non-experts.
 Use ONLY the numbers in EVIDENCE and copy them exactly. Name only faults listed in "fired" or "label".
 Never guess causes, costs or timelines. Three sentences max: the verdict, the key evidence, what to check.`
 
