@@ -3,9 +3,24 @@ import { supabase } from '../admin/supabase.js'
 import { translate } from '../i18n.js'
 import { archiveAssessment, deleteAssessment, restoreAssessment } from '../cloudApi.js'
 import { bandColor } from './HealthDial.jsx'
+import { buildEvidence, templateReport } from '../dsp/report.js'
 
-const NAMES = { healthy: 'Healthy', imbalance: 'Imbalance', misalignment: 'Misalignment', looseness: 'Looseness',
-  bearing: 'Bearing wear', airflow: 'Airflow blocked', anomaly: 'Anomaly' }
+const NAMES = { healthy: 'No unusual change', imbalance: 'Fan imbalance', misalignment: 'Parts out of line', looseness: 'Loose parts',
+  bearing: 'Possible bearing wear', airflow: 'Restricted airflow', anomaly: 'Unusual sound pattern' }
+
+function plainAssessmentSummary(result, isBaseline) {
+  if (result?.rules?.length && result?.fused && result?.measures) {
+    try {
+      const evidence = buildEvidence(result, result.evidence?.machine || 'This equipment')
+      return templateReport(evidence).text
+    } catch {
+      // Older records may not contain every field required to rebuild a report.
+    }
+  }
+  return result?.report?.text || (isBaseline
+    ? 'This recording has been saved as the normal sound reference for this equipment.'
+    : 'The recording was assessed and saved. A written explanation is not available for this older record.')
+}
 
 function ActionIcon({ name }) {
   const paths = {
@@ -94,12 +109,12 @@ export default function History({ checks, canManage = false, onRefresh }) {
   function renderEntry(c) {
     const isBaseline = c.kind === 'baseline'
     const isArchived = Boolean(c.archivedAt)
-    const label = isBaseline ? 'Baseline recording' : (NAMES[c.label] ?? c.label ?? 'Monitoring check')
+    const label = isBaseline ? 'Normal sound recording' : (NAMES[c.label] ?? 'Other assessment')
     return (
       <li key={c.id ?? c.ts} className={isArchived ? 'assessment-archived' : ''}>
         <span className="dot" style={{ background: isBaseline ? 'var(--accent, #19e3c4)' : bandColor(c.health) }} />
         <span>{label}{isArchived ? ' · Archived' : ''}</span>
-        <span className="mono">{isBaseline ? 'Baseline' : (Number.isFinite(Number(c.health)) ? Math.round(c.health) : '—')}</span>
+        <span className="mono">{isBaseline ? 'Normal sound' : (Number.isFinite(Number(c.health)) ? Math.round(c.health) : '—')}</span>
         <span className="muted">{new Date(c.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
         <div className="history-actions">
           <button type="button" className="history-icon-button" title={selectedId === c.id ? 'Close details' : 'View details'} aria-label={selectedId === c.id ? 'Close details' : 'View details'} onClick={() => setSelectedId(selectedId === c.id ? null : c.id)}>
@@ -130,11 +145,26 @@ export default function History({ checks, canManage = false, onRefresh }) {
           <div className="assessment-detail">
             <p><b>Assessment:</b> {label}</p>
             <p><b>Date:</b> {new Date(c.ts).toLocaleString()}</p>
-            <p><b>Score:</b> {isBaseline ? 'Baseline reference' : (Number.isFinite(Number(c.health)) ? `${Math.round(c.health)} / 100` : 'Not available')}</p>
-            <p><b>Confidence:</b> {Number.isFinite(Number(c.confidence)) ? `${Math.round(c.confidence * 100)}%` : 'Not provided'}</p>
+            <p><b>Equipment health score:</b> {isBaseline ? 'Normal sound reference' : (Number.isFinite(Number(c.health)) ? `${Math.round(c.health)} out of 100` : 'Not available')}</p>
+            <p><b>System confidence:</b> {Number.isFinite(Number(c.confidence)) ? `${Math.round(c.confidence * 100)}% (how sure the system is)` : 'Not provided'}</p>
             <p><b>Recording:</b> {c.audioFileName || (c.audioAvailable ? 'Available in secure storage' : 'No recording attached')}</p>
-            {c.evidence && <details><summary>Evidence details</summary><pre>{JSON.stringify(c.evidence, null, 2)}</pre></details>}
-            {c.result && <details><summary>Full technical result</summary><pre>{JSON.stringify(c.result, null, 2)}</pre></details>}
+            {c.result && (
+              <div className="assessment-plain-summary">
+                <h5>What this result means</h5>
+                <p>{plainAssessmentSummary(c.result, isBaseline)}</p>
+                {c.result.rules?.length > 0 && (
+                  <>
+                    <h5>What the system noticed</h5>
+                    <ul>
+                      {c.result.rules.filter((rule) => rule.severity >= 0.2).slice(0, 3).map((rule) => (
+                        <li key={rule.id}>{NAMES[rule.id] || 'Other sound pattern'}: the system marked this as a {rule.severity >= 0.5 ? 'strong' : 'small'} warning ({Math.round(rule.severity * 100)}%). This is not a fault probability.</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {c.result.migrated_from_device && <p className="muted small">This older record was brought in from a previous device. Its original recording and detailed sound measurements were not available.</p>}
+              </div>
+            )}
           </div>
         )}
       </li>
@@ -162,7 +192,7 @@ export default function History({ checks, canManage = false, onRefresh }) {
 
       {monitoringChecks.length > 1 && (
         <p className="trend">
-          Health scores (oldest to newest): <b>{scoreSequence.join(' → ')}</b> across {monitoringChecks.length} checks.
+          Equipment health scores, oldest to newest: <b>{scoreSequence.join(' → ')}</b> across {monitoringChecks.length} checks. Higher scores generally indicate a healthier sound pattern.
         </p>
       )}
 
@@ -190,7 +220,7 @@ export default function History({ checks, canManage = false, onRefresh }) {
           <li className="baseline-history-group">
             <details>
               <summary>
-                <span>Baseline recordings ({baselineEntries.length})</span>
+                <span>Normal sound recordings ({baselineEntries.length})</span>
                 <span className="muted">{latestBaseline ? new Date(latestBaseline.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</span>
               </summary>
               <ul className="checks baseline-history-list">{baselineEntries.map(renderEntry)}</ul>

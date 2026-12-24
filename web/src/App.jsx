@@ -49,12 +49,12 @@ function mapCloudCheck(row) {
 
 const VERDICT = {
   healthy: 'Healthy',
-  imbalance: 'Imbalance',
-  misalignment: 'Misalignment',
-  looseness: 'Looseness',
-  bearing: 'Bearing wear',
-  airflow: 'Airflow blocked',
-  anomaly: 'Abnormal sound',
+  imbalance: 'Fan imbalance',
+  misalignment: 'Parts out of line',
+  looseness: 'Loose parts',
+  bearing: 'Possible bearing wear',
+  airflow: 'Restricted airflow',
+  anomaly: 'Unusual sound pattern',
 }
 
 const NAVIGATION = [
@@ -121,7 +121,7 @@ function ListenButton({ mode, progress, onClick, disabled }) {
           {listening
             ? `${Math.ceil(SECONDS * (1 - progress))}s`
             : mode === 'baseline'
-              ? 'Baseline'
+              ? 'Normal sound'
               : 'Listen'}
         </b>
       </span>
@@ -129,78 +129,63 @@ function ListenButton({ mode, progress, onClick, disabled }) {
   )
 }
 
+const EVIDENCE_LABELS = {
+  "4x-10x harmonic modulation change": "Higher-pitched vibration patterns",
+  "half-order (0.5x, 1.5x, 2.5x) change": "Vibration between the motor’s usual turning patterns",
+  "shaft harmonics present": "Repeated vibration patterns",
+  "1x shaft modulation change": "Vibration once during each full motor turn",
+  "2x shaft modulation change": "Vibration twice during each full motor turn",
+  "3x shaft modulation change": "Vibration three times during each full motor turn",
+  "2x/1x ratio": "Comparison of vibration once and twice per turn",
+  "2.5-7.5 kHz energy change": "Higher-frequency sound energy",
+  "high-band kurtosis": "Sharp or impact-like sound changes",
+  "non-synchronous tone prominence": "Unusual tones that do not follow motor speed",
+  "broadband noise floor change": "Overall background noise level",
+  "blade-pass tonality change": "Fan blade sound pattern",
+  "speed change": "Change in running speed",
+}
+
 function Evidence({ res, baseline }) {
   const top = res.rules[0]
-
   return (
     <section className="card">
-      <h3>{t('Evidence')}</h3>
+      <h3>What the recording showed</h3>
+      <p className="muted small">These indicators compare the current recording with this equipment’s normal sound. The percentage shows how strongly the system flagged a sound pattern. It is not the probability that a fault exists.</p>
       <div className="rules">
         {res.rules.map((rule) => (
           <div key={rule.id} className="rule">
-            <span>{rule.name}</span>
+            <span>{VERDICT[rule.id] || rule.name}</span>
             <div className="bar">
-              <i
-                style={{
-                  width: `${Math.max(2, rule.severity * 100)}%`,
-                  background:
-                    rule.severity >= 0.5
-                      ? 'var(--bad)'
-                      : rule.severity > 0.2
-                        ? 'var(--warn)'
-                        : 'var(--ok)',
-                }}
-              />
+              <i style={{ width: `${Math.max(2, rule.severity * 100)}%`, background: rule.severity >= 0.5 ? 'var(--bad)' : rule.severity > 0.2 ? 'var(--warn)' : 'var(--ok)' }} />
             </div>
             <span className="mono">{Math.round(rule.severity * 100)}%</span>
           </div>
         ))}
       </div>
-
       {top && (
-        <table className="ev">
-          <thead>
-            <tr>
-              <th>{top.name}: measured</th>
-              <th>{t('Now')}</th>
-              <th>{t('Baseline')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {top.evidence.map(([name, now, base, unit]) => (
-              <tr key={name}>
-                <td>{name}</td>
-                <td className="mono">
-                  {unit === 'dB' && base === 0 && now > 0 ? '+' : ''}
-                  {fmt(now)}
-                  {unit && unit !== 'count' && unit !== 'ratio' ? ` ${unit}` : ''}
-                </td>
-                <td className="mono muted">
-                  {base === 0 && (unit === 'dB' || unit === '%')
-                    ? '0'
-                    : fmt(base)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <>
+          <h4>What was compared</h4>
+          <p className="muted small">The values below show how the latest recording compares with the normal recording saved for this equipment.</p>
+          <table className="ev">
+            <thead><tr><th>Sound or movement checked</th><th>Current</th><th>Normal</th></tr></thead>
+            <tbody>
+              {top.evidence.map(([name, now, base, unit]) => (
+                <tr key={name}>
+                  <td>{EVIDENCE_LABELS[name] || 'Other sound measurement'}</td>
+                  <td className="mono">{unit === 'dB' && base === 0 && now > 0 ? '+' : ''}{fmt(now)}{unit === 'dB' ? ' decibels' : unit && unit !== 'count' && unit !== 'ratio' ? ` ${unit}` : ''}</td>
+                  <td className="mono muted">{base === 0 && (unit === 'dB' || unit === '%') ? '0' : fmt(base)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
-
-      <h4>
-        Envelope spectrum{' '}
-        <span className="muted">
-          · shaft orders of {fmt(res.measures.f1_hz)} Hz (
-          {Math.round(res.measures.rpm)} RPM)
-        </span>
-      </h4>
-      <SpectrumPlot
-        env={res.spectra.env}
-        baseEnv={baseline.env}
-        f1={res.measures.f1_hz}
-      />
-      <p className="legend">
-        <i className="sw now" /> {t("now")} <i className="sw base" /> {t("baseline")}
-      </p>
+      <h4>Sound pattern comparison</h4>
+      <p className="muted small">This chart compares sound patterns in the latest recording (current) with the equipment’s saved normal recording.</p>
+      <SpectrumPlot env={res.spectra.env} baseEnv={baseline.env} f1={res.measures.f1_hz} />
+      <p className="legend"><i className="sw now" /> Current recording <i className="sw base" /> Normal recording</p>
+      <p className="muted small">The system uses the equipment’s running speed (about {Math.round(res.measures.rpm)} revolutions per minute) to line up the sound patterns for comparison.</p>
+      <p className="muted small">The 1×, 2× and 3× markers mean a sound pattern repeats once, twice or three times during one full turn of the rotating shaft.</p>
     </section>
   )
 }
@@ -778,7 +763,7 @@ function App({ user, onSignOut }) {
                           <span className="workflow-stage-label">{t("REFERENCE RECORDING")}</span>
 
 
-                          <h3>{t("Establish Baseline")}</h3>
+                          <h3>{t("Record normal sound")}</h3>
 
 
                           <p>{t("Record the equipment under normal, representative operating conditions. Keep recording distance, operating load and measurement conditions consistent during future recordings.")}</p>
@@ -926,7 +911,7 @@ function App({ user, onSignOut }) {
                       <h2>{machine.name}</h2>
                       <p>
                         {'Live equipment monitoring · '}
-                        {machine.baseline ? 'Baseline established' : 'Baseline required'}
+                        {machine.baseline ? 'Normal sound saved' : 'Normal sound needed'}
                       </p>
                     </div>
                     <span className={`dash-status ${machine.baseline ? 'success' : 'warning'}`}>
@@ -981,7 +966,7 @@ function App({ user, onSignOut }) {
                               : state === 'listening'
                               ? 'Recording in progress. Keep the device still and maintain a consistent distance.'
                               : state === 'baseline-done'
-                                ? <>{t('Baseline saved:')} <b>{Math.round(machine.baseline.measures.rpm)} RPM</b>, {machine.baseline.measures.blades} blades detected. You can now run an assessment.</>
+                                ? <>Normal sound reference saved. The equipment was running at about <b>{Math.round(machine.baseline.measures.rpm)} revolutions per minute</b>, with {machine.baseline.measures.blades} rotating blades detected. You can now check for changes.</>
                                 : !machine.baseline
                                   ? 'Record the equipment while it is operating normally, or import an existing recording, to establish its baseline.'
                                   : 'Record equipment or import an audio file to compare its current sound with the established baseline.'}
@@ -999,16 +984,17 @@ function App({ user, onSignOut }) {
                         <HealthDial
                           value={res.fused.health}
                           label={VERDICT[res.fused.label]}
-                          sub={`confidence ${Math.round(res.fused.confidence * 100)}%`}
+                          sub={`Confidence: ${Math.round(res.fused.confidence * 100)}%`}
                         />
+                        <p className="muted small">Health score: 0 to 100. A higher score means the sound is closer to the equipment’s normal recording. Confidence shows how sure the system is about this result.</p>
                         <p className="report" id="report">
                           {llm?.text ?? res.report.text}
                         </p>
                         <p className="muted small">
                           {llm?.source ?? res.report.source}
-                          {' · '}Cloud processing time: {Math.round(res.timing.totalMs)} ms
+                          {' · '}Analysis completed in {Math.round(res.timing.totalMs)} milliseconds
                           {llm?.error && (
-                            <>. LLM unavailable ({llm.error}). Showing the verified cloud report.</>
+                            <>. The optional report writer is unavailable, so the verified assessment summary is shown.</>
                           )}
                         </p>
                         <div className="row">
@@ -1078,7 +1064,7 @@ function App({ user, onSignOut }) {
                     </span>
                     <span className="muted small">
                       {item.baseline
-                        ? `${Math.round(item.baseline.measures.rpm)} RPM baseline`
+                        ? `Normal sound reference · ${Math.round(item.baseline.measures.rpm)} revolutions per minute`
                         : 'No baseline'}
                     </span>
                     {organizations.find((org) => org.id === item.organizationId)?.role === 'customer_admin' && (
@@ -1187,7 +1173,7 @@ function App({ user, onSignOut }) {
 
                           <small>
                             {item.baseline
-                              ? `Baseline established · ${Math.round(item.baseline.measures.rpm)} RPM`
+                              ? `Normal sound saved · ${Math.round(item.baseline.measures.rpm)} revolutions per minute`
                               : t('Baseline not established')}
                           </small>
                         </div>

@@ -12,10 +12,13 @@ const ev = {
     { name: '2x/1x ratio', now: 0.1, baseline: 0.5, unit: 'ratio' }] },
 }
 
-test('template output passes its own verifier', () => {
+test('template output passes its verifier and uses plain language', () => {
   for (const label of ['imbalance', 'healthy', 'anomaly']) {
     const e = { ...ev, label, fired: label === 'imbalance' ? ['imbalance'] : [] }
-    assert.deepEqual(verify(templateReport(e).text, e), [])
+    const report = templateReport(e).text
+    assert.deepEqual(verify(report, e), [])
+    assert.match(report, /equipment health score|no unusual sound change|sound is different/i)
+    assert.doesNotMatch(report, /autoencoder|standard deviations|shaft orders|modulation/i)
   }
 })
 
@@ -31,4 +34,17 @@ test('rejects a fault that did not fire', () => {
 
 test('accepts a faithful paraphrase', () => {
   assert.deepEqual(verify('Health is 30/100. The 1x modulation rose 16.3 dB, which points to imbalance. Clean the blades.', ev), [])
+})
+
+test('reports use readable measurement names and explain the health condition', () => {
+  const report = templateReport(ev).text
+  assert.match(report, /health score is 30 out of 100\. This means the equipment is in need of prompt inspection/i)
+  assert.doesNotMatch(report, /modulation|harmonic|shaft orders|kurtosis|autoencoder|standard deviations/i)
+  const ratioEvidence = {
+    ...ev,
+    top_rule: { ...ev.top_rule, evidence: [{ name: '2x/1x ratio', now: 0.1, baseline: 0.5, unit: 'ratio' }] },
+  }
+  const comparison = templateReport(ratioEvidence).text
+  assert.match(comparison, /comparison of vibration once and twice per turn/i)
+  assert.doesNotMatch(comparison, /2x\/1x ratio|modulation/i)
 })

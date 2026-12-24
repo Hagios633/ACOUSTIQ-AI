@@ -49,5 +49,5 @@ export default function SpectrumPlot({ env, baseEnv, f1, height = 150 }) {
     if (baseEnv) line(baseEnv, 'rgba(160,175,190,.45)', 1, false)
     line(env, '#19e3c4', 1.4, true)
   }, [env, baseEnv, f1, height])
-  return <canvas ref={ref} className="spectrum" style={{ height }} aria-label={translate("Envelope spectrum")} />
+  return <canvas ref={ref} className="spectrum" style={{ height }} aria-label="Chart comparing the current sound pattern with the equipment’s normal sound" />
 }

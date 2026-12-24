@@ -17,6 +17,16 @@ function formatDate(value) {
   })
 }
 
+const VERDICT_LABELS = {
+  healthy: 'No unusual change',
+  imbalance: 'Fan imbalance',
+  misalignment: 'Parts out of line',
+  looseness: 'Loose parts',
+  bearing: 'Possible bearing wear',
+  airflow: 'Restricted airflow',
+  anomaly: 'Unusual sound pattern',
+}
+
 function getCondition(value) {
   const health = Number(value)
 
@@ -158,16 +168,16 @@ return (
         />
 
         <Metric
-          label={t("Baselines established")}
+          label={t("Normal sound references saved")}
           value={baselineReady}
-          description={t("Equipment ready for comparison")}
+          description={t("Equipment ready for sound checks")}
           symbol="baseline"
         />
 
         <Metric
           label={t("Pending setup")}
           value={pendingBaseline}
-          description={t("Equipment requiring a baseline")}
+          description={t("Equipment needing a normal sound recording")}
           symbol="pending"
         />
 
@@ -207,7 +217,7 @@ return (
                     {t("Latest acoustic assessment")}
                   </span>
 
-                  <h4>{latest.label || 'Assessment completed'}</h4>
+                  <h4>{VERDICT_LABELS[latest.label] || 'Assessment completed'}</h4>
                 </div>
 
                 <span className={`ops-status ${condition.status}`}>
@@ -217,7 +227,7 @@ return (
 
               <div className="ops-result-details">
                 <div>
-                  <span>{t("Condition index")}</span>
+                  <span>{t("Equipment health score")}</span>
                   <strong>
                     {Number.isFinite(Number(latest.health))
                       ? `${Math.round(Number(latest.health))}%`
@@ -226,7 +236,7 @@ return (
                 </div>
 
                 <div>
-                  <span>{t("Confidence")}</span>
+                  <span>{t("System confidence (how sure it is)")}</span>
                   <strong>
                     {Number.isFinite(Number(latest.confidence))
                       ? `${Math.round(Number(latest.confidence) * 100)}%`
@@ -239,12 +249,10 @@ return (
                   <strong>{formatDate(latest.ts)}</strong>
                 </div>
               </div>
+              <p className="ops-muted">A higher health score means the sound is closer to the normal recording. Confidence indicates how sure the system is about the result.</p>
 
               <p className="ops-disclaimer">
-                This is an acoustic assessment result. Interpret it
-                alongside engineering inspection and other relevant
-                condition-monitoring evidence.
-              </p>
+                This result is based on the equipment’s sound. Confirm important findings with a physical inspection and other maintenance checks.</p>
             </div>
           ) : (
             <div className="ops-empty">
