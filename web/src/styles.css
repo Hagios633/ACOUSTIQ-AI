@@ -3380,3 +3380,9 @@ table.ev { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 
   .history-actions { grid-column: 2 / -1; justify-content: flex-start; }
   .baseline-history-group > details > summary { padding: 9px 10px; }
 }
+
+/* Readable assessment explanations in history. */
+.assessment-plain-summary { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.assessment-plain-summary h5 { margin: 10px 0 5px; color: var(--text); font-size: 12px; }
+.assessment-plain-summary p, .assessment-plain-summary li { color: var(--muted); font-size: 12px; line-height: 1.55; }
+.assessment-plain-summary ul { margin: 5px 0 8px; padding-left: 18px; }
