@@ -217,7 +217,7 @@ return (
 
               <div className="ops-result-details">
                 <div>
-                  <span>{t("Condition index")}</span>
+                  <span>{t("Equipment health score")}</span>
                   <strong>
                     {Number.isFinite(Number(latest.health))
                       ? `${Math.round(Number(latest.health))}%`
@@ -226,7 +226,7 @@ return (
                 </div>
 
                 <div>
-                  <span>{t("Confidence")}</span>
+                  <span>{t("System confidence (how sure it is)")}</span>
                   <strong>
                     {Number.isFinite(Number(latest.confidence))
                       ? `${Math.round(Number(latest.confidence) * 100)}%`
@@ -241,10 +241,7 @@ return (
               </div>
 
               <p className="ops-disclaimer">
-                This is an acoustic assessment result. Interpret it
-                alongside engineering inspection and other relevant
-                condition-monitoring evidence.
-              </p>
+                This result is based on the equipment’s sound. Confirm important findings with a physical inspection and other maintenance checks.</p>
             </div>
           ) : (
             <div className="ops-empty">
