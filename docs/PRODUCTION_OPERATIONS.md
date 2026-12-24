@@ -57,6 +57,7 @@ The Render service uses the `cloud-backend-foundation` branch, has automatic dep
 ### Backups and recovery
 
 - Assessment rows, results, evidence and audio object references are stored in Supabase.
+- Raw recordings are kept in the private bucket; no automatic audio-expiry/retention job is configured yet. Set and publish a customer data-retention period before onboarding external organisations; do not assume recordings are automatically deleted.
 - Legacy browser records are not deleted by the migration process; they remain a local backup until the customer confirms migration.
 - Equipment archive is a soft archive; it does not delete assessment history.
 - Before destructive database or Storage maintenance, confirm a current Supabase backup/restore point in the Supabase dashboard and record the restore point.
