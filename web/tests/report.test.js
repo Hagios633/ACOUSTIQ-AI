@@ -39,6 +39,6 @@ test('accepts a faithful paraphrase', () => {
 test('reports use readable measurement names and explain the health condition', () => {
   const report = templateReport(ev).text
   assert.match(report, /health score is 30 out of 100\. This means the equipment is in need of prompt inspection/i)
-  assert.match(report, /vibration linked to each full shaft turn/i)
+  assert.match(report, /vibration once during each full motor turn/i)
   assert.doesNotMatch(report, /modulation|harmonic|shaft orders|kurtosis|autoencoder|standard deviations/i)
 })
