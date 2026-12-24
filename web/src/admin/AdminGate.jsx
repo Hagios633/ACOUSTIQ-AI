@@ -87,28 +87,29 @@ export function AuthProvider({ children }) {
 
   const refreshRole = async () => {
     const revision = ++authRevision.current;
+    const isCurrent = () => revision === authRevision.current;
     setLoading(true);
     setAuthError("");
+    setRole(null);
     try {
       const { data, error } = await supabase.auth.getUser();
+      if (!isCurrent()) return null;
       if (error) throw error;
       const current = data.user ?? null;
-      if (!current) {
-        setUser(null);
-        setRole(null);
-        activeUserId.current = null;
-        return null;
-      }
-      activeUserId.current = current.id;
+      activeUserId.current = current?.id ?? null;
       setUser(current);
+      if (!current) return null;
       const nextRole = await resolveUserRole(current);
-      if (revision === authRevision.current) setRole(nextRole);
+      if (!isCurrent()) return null;
+      setRole(nextRole);
       return nextRole;
     } catch (error) {
-      if (revision === authRevision.current) setAuthError(error.message || "Unable to verify account permissions.");
+      if (!isCurrent()) return null;
+      setRole(null);
+      setAuthError(error.message || "Unable to verify account permissions.");
       throw error;
     } finally {
-      if (revision === authRevision.current) setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   };
 
