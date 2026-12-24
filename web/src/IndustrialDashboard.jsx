@@ -17,6 +17,16 @@ function formatDate(value) {
   })
 }
 
+const VERDICT_LABELS = {
+  healthy: 'No unusual change',
+  imbalance: 'Fan imbalance',
+  misalignment: 'Parts out of line',
+  looseness: 'Loose parts',
+  bearing: 'Possible bearing wear',
+  airflow: 'Restricted airflow',
+  anomaly: 'Unusual sound pattern',
+}
+
 function getCondition(value) {
   const health = Number(value)
 
@@ -207,7 +217,7 @@ return (
                     {t("Latest acoustic assessment")}
                   </span>
 
-                  <h4>{latest.label || 'Assessment completed'}</h4>
+                  <h4>{VERDICT_LABELS[latest.label] || latest.label || 'Assessment completed'}</h4>
                 </div>
 
                 <span className={`ops-status ${condition.status}`}>
@@ -239,6 +249,7 @@ return (
                   <strong>{formatDate(latest.ts)}</strong>
                 </div>
               </div>
+              <p className="ops-muted">A higher health score means the sound is closer to the normal recording. Confidence indicates how sure the system is about the result.</p>
 
               <p className="ops-disclaimer">
                 This result is based on the equipment’s sound. Confirm important findings with a physical inspection and other maintenance checks.</p>
