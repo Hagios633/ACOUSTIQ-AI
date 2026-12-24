@@ -13,7 +13,7 @@
 [![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-CPU-005CED?logo=onnx&logoColor=white)](cloud_backend/monitoring.py)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](web/src/App.jsx)
 [![Three.js](https://img.shields.io/badge/Three.js-r186-000000?logo=threedotjs&logoColor=white)](web/src/components/Waterfall.jsx)
-[![PWA · offline](https://img.shields.io/badge/PWA-offline-19e3c4)](web/vite.config.js)
+[![Cloud processing](https://img.shields.io/badge/processing-hosted%20cloud-19e3c4)](cloud_backend/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
 <img src="docs/showcase.png" alt="Stetho: live 3D spectrogram, health dial, fault evidence and history" width="100%" />
@@ -43,8 +43,8 @@ Audio capture stays in the browser; decoding, log-mel processing, ONNX inference
 |---|---|
 | 🏭 **Real-machine anomaly detection** (MIMII / DCASE 2020, 16 machine IDs) | **AUC 75.3** vs. 72.4 for the official baseline, with 4.5× less training data |
 | 🔧 **Fault diagnosis** (6 classes, 12 unseen simulated fans) | **86.1% accuracy**, 4.2% false alarms |
-| ⚡ **On-device latency** (browser, recording → verdict) | **446 ms**, 1.07 MB model, works offline |
-| 🔁 **Python ↔ browser parity** | log-mel within 0.01 dB, every physics measure within 0.1% |
+| ☁️ **Production processing** | Audio decoding, ONNX inference, physics analysis and persistence run in the hosted cloud API |
+| 🔁 **Scientific parity** | Cloud Monitoring Workflow was compared with the validated browser pipeline; Motor Assessment V1.1 frozen references remain unchanged |
 
 ---
 
@@ -52,24 +52,26 @@ Audio capture stays in the browser; decoding, log-mel processing, ONNX inference
 
 ```mermaid
 flowchart LR
-    MIC["🎙️ Phone mic<br/>10 s, AGC/NS/EC off"] --> RS["Resample<br/>→ 16 kHz"]
+    MIC["🎙️ Browser microphone<br/>10 s capture"] --> UP["Float32 WAV<br/>HTTPS + Supabase JWT"]
+    UP --> API["Hosted FastAPI<br/>Render"]
+    API --> RS["Decode + resample<br/>→ 16 kHz"]
     RS --> MEL["Log-mel<br/>128 × 313"]
     RS --> PHY["Order analysis<br/>Welch PSD · Hilbert envelope"]
-    MEL --> AE["Autoencoder<br/>640→8→640 (ONNX, WASM)"]
+    MEL --> AE["Autoencoder<br/>ONNX Runtime CPU"]
     AE --> Z["Error z-score<br/>vs. machine baseline"]
     PHY --> F1["Shaft speed + blade count<br/>harmonic-sum search"]
     F1 --> RULES["Fault rules<br/>1× · 2× · harmonics · ½-orders<br/>HF kurtosis · BPF tonality"]
     Z --> FUSE{"Fusion<br/>health 0–100"}
     RULES --> FUSE
     FUSE --> EV["Evidence JSON<br/>(numbers only)"]
-    EV --> REP["Report writer<br/>template or LLM"]
-    REP --> VER["Verifier<br/>rejects unseen numbers/faults"]
-    VER --> UI["Health dial · evidence · history"]
+    EV --> REP["Verified report<br/>template or optional LLM"]
+    REP --> DB["Private Supabase storage<br/>cloud assessment history"]
+    DB --> UI["Health dial · evidence · history"]
 ```
 
 ### 1 · Front end: what the network hears
 
-The DCASE 2020 Task 2 recipe, re-implemented twice (Python for training, JavaScript for the phone) and **unit-tested to agree within 0.01 dB**:
+The DCASE 2020 Task 2 feature recipe is executed by the hosted Python processing pipeline. The former browser implementation remains only as a parity reference; customer recordings are not analysed locally:
 
 $$X_{t,m} = 10\log_{10}\Big(\sum_k M_{m,k}\,\big|\mathrm{STFT}_{1024,\,512}\{x\}_{t,k}\big|^2 + \epsilon\Big),\qquad m = 1..128$$
 
@@ -77,7 +79,7 @@ Five consecutive frames are stacked into a 640-d vector, which gives 309 vectors
 
 ### 2 · Autoencoder: "does this still sound like itself?"
 
-A dense autoencoder, `640 → 128×4 → 8 → 128×4 → 640` with BatchNorm and ReLU (266k parameters, **1.07 MB ONNX**). It is trained only on healthy sound, because real fault recordings are rare. The anomaly score is the reconstruction error:
+A dense autoencoder, `640 → 128×4 → 8 → 128×4 → 640` with BatchNorm and ReLU (266k parameters, **1.07 MB ONNX**), executed by ONNX Runtime CPU in the hosted cloud service. It is trained only on healthy sound, because real fault recordings are rare. The anomaly score is the reconstruction error:
 
 $$e_t = \tfrac{1}{640}\lVert \tilde{x}_t - \mathrm{AE}(\tilde{x}_t)\rVert_2^2,\qquad \tilde{x} = (x-\mu)/\sigma$$
 
@@ -213,15 +215,15 @@ The errors are honest ones. Misses happen at the weakest severity (0.6), where l
 
 ### C · Speed and footprint
 
-Measured in the browser (Chrome, 8-core Apple-silicon laptop, single-threaded WASM, median of 10 runs):
+The earlier browser benchmark is retained below only as historical DSP reference data. It is **not** a production cloud latency measurement:
 
 | Stage | Time |
 |---|---|
 | Log-mel, 313 frames × 128 bands (JS) | 14 ms |
 | Autoencoder, 309 × 640 batch (ONNX Runtime CPU) | Hosted cloud runtime; latency depends on the service instance |
 | Physics layer (Welch PSD, two 2¹⁸-point Hilbert transforms, envelope spectra, rules) | 422 ms |
-| **Recording → verdict** | **446 ms** |
-| First baseline (full shaft-speed and blade search) | 2.8 s, once per machine |
+| **Recording → verdict** | Historical local reference: 446 ms; hosted latency not published pending field and production-traffic measurements |
+| First baseline (full shaft-speed and blade search) | Historical local reference: 2.8 s, once per machine |
 
 Model: **1.07 MB** (266k parameters, fp32). The whole app, including the WASM runtime, is cached by the service worker and works **fully offline**. The JS DSP reproduces the Python pipeline exactly: log-mel within 0.01 dB, and every physics measure within 0.1% ([`parity.test.js`](web/tests/parity.test.js)).
 
