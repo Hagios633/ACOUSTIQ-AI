@@ -198,7 +198,12 @@ async def create_assessment(asset_id: UUID = Form(...), file: UploadFile = File(
         raise HTTPException(status_code=422,detail='The recording could not be processed.') from exc
 
 @app.get('/api/assessments')
-async def assessment_history(asset_id: UUID | None = Query(default=None), limit: int = Query(default=50,ge=1,le=100), user=Depends(current_user)):
+async def assessment_history(
+    asset_id: UUID | None = Query(default=None),
+    limit: int = Query(default=50,ge=1,le=100),
+    include_archived: bool = Query(default=False),
+    user=Depends(current_user)
+):
     memberships = await active_memberships(user)
     membership_org_ids = [m['organization_id'] for m in memberships]
     if not membership_org_ids: return {'items':[]}
@@ -206,13 +211,64 @@ async def assessment_history(asset_id: UUID | None = Query(default=None), limit:
         'select':'id','id':f"in.({','.join(membership_org_ids)})",'status':'eq.active'})
     org_ids = [row['id'] for row in (active_orgs or [])]
     if not org_ids: return {'items':[]}
-    params = {'select':'id,organization_id,asset_id,recorded_by,assessed_at,engine_version,result,evidence,audio_file_name,audio_storage_path,duration_seconds,processing_status,processing_error','organization_id':f"in.({','.join(org_ids)})",'order':'assessed_at.desc','limit':str(limit)}
+    params = {'select':'id,organization_id,asset_id,recorded_by,assessed_at,engine_version,result,evidence,audio_file_name,audio_storage_path,duration_seconds,processing_status,processing_error,archived_at,archived_by','organization_id':f"in.({','.join(org_ids)})",'order':'assessed_at.desc','limit':str(limit)}
+    if not include_archived:
+        params['archived_at'] = 'is.null'
     if asset_id:
         asset_id = str(asset_id)
         await require_asset_access(user,asset_id)
         params['asset_id'] = f'eq.{asset_id}'
     rows = await sb_request('GET','/rest/v1/assessments',user['token'],params=params)
-    return {'items':[{'id':row['id'],'organization_id':row['organization_id'],'asset_id':row['asset_id'],'recorded_by':row['recorded_by'],'assessed_at':row['assessed_at'],'engine_version':row['engine_version'],'result':row['result'],'evidence':row['evidence'],'audio_file_name':row.get('audio_file_name'),'audio_available':bool(row.get('audio_storage_path')),'duration_seconds':row.get('duration_seconds'),'processing_status':row.get('processing_status'),'processing_error':row.get('processing_error')} for row in (rows or [])]}
+    return {'items':[{'id':row['id'],'organization_id':row['organization_id'],'asset_id':row['asset_id'],'recorded_by':row['recorded_by'],'assessed_at':row['assessed_at'],'engine_version':row['engine_version'],'result':row['result'],'evidence':row['evidence'],'audio_file_name':row.get('audio_file_name'),'audio_available':bool(row.get('audio_storage_path')),'duration_seconds':row.get('duration_seconds'),'processing_status':row.get('processing_status'),'processing_error':row.get('processing_error'),'archived_at':row.get('archived_at'),'archived_by':row.get('archived_by')} for row in (rows or [])]}
+
+
+async def _manage_assessment(user, assessment_id: UUID, action: str):
+    rows = await sb_request('GET','/rest/v1/assessments',user['token'],params={
+        'select':'id,organization_id,asset_id,audio_storage_path',
+        'id':f'eq.{assessment_id}','limit':'1'
+    })
+    if not rows:
+        raise HTTPException(404,'Assessment not found.')
+    row = rows[0]
+    membership, _ = await require_org_access(user,row['organization_id'])
+    if membership.get('role') != 'customer_admin':
+        raise HTTPException(403,'Only an organisation administrator can manage assessments.')
+
+    if action == 'delete':
+        asset_rows = await sb_request('GET','/rest/v1/assets',user['token'],params={
+            'select':'id,metadata','id':f"eq.{row['asset_id']}",
+            'organization_id':f"eq.{row['organization_id']}",'limit':'1'
+        })
+        asset_metadata = (asset_rows[0].get('metadata') or {}) if asset_rows else {}
+        if asset_metadata.get('monitoring_baseline_assessment_id') == str(assessment_id):
+            raise HTTPException(409,'This assessment is the active equipment baseline. Establish a replacement baseline before deleting it.')
+        if row.get('audio_storage_path'):
+            storage_path = row['audio_storage_path']
+            encoded = '/'.join(quote(part,safe='') for part in storage_path.split('/'))
+            try:
+                await sb_request('DELETE',f'/storage/v1/object/acoustiq-audio/{encoded}',user['token'])
+            except HTTPException as exc:
+                if exc.status_code != 404:
+                    raise
+
+    await sb_request('POST','/rest/v1/rpc/acoustiq_manage_assessment',user['token'],
+        json={'p_assessment_id':str(assessment_id),'p_action':action})
+    return {'success':True,'assessment_id':str(assessment_id),'action':action}
+
+
+@app.post('/api/assessments/{assessment_id}/archive')
+async def archive_assessment(assessment_id: UUID, user=Depends(current_user)):
+    return await _manage_assessment(user,assessment_id,'archive')
+
+
+@app.post('/api/assessments/{assessment_id}/restore')
+async def restore_assessment(assessment_id: UUID, user=Depends(current_user)):
+    return await _manage_assessment(user,assessment_id,'restore')
+
+
+@app.post('/api/assessments/{assessment_id}/delete')
+async def delete_assessment(assessment_id: UUID, user=Depends(current_user)):
+    return await _manage_assessment(user,assessment_id,'delete')
 
 MONITORING_ENGINE_VERSION = "monitoring-v1-cloud"
 
