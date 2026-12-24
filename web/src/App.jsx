@@ -29,15 +29,18 @@ function mapCloudAsset(asset) {
 
 function mapCloudCheck(row) {
   const result = row.result || {}
-  if (result.workflow !== 'monitoring' || result.kind !== 'check') return null
+  if (result.workflow !== 'monitoring' || !['baseline', 'check'].includes(result.kind)) return null
   return {
     ...result,
     id: row.id,
     machineId: row.asset_id,
-    ts: Date.parse(row.assessed_at) || Date.now(),
+    ts: Date.parse(row.assessed_at || row.created_at) || Date.now(),
     health: result.fused?.health,
     label: result.fused?.label,
     confidence: result.fused?.confidence,
+    kind: result.kind,
+    audioAvailable: Boolean(row.audio_available),
+    audioFileName: row.audio_file_name || null,
   }
 }
 
@@ -245,6 +248,7 @@ function App({ user, onSignOut }) {
   useEffect(() => installDOMLocalization((value, lang) => translate(value, lang), language), [language])
 
   const [state, setState] = useState('idle')
+  const [uploading, setUploading] = useState(false)
   const [progress, setProgress] = useState(0)
   const [analyser, setAnalyser] = useState(null)
   const [res, setRes] = useState(null)
@@ -327,7 +331,7 @@ function App({ user, onSignOut }) {
   }
 
   const listen = async () => {
-    if (!machine || state === 'listening' || state === 'analyzing') return
+    if (!machine || state === 'listening' || state === 'analyzing' || uploading) return
     if (!canWrite) {
       setErr('This membership is read-only. Ask your organisation administrator for staff access.')
       return
@@ -368,6 +372,65 @@ function App({ user, onSignOut }) {
           : String(error.message || error),
       )
       setState('idle')
+    }
+  }
+
+  const importAudio = async (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const allowedExtensions = ['.wav', '.mp3', '.m4a', '.flac', '.ogg', '.webm', '.aac', '.aiff', '.aif']
+    const extension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'))
+    const isAudio = file.type.startsWith('audio/') || allowedExtensions.includes(extension)
+
+    if (!machine) {
+      setErr('Select an equipment profile before importing audio.')
+      event.target.value = ''
+      return
+    }
+    if (!canWrite) {
+      setErr('This membership is read-only. Ask your organisation administrator for staff access.')
+      event.target.value = ''
+      return
+    }
+    if (!isAudio) {
+      setErr('Choose a supported audio recording (WAV, MP3, M4A, FLAC, OGG or another recognised audio file).')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      setErr('The audio file exceeds the 100 MB upload limit.')
+      event.target.value = ''
+      return
+    }
+    if (state === 'listening' || state === 'analyzing' || uploading) {
+      event.target.value = ''
+      return
+    }
+
+    const isBaseline = !machine.baseline
+    setErr(null)
+    setRes(null)
+    setLlm(null)
+    setUploading(true)
+    setState('uploading')
+    try {
+      if (isBaseline) {
+        await createMonitoringBaseline(machine.id, file)
+        await Promise.all([refresh(), refreshHistory(machine.id)])
+        setState('baseline-done')
+      } else {
+        const response = await createMonitoringCheck(machine.id, file)
+        setRes(response.result)
+        await refreshHistory(machine.id)
+        setState('result')
+      }
+    } catch (error) {
+      console.error('Imported audio processing failed:', error)
+      setErr(String(error.message || error))
+      setState('idle')
+    } finally {
+      setUploading(false)
+      event.target.value = ''
     }
   }
 
@@ -860,7 +923,7 @@ function App({ user, onSignOut }) {
                     </span>
                   </section>
 
-                  {(state === 'listening' || state === 'analyzing' || state === 'idle' || state === 'baseline-done') && (
+                  {(state === 'listening' || state === 'analyzing' || state === 'uploading' || state === 'idle' || state === 'baseline-done') && (
                     <section className="ac-monitor-workspace">
                       <div className="ac-monitor-visual">
                         {state === 'listening' || state === 'analyzing' ? (
@@ -882,19 +945,35 @@ function App({ user, onSignOut }) {
                           mode={mode}
                           progress={progress}
                           onClick={listen}
-                          disabled={state === 'analyzing' || !canWrite}
+                          disabled={state === 'analyzing' || state === 'uploading' || uploading || !canWrite}
                         />
 
+                        <label
+                          className="btn ghost"
+                          style={{ opacity: uploading || !canWrite ? 0.5 : 1, pointerEvents: uploading || !canWrite ? 'none' : 'auto' }}
+                        >
+                          {uploading ? 'Uploading audio…' : 'Import audio file'}
+                          <input
+                            type="file"
+                            accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.webm,.aac,.aiff,.aif"
+                            onChange={importAudio}
+                            disabled={uploading || !canWrite}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+
                         <p className="hint">
-                          {state === 'analyzing'
-                            ? 'Analyzing acoustic recording…'
-                            : state === 'listening'
+                          {state === 'uploading'
+                            ? 'Uploading recording to secure cloud storage and processing it…'
+                            : state === 'analyzing'
+                              ? 'Analyzing acoustic recording…'
+                              : state === 'listening'
                               ? 'Recording in progress. Keep the device still and maintain a consistent distance.'
                               : state === 'baseline-done'
                                 ? <>{t('Baseline saved:')} <b>{Math.round(machine.baseline.measures.rpm)} RPM</b>, {machine.baseline.measures.blades} blades detected. You can now run an assessment.</>
                                 : !machine.baseline
-                                  ? 'Record the equipment while it is operating normally to establish its baseline.'
-                                  : 'Start a recording to compare the current sound with the established baseline.'}
+                                  ? 'Record the equipment while it is operating normally, or import an existing recording, to establish its baseline.'
+                                  : 'Record equipment or import an audio file to compare its current sound with the established baseline.'}
                         </p>
 
                       </div>
