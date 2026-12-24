@@ -205,14 +205,4 @@ create policy acoustiq_audio_select
     and public.acoustiq_can_access_audio_object(name, false)
   );
 
-drop policy if exists acoustiq_audio_tenant_boundary on storage.objects;
-create policy acoustiq_audio_tenant_boundary
-  on storage.objects for all to authenticated
-  using (
-    bucket_id <> 'acoustiq-audio'
-    or public.acoustiq_can_access_audio_object(name, false)
-  )
-  with check (
-    bucket_id <> 'acoustiq-audio'
-    or public.acoustiq_can_access_audio_object(name, true)
-  );
+-- Explicit insert/select/delete policies are applied separately; no broad ALL policy is created.
