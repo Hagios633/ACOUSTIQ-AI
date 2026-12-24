@@ -185,6 +185,7 @@ function Evidence({ res, baseline }) {
       <SpectrumPlot env={res.spectra.env} baseEnv={baseline.env} f1={res.measures.f1_hz} />
       <p className="legend"><i className="sw now" /> Current recording <i className="sw base" /> Normal recording</p>
       <p className="muted small">The system uses the equipment’s running speed (about {Math.round(res.measures.rpm)} revolutions per minute) to line up the sound patterns for comparison.</p>
+      <p className="muted small">The 1×, 2× and 3× markers mean a sound pattern repeats once, twice or three times during one full turn of the rotating shaft.</p>
     </section>
   )
 }
