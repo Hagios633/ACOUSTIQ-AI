@@ -168,16 +168,16 @@ return (
         />
 
         <Metric
-          label={t("Baselines established")}
+          label={t("Normal sound references saved")}
           value={baselineReady}
-          description={t("Equipment ready for comparison")}
+          description={t("Equipment ready for sound checks")}
           symbol="baseline"
         />
 
         <Metric
           label={t("Pending setup")}
           value={pendingBaseline}
-          description={t("Equipment requiring a baseline")}
+          description={t("Equipment needing a normal sound recording")}
           symbol="pending"
         />
 
