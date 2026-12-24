@@ -1,6 +1,4 @@
--- ACOUSTIQ AI production RLS and foreign-key hardening.
--- Preserves existing access intent while reducing duplicate permissive policies.
-
+-- Cover foreign keys used by joins and deletes.
 create index if not exists assessments_asset_org_fk_idx
   on public.assessments (asset_id, organization_id);
 create index if not exists assessments_recorded_by_fk_idx
@@ -16,12 +14,14 @@ create index if not exists organizations_created_by_fk_idx
 create index if not exists shared_dashboard_assets_updated_by_fk_idx
   on public.shared_dashboard_assets (updated_by);
 
+-- Keep self-read and Platform Owner lookup in one initplan-friendly policy.
 drop policy if exists owners_select_owner on public.platform_owners;
 drop policy if exists platform_owners_select_self on public.platform_owners;
 create policy platform_owners_select_owner_or_self
   on public.platform_owners for select to authenticated
   using (user_id = (select auth.uid()) or (select public.is_platform_owner()));
 
+-- Preserve the same read permissions while separating Platform Owner writes.
 drop policy if exists subscriptions_owner_all on public.organization_subscriptions;
 create policy subscriptions_owner_insert
   on public.organization_subscriptions for insert to authenticated
