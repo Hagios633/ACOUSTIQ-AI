@@ -245,7 +245,11 @@ async def _manage_assessment(user, assessment_id: UUID, action: str):
         if row.get('audio_storage_path'):
             storage_path = row['audio_storage_path']
             encoded = '/'.join(quote(part,safe='') for part in storage_path.split('/'))
-            await sb_request('DELETE',f'/storage/v1/object/acoustiq-audio/{encoded}',user['token'])
+            try:
+                await sb_request('DELETE',f'/storage/v1/object/acoustiq-audio/{encoded}',user['token'])
+            except HTTPException as exc:
+                if exc.status_code != 404:
+                    raise
 
     await sb_request('POST','/rest/v1/rpc/acoustiq_manage_assessment',user['token'],
         json={'p_assessment_id':str(assessment_id),'p_action':action})
