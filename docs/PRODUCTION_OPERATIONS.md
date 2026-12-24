@@ -65,7 +65,7 @@ The Render service uses the `cloud-backend-foundation` branch, has automatic dep
 
 ## Invitation email operations
 
-The Admin Portal calls the `admin-invite-user` Edge Function, which creates Supabase Auth invitations and uses Supabase Auth email delivery for invitation/resend links. Code deployment alone does not prove inbox delivery. Before onboarding external customers, send one controlled invitation to an inbox you can access, confirm receipt, follow the link, set a password, and confirm the membership activates. Verify Supabase custom SMTP and sender-domain settings if delivery is delayed or rejected.
+The Admin Portal calls the `admin-invite-user` Edge Function, which creates Supabase Auth invitations and uses Supabase Auth email delivery for invitation/resend links. Set the Edge Function secret `APP_URL` to `https://acoustiq-ai.vercel.app`; the code fallback is `http://localhost:5173`, so the production redirect must be verified in the deployed function secrets. Also confirm the Supabase Auth redirect URL allowlist includes the production `/accept-invite` and `/reset-password` routes. Code deployment alone does not prove inbox delivery. Before onboarding external customers, send one controlled invitation to an inbox you can access, confirm receipt, follow the link, set a password, and confirm the membership activates. Verify Supabase custom SMTP and sender-domain settings if delivery is delayed or rejected.
 
 ## Tests that do not need physical equipment
 
