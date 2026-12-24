@@ -64,10 +64,14 @@ export const cloudApi = {
 
 export const listOrganizations = async () => ({ items: await cloudApi.organizations() })
 export const listAssets = async () => ({ items: await cloudApi.assets() })
-export const listAssessments = async (assetId, limit = 100) => {
-  const query = assetId ? `?asset_id=${encodeURIComponent(assetId)}&limit=${limit}` : `?limit=${limit}`
-  return request(`/api/assessments${query}`)
+export const listAssessments = async (assetId, limit = 100, includeArchived = false) => {
+  const params = new URLSearchParams({ limit: String(limit), include_archived: String(includeArchived) })
+  if (assetId) params.set('asset_id', assetId)
+  return request(`/api/assessments?${params.toString()}`)
 }
+export const archiveAssessment = async (assessmentId) => request(`/api/assessments/${assessmentId}/archive`, { method: 'POST' })
+export const restoreAssessment = async (assessmentId) => request(`/api/assessments/${assessmentId}/restore`, { method: 'POST' })
+export const deleteAssessment = async (assessmentId) => request(`/api/assessments/${assessmentId}/delete`, { method: 'POST' })
 export const createAsset = async (payload) => {
   const response = await request('/api/assets', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
