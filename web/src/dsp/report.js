@@ -60,9 +60,11 @@ export function templateReport(ev) {
   let why = ''
   if (ev.label !== 'healthy' && ev.label !== 'anomaly') {
     const e = ev.top_rule.evidence[0]
-    const change = e.unit === 'decibels' && e.baseline === 0
+    const evidenceName = PLAIN_EVIDENCE_NAMES[e.name] || 'Sound measurement'
+    const unit = readableUnit(e.unit)
+    const change = unit === 'decibels' && e.baseline === 0
       ? `The sound pattern linked to ${LABELS[ev.label]} changed by ${e.now} decibels compared with the normal recording`
-      : `The ${e.name.toLowerCase()} reading is ${e.now}${e.unit && !['count', 'ratio'].includes(e.unit) ? ' ' + e.unit : ''}, compared with ${e.baseline} in the normal recording`
+      : `The ${evidenceName.toLowerCase()} reading is ${e.now}${unit && !['count', 'ratio'].includes(unit) ? ' ' + unit : ''}, compared with ${e.baseline} in the normal recording`
     why = ` ${change}.`
   } else if (ev.label === 'anomaly') {
     why = ' The recording differs from the normal sound by more than the system usually sees for this equipment.'
