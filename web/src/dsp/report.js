@@ -48,7 +48,7 @@ export function buildEvidence(res, machineName) {
 
 export function templateReport(ev) {
   const confidence = ev.confidence_pct >= 80 ? 'high' : ev.confidence_pct >= 60 ? 'moderate' : 'low'
-  const condition = ev.health >= 80 ? 'good' : ev.health >= 60 ? 'needs attention' : 'needs prompt inspection'
+  const condition = ev.band === 'green' ? 'good' : ev.band === 'yellow' ? 'needs attention' : 'needs prompt inspection'
   const lead = ev.label === 'healthy'
     ? `${ev.machine}: no unusual sound change was detected. The equipment health score is ${ev.health} out of 100.`
     : ev.label === 'anomaly'
