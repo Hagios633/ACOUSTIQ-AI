@@ -150,7 +150,7 @@ function Evidence({ res, baseline }) {
   return (
     <section className="card">
       <h3>What the recording showed</h3>
-      <p className="muted small">These indicators compare the current recording with this equipment’s normal sound. Higher percentages mean a stronger change in that sound pattern; they do not prove a fault on their own.</p>
+      <p className="muted small">These indicators compare the current recording with this equipment’s normal sound. The percentage shows how strongly the system flagged a sound pattern. It is not the probability that a fault exists.</p>
       <div className="rules">
         {res.rules.map((rule) => (
           <div key={rule.id} className="rule">
