@@ -356,7 +356,7 @@ function App({ user, onSignOut }) {
       const recording = new File([encodeFloatWav(audio, 16000)], filename, { type: 'audio/wav' })
       if (isBaseline) {
         await createMonitoringBaseline(machine.id, recording)
-        await refresh()
+        await Promise.all([refresh(), refreshHistory(machine.id)])
         setState('baseline-done')
       } else {
         const response = await createMonitoringCheck(machine.id, recording)
@@ -380,7 +380,7 @@ function App({ user, onSignOut }) {
     if (!file) return
     const allowedExtensions = ['.wav', '.mp3', '.m4a', '.flac', '.ogg', '.webm', '.aac', '.aiff', '.aif']
     const extension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'))
-    const isAudio = file.type.startsWith('audio/') || allowedExtensions.includes(extension)
+    const isAudio = (file.type || '').startsWith('audio/') || allowedExtensions.includes(extension)
 
     if (!machine) {
       setErr('Select an equipment profile before importing audio.')
