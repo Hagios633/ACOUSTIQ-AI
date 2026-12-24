@@ -35,3 +35,10 @@ test('rejects a fault that did not fire', () => {
 test('accepts a faithful paraphrase', () => {
   assert.deepEqual(verify('Health is 30/100. The 1x modulation rose 16.3 dB, which points to imbalance. Clean the blades.', ev), [])
 })
+
+test('reports use readable measurement names and explain the health condition', () => {
+  const report = templateReport(ev).text
+  assert.match(report, /health score is 30 out of 100\. This means the equipment is in need of prompt inspection/i)
+  assert.match(report, /vibration linked to each full shaft turn/i)
+  assert.doesNotMatch(report, /modulation|harmonic|shaft orders|kurtosis|autoencoder|standard deviations/i)
+})
