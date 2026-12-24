@@ -24,6 +24,9 @@ const LEXICON = {
   airflow: ['blockage', 'blocked', 'airflow', 'clog'],
 }
 
+const PLAIN_EVIDENCE_NAMES = {"4x-10x harmonic modulation change":"Higher-pitched vibration patterns","half-order (0.5x, 1.5x, 2.5x) change":"Vibration between normal rotation steps","shaft harmonics present":"Repeated vibration patterns","1x shaft modulation change":"Vibration linked to each full shaft turn","2x shaft modulation change":"Vibration occurring twice per shaft turn","3x shaft modulation change":"Vibration occurring three times per shaft turn","2x/1x ratio":"Comparison of vibration once and twice per turn","2.5-7.5 kHz energy change":"Higher-frequency sound energy","high-band kurtosis":"Sharp or impact-like sound changes","non-synchronous tone prominence":"Unusual tones not tied to shaft speed","broadband noise floor change":"Overall background noise level","blade-pass tonality change":"Fan blade sound pattern","speed change":"Change in running speed"}
+
+const readableUnit = (unit) => ({ dB: 'decibels', Hz: 'hertz', kHz: 'kilohertz', '%': 'percent' }[unit] || unit)
 const fmt = (v, d = 1) => Number(v).toFixed(d)
 
 /** Compact, number-rounded evidence: the ONLY input a report writer gets. */
@@ -41,19 +44,19 @@ export function buildEvidence(res, machineName) {
     top_rule: {
       id: top.id, severity_pct: Math.round(top.severity * 100),
       evidence: top.evidence.map(([name, now, base, unit]) => ({
-        name, now: Number(fmt(now)), baseline: Number(fmt(base)), unit })),
+        name: PLAIN_EVIDENCE_NAMES[name] || "Sound measurement", now: Number(fmt(now)), baseline: Number(fmt(base)), unit: readableUnit(unit) })),
     },
   }
 }
 
 export function templateReport(ev) {
   const confidence = ev.confidence_pct >= 80 ? 'high' : ev.confidence_pct >= 60 ? 'moderate' : 'low'
-  const condition = ev.band === 'green' ? 'good' : ev.band === 'yellow' ? 'needs attention' : 'needs prompt inspection'
+  const condition = ev.band === 'green' ? 'in good condition' : ev.band === 'yellow' ? 'in need of attention' : 'in need of prompt inspection'
   const lead = ev.label === 'healthy'
     ? `${ev.machine}: no unusual sound change was detected. The equipment health score is ${ev.health} out of 100.`
     : ev.label === 'anomaly'
       ? `${ev.machine}: the sound is different from its normal recording. The system could not identify one specific problem. The equipment health score is ${ev.health} out of 100.`
-      : `${ev.machine}: the sound pattern most closely matches ${LABELS[ev.label]}. The equipment health score is ${ev.health} out of 100, which means its condition ${condition}. The system's confidence is ${confidence} (${ev.confidence_pct}%).`
+      : `${ev.machine}: the sound pattern most closely matches ${LABELS[ev.label]}. The equipment health score is ${ev.health} out of 100, This means the equipment is ${condition}. The system's confidence is ${confidence} (${ev.confidence_pct}%).`
   let why = ''
   if (ev.label !== 'healthy' && ev.label !== 'anomaly') {
     const e = ev.top_rule.evidence[0]
