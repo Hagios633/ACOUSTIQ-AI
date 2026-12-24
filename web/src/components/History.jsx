@@ -4,8 +4,8 @@ import { translate } from '../i18n.js'
 import { archiveAssessment, deleteAssessment, restoreAssessment } from '../cloudApi.js'
 import { bandColor } from './HealthDial.jsx'
 
-const NAMES = { healthy: 'Healthy', imbalance: 'Imbalance', misalignment: 'Misalignment', looseness: 'Looseness',
-  bearing: 'Bearing wear', airflow: 'Airflow blocked', anomaly: 'Anomaly' }
+const NAMES = { healthy: 'No unusual change', imbalance: 'Fan imbalance', misalignment: 'Parts out of line', looseness: 'Loose parts',
+  bearing: 'Possible bearing wear', airflow: 'Restricted airflow', anomaly: 'Unusual sound pattern' }
 
 function ActionIcon({ name }) {
   const paths = {
