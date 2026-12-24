@@ -19,6 +19,7 @@ ADVICE = {
  "healthy":"No unusual change was detected. Continue normal checks and compare future recordings to watch for changes.",
 }
 LABELS = {"imbalance":"fan imbalance","misalignment":"parts out of line","looseness":"loose or poorly secured parts","bearing":"possible bearing wear","airflow":"restricted airflow","anomaly":"an unusual sound pattern","healthy":"healthy"}
+PLAIN_EVIDENCE_NAMES = {"4x-10x harmonic modulation change":"Higher-pitched vibration patterns","half-order (0.5x, 1.5x, 2.5x) change":"Vibration between normal rotation steps","shaft harmonics present":"Repeated vibration patterns","1x shaft modulation change":"Vibration linked to each full shaft turn","2x shaft modulation change":"Vibration occurring twice per shaft turn","3x shaft modulation change":"Vibration occurring three times per shaft turn","2x/1x ratio":"Comparison of vibration once and twice per turn","2.5-7.5 kHz energy change":"Higher-frequency sound energy","high-band kurtosis":"Sharp or impact-like sound changes","non-synchronous tone prominence":"Unusual tones not tied to shaft speed","broadband noise floor change":"Overall background noise level","blade-pass tonality change":"Fan blade sound pattern","speed change":"Change in running speed"}
 _session = None
 
 def _model():
@@ -97,13 +98,13 @@ def _evidence(result, machine):
 def _report(ev):
     label = ev["label"]
     confidence = "high" if ev["confidence_pct"] >= 80 else "moderate" if ev["confidence_pct"] >= 60 else "low"
-    condition = "good" if ev["band"] == "green" else "needs attention" if ev["band"] == "yellow" else "needs prompt inspection"
+    condition = {"green": "good condition", "yellow": "in need of attention", "red": "in need of prompt inspection"}.get(ev["band"], "in need of inspection")
     if label == "healthy":
         lead = f'{ev["machine"]}: no unusual sound change was detected. The equipment health score is {ev["health"]} out of 100.'
     elif label == "anomaly":
         lead = f'{ev["machine"]}: the sound is different from its normal recording. The system could not identify one specific problem. The equipment health score is {ev["health"]} out of 100.'
     else:
-        lead = f'{ev["machine"]}: the sound pattern most closely matches {LABELS[label]}. The equipment health score is {ev["health"]} out of 100, which means its condition {condition}. The system confidence is {confidence} ({ev["confidence_pct"]}%).'
+        lead = f'{ev["machine"]}: the sound pattern most closely matches {LABELS[label]}. The equipment health score is {ev["health"]} out of 100. This means the equipment is in {condition}. The system confidence is {confidence} ({ev["confidence_pct"]}%).'
     why = ""
     if label not in ("healthy", "anomaly"):
         item = ev["top_rule"]["evidence"][0]
@@ -111,7 +112,9 @@ def _report(ev):
             change = f'The sound pattern linked to {LABELS[label]} changed by {item["now"]} decibels compared with the normal recording'
         else:
             unit = f' {item["unit"]}' if item["unit"] and item["unit"] not in ("count", "ratio") else ""
-            change = f'The {item["name"].lower()} reading is {item["now"]}{unit}, compared with {item["baseline"]} in the normal recording'
+            evidence_name = PLAIN_EVIDENCE_NAMES.get(item["name"], "The sound measurement")
+            readable_unit = {"dB": " decibels", "Hz": " hertz", "kHz": " kilohertz", "%": " percent"}.get(item["unit"], unit)
+            change = f'The {evidence_name.lower()} reading is {item["now"]}{readable_unit}, compared with {item["baseline"]} in the normal recording'
         why = f" {change}."
     elif label == "anomaly":
         why = " The recording differs from the normal sound by more than the system usually sees for this equipment."
