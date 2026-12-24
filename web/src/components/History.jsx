@@ -3,9 +3,24 @@ import { supabase } from '../admin/supabase.js'
 import { translate } from '../i18n.js'
 import { archiveAssessment, deleteAssessment, restoreAssessment } from '../cloudApi.js'
 import { bandColor } from './HealthDial.jsx'
+import { buildEvidence, templateReport } from '../dsp/report.js'
 
 const NAMES = { healthy: 'No unusual change', imbalance: 'Fan imbalance', misalignment: 'Parts out of line', looseness: 'Loose parts',
   bearing: 'Possible bearing wear', airflow: 'Restricted airflow', anomaly: 'Unusual sound pattern' }
+
+function plainAssessmentSummary(result, isBaseline) {
+  if (result?.rules?.length && result?.fused && result?.measures) {
+    try {
+      const evidence = buildEvidence(result, result.evidence?.machine || 'This equipment')
+      return templateReport(evidence).text
+    } catch {
+      // Older records may not contain every field required to rebuild a report.
+    }
+  }
+  return result?.report?.text || (isBaseline
+    ? 'This recording has been saved as the normal sound reference for this equipment.'
+    : 'The recording was assessed and saved. A written explanation is not available for this older record.')
+}
 
 function ActionIcon({ name }) {
   const paths = {
@@ -136,9 +151,7 @@ export default function History({ checks, canManage = false, onRefresh }) {
             {c.result && (
               <div className="assessment-plain-summary">
                 <h5>What this result means</h5>
-                <p>{c.result.report?.text || (isBaseline
-                  ? 'This recording has been saved as the normal sound reference for this equipment.'
-                  : 'The recording was assessed and saved. A written explanation is not available for this older record.')}</p>
+                <p>{plainAssessmentSummary(c.result, isBaseline)}</p>
                 {c.result.rules?.length > 0 && (
                   <>
                     <h5>What the system noticed</h5>
