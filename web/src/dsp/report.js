@@ -26,7 +26,7 @@ const LEXICON = {
 
 const PLAIN_EVIDENCE_NAMES = {"4x-10x harmonic modulation change":"Higher-pitched vibration patterns","half-order (0.5x, 1.5x, 2.5x) change":"Vibration between normal rotation steps","shaft harmonics present":"Repeated vibration patterns","1x shaft modulation change":"Vibration linked to each full shaft turn","2x shaft modulation change":"Vibration occurring twice per shaft turn","3x shaft modulation change":"Vibration occurring three times per shaft turn","2x/1x ratio":"Comparison of vibration once and twice per turn","2.5-7.5 kHz energy change":"Higher-frequency sound energy","high-band kurtosis":"Sharp or impact-like sound changes","non-synchronous tone prominence":"Unusual tones not tied to shaft speed","broadband noise floor change":"Overall background noise level","blade-pass tonality change":"Fan blade sound pattern","speed change":"Change in running speed"}
 
-const readableUnit = (unit) => ({ dB: 'decibels', Hz: 'hertz', kHz: 'kilohertz', '%': 'percent' }[unit] || unit)
+const readableUnit = (unit) => ({ dB: 'decibels', Hz: 'hertz', kHz: 'kilohertz', RPM: 'revolutions per minute', rpm: 'revolutions per minute', '%': 'percent' }[unit] || unit)
 const fmt = (v, d = 1) => Number(v).toFixed(d)
 
 /** Compact, number-rounded evidence: the ONLY input a report writer gets. */
@@ -56,7 +56,7 @@ export function templateReport(ev) {
     ? `${ev.machine}: no unusual sound change was detected. The equipment health score is ${ev.health} out of 100.`
     : ev.label === 'anomaly'
       ? `${ev.machine}: the sound is different from its normal recording. The system could not identify one specific problem. The equipment health score is ${ev.health} out of 100.`
-      : `${ev.machine}: the sound pattern most closely matches ${LABELS[ev.label]}. The equipment health score is ${ev.health} out of 100, This means the equipment is ${condition}. The system's confidence is ${confidence} (${ev.confidence_pct}%).`
+      : `${ev.machine}: the sound pattern most closely matches ${LABELS[ev.label]}. The equipment health score is ${ev.health} out of 100. This means the equipment is ${condition}. The system's confidence is ${confidence} (${ev.confidence_pct}%).`
   let why = ''
   if (ev.label !== 'healthy' && ev.label !== 'anomaly') {
     const e = ev.top_rule.evidence[0]
