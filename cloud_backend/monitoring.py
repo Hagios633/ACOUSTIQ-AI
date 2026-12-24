@@ -113,7 +113,7 @@ def _report(ev):
         else:
             unit = f' {item["unit"]}' if item["unit"] and item["unit"] not in ("count", "ratio") else ""
             evidence_name = PLAIN_EVIDENCE_NAMES.get(item["name"], "The sound measurement")
-            readable_unit = {"dB": " decibels", "Hz": " hertz", "kHz": " kilohertz", "%": " percent"}.get(item["unit"], unit)
+            readable_unit = {"dB": " decibels", "Hz": " hertz", "kHz": " kilohertz", "RPM": " revolutions per minute", "rpm": " revolutions per minute", "%": " percent"}.get(item["unit"], unit)
             change = f'The {evidence_name.lower()} reading is {item["now"]}{readable_unit}, compared with {item["baseline"]} in the normal recording'
         why = f" {change}."
     elif label == "anomaly":
