@@ -381,7 +381,7 @@ function App({ user, onSignOut }) {
     if (!file) return
     const allowedExtensions = ['.wav', '.m4a', '.mp3', '.flac', '.ogg']
     const extension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'))
-    const isAudio = (file.type || '').startsWith('audio/') || allowedExtensions.includes(extension)
+    const isAudio = allowedExtensions.includes(extension)
 
     if (!machine) {
       setErr('Select an equipment profile before importing audio.')
@@ -395,6 +395,11 @@ function App({ user, onSignOut }) {
     }
     if (!isAudio) {
       setErr('Choose a supported audio recording: WAV, M4A, MP3, FLAC or OGG.')
+      event.target.value = ''
+      return
+    }
+    if (file.size === 0) {
+      setErr('The selected audio file is empty.')
       event.target.value = ''
       return
     }
