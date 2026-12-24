@@ -109,7 +109,7 @@ export default function History({ checks, canManage = false, onRefresh }) {
   function renderEntry(c) {
     const isBaseline = c.kind === 'baseline'
     const isArchived = Boolean(c.archivedAt)
-    const label = isBaseline ? 'Normal sound recording' : (NAMES[c.label] ?? c.label ?? 'Monitoring check')
+    const label = isBaseline ? 'Normal sound recording' : (NAMES[c.label] ?? 'Other assessment')
     return (
       <li key={c.id ?? c.ts} className={isArchived ? 'assessment-archived' : ''}>
         <span className="dot" style={{ background: isBaseline ? 'var(--accent, #19e3c4)' : bandColor(c.health) }} />
