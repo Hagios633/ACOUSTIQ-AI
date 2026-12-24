@@ -171,7 +171,7 @@ function Evidence({ res, baseline }) {
             <tbody>
               {top.evidence.map(([name, now, base, unit]) => (
                 <tr key={name}>
-                  <td>{EVIDENCE_LABELS[name] || name.replace(/\b(1x|2x|3x|4x|10x)\b/g, (_, v) => ({ '1x': 'once per turn', '2x': 'twice per turn', '3x': 'three times per turn', '4x': 'four times per turn', '10x': 'ten times per turn' }[v])).replace(/modulation/gi, 'vibration pattern').replace(/\bchange\b/gi, 'difference')}</td>
+                  <td>{EVIDENCE_LABELS[name] || 'Other sound measurement'</td>
                   <td className="mono">{unit === 'dB' && base === 0 && now > 0 ? '+' : ''}{fmt(now)}{unit === 'dB' ? ' decibels' : unit && unit !== 'count' && unit !== 'ratio' ? ` ${unit}` : ''}</td>
                   <td className="mono muted">{base === 0 && (unit === 'dB' || unit === '%') ? '0' : fmt(base)}</td>
                 </tr>
