@@ -12,10 +12,13 @@ const ev = {
     { name: '2x/1x ratio', now: 0.1, baseline: 0.5, unit: 'ratio' }] },
 }
 
-test('template output passes its own verifier', () => {
+test('template output passes its verifier and uses plain language', () => {
   for (const label of ['imbalance', 'healthy', 'anomaly']) {
     const e = { ...ev, label, fired: label === 'imbalance' ? ['imbalance'] : [] }
-    assert.deepEqual(verify(templateReport(e).text, e), [])
+    const report = templateReport(e).text
+    assert.deepEqual(verify(report, e), [])
+    assert.match(report, /equipment health score|no unusual sound change|sound is different/i)
+    assert.doesNotMatch(report, /autoencoder|standard deviations|shaft orders|modulation/i)
   }
 })
 
