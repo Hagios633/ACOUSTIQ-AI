@@ -206,13 +206,13 @@ async def assessment_history(asset_id: UUID | None = Query(default=None), limit:
         'select':'id','id':f"in.({','.join(membership_org_ids)})",'status':'eq.active'})
     org_ids = [row['id'] for row in (active_orgs or [])]
     if not org_ids: return {'items':[]}
-    params = {'select':'id,organization_id,asset_id,recorded_by,assessed_at,engine_version,result,evidence,audio_file_name,duration_seconds,processing_status,processing_error','organization_id':f"in.({','.join(org_ids)})",'order':'assessed_at.desc','limit':str(limit)}
+    params = {'select':'id,organization_id,asset_id,recorded_by,assessed_at,engine_version,result,evidence,audio_file_name,audio_storage_path,duration_seconds,processing_status,processing_error','organization_id':f"in.({','.join(org_ids)})",'order':'assessed_at.desc','limit':str(limit)}
     if asset_id:
         asset_id = str(asset_id)
         await require_asset_access(user,asset_id)
         params['asset_id'] = f'eq.{asset_id}'
     rows = await sb_request('GET','/rest/v1/assessments',user['token'],params=params)
-    return {'items':rows or []}
+    return {'items':[{'id':row['id'],'organization_id':row['organization_id'],'asset_id':row['asset_id'],'recorded_by':row['recorded_by'],'assessed_at':row['assessed_at'],'engine_version':row['engine_version'],'result':row['result'],'evidence':row['evidence'],'audio_file_name':row.get('audio_file_name'),'audio_available':bool(row.get('audio_storage_path')),'duration_seconds':row.get('duration_seconds'),'processing_status':row.get('processing_status'),'processing_error':row.get('processing_error')} for row in (rows or [])]}
 
 MONITORING_ENGINE_VERSION = "monitoring-v1-cloud"
 

@@ -32,7 +32,8 @@ function toCheck(row) {
   return { id: row.id, ts: new Date(row.assessed_at || row.created_at).getTime(),
     health: Number(fused.health ?? result.health ?? 0), label: fused.label || result.label || 'anomaly',
     confidence: Number(fused.confidence ?? result.confidence ?? 0), result,
-    evidence: row.evidence || {}, processing_status: row.processing_status }
+    evidence: row.evidence || {}, processing_status: row.processing_status,
+    audioAvailable: Boolean(row.audio_available), audioFileName: row.audio_file_name || null }
 }
 
 export const cloudApi = {
