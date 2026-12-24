@@ -356,13 +356,14 @@ function App({ user, onSignOut }) {
       const recording = new File([encodeFloatWav(audio, 16000)], filename, { type: 'audio/wav' })
       if (isBaseline) {
         await createMonitoringBaseline(machine.id, recording)
-        await Promise.all([refresh(), refreshHistory(machine.id)])
+        await refresh()
         setState('baseline-done')
+        refreshHistory(machine.id).catch((error) => setErr(`Baseline saved, but history could not refresh: ${error.message || error}`))
       } else {
         const response = await createMonitoringCheck(machine.id, recording)
         setRes(response.result)
-        await refreshHistory(machine.id)
         setState('result')
+        refreshHistory(machine.id).catch((error) => setErr(`Assessment completed, but history could not refresh: ${error.message || error}`))
       }
     } catch (error) {
       console.error(error)
@@ -416,13 +417,14 @@ function App({ user, onSignOut }) {
     try {
       if (isBaseline) {
         await createMonitoringBaseline(machine.id, file)
-        await Promise.all([refresh(), refreshHistory(machine.id)])
+        await refresh()
         setState('baseline-done')
+        refreshHistory(machine.id).catch((error) => setErr(`Baseline saved, but history could not refresh: ${error.message || error}`))
       } else {
         const response = await createMonitoringCheck(machine.id, file)
         setRes(response.result)
-        await refreshHistory(machine.id)
         setState('result')
+        refreshHistory(machine.id).catch((error) => setErr(`Assessment completed, but history could not refresh: ${error.message || error}`))
       }
     } catch (error) {
       console.error('Imported audio processing failed:', error)
