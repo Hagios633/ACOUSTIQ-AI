@@ -831,7 +831,8 @@ function App({ user, onSignOut }) {
                     />
                     <button
                       className="btn"
-                      onClick={() => addMachine(newName)}
+                      disabled={!canCreate || !newName.trim()}
+                      onClick={() => addMachine(newName.trim())}
                     >
                       {t('Add asset')}
                     </button>
@@ -879,7 +880,7 @@ function App({ user, onSignOut }) {
                           mode={mode}
                           progress={progress}
                           onClick={listen}
-                          disabled={state === 'analyzing'}
+                          disabled={state === 'analyzing' || !canWrite}
                         />
 
                         <p className="hint">
@@ -984,12 +985,14 @@ function App({ user, onSignOut }) {
                         ? `${Math.round(item.baseline.measures.rpm)} RPM baseline`
                         : 'No baseline'}
                     </span>
-                    <button
-                      className="asset-delete-button"
-                      onClick={() => removeMachine(item.id)}
-                    >
-                      Delete
-                    </button>
+                    {organizations.find((org) => org.id === item.organizationId)?.role === 'customer_admin' && (
+                      <button
+                        className="asset-delete-button"
+                        onClick={() => removeMachine(item.id)}
+                      >
+                        Archive
+                      </button>
+                    )}
                   </div>
                 ))}
 
@@ -1001,7 +1004,8 @@ function App({ user, onSignOut }) {
                   />
                   <button
                     className="btn"
-                    onClick={() => addMachine(newName)}
+                    disabled={!canCreate || !newName.trim()}
+                    onClick={() => addMachine(newName.trim())}
                   >
                     {t('Add asset')}
                   </button>
@@ -1116,12 +1120,14 @@ function App({ user, onSignOut }) {
                             Monitor
                           </button>
 
-                          <button
-                            className="asset-delete-button"
-                            onClick={() => removeMachine(item.id)}
-                          >
-                            Archive
-                          </button>
+                          {organizations.find((org) => org.id === item.organizationId)?.role === 'customer_admin' && (
+                            <button
+                              className="asset-delete-button"
+                              onClick={() => removeMachine(item.id)}
+                            >
+                              Archive
+                            </button>
+                          )}
                         </div>
                       </article>
                     ))}
@@ -1149,7 +1155,7 @@ function App({ user, onSignOut }) {
 
                   <button
                     className="btn"
-                    disabled={!newName.trim()}
+                    disabled={!canCreate || !newName.trim()}
                     onClick={() => addMachine(newName.trim())}
                   >
                     Register asset
