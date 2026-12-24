@@ -8,17 +8,18 @@ from ml.stetho.health import ae_health, baseline_stats
 from ml.stetho.physics import analyze, band_analytic, diagnose, envelope_spectrum
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "web/public/models/stetho_ae.onnx"
-FAULT_NAMES = {"imbalance":"Imbalance","misalignment":"Misalignment","looseness":"Mechanical looseness","bearing":"Bearing wear","airflow":"Airflow blockage"}
+FAULT_NAMES = {"imbalance":"Fan imbalance","misalignment":"Parts out of line","looseness":"Loose parts","bearing":"Possible bearing wear","airflow":"Restricted airflow"}
 ADVICE = {
- "imbalance":"Check the blades for dust build-up, a chip or a bent blade, and make sure the blade hub is seated straight.",
- "misalignment":"Check that the motor shaft and blade hub sit in line and that the guard or housing is not twisted.",
- "looseness":"Tighten the mounting screws, the guard clips and the blade-retaining nut; look for a cracked base.",
- "bearing":"Listen at the motor housing for grinding; clean and lubricate the bearing or plan a bearing/motor replacement.",
- "airflow":"Remove anything blocking the inlet or outlet, clean the grille, and check the filter if there is one.",
- "anomaly":"The sound changed but matches no known fault pattern. Re-record in a quiet room; if it persists, inspect the machine.",
- "healthy":"No action needed. Keep checking regularly to track the trend.",
+ "imbalance":"Inspect the fan blades for dust, damage or bending. Check that the blade hub is fitted straight.",
+ "misalignment":"Check that the motor shaft and the part it drives are lined up correctly. Look for a twisted guard or housing.",
+ "looseness":"Check that the motor, guard and other fittings are firmly secured. Look for a cracked or damaged mounting base.",
+ "bearing":"Inspect the bearing area for unusual roughness, heat or grinding sounds. Arrange a closer bearing inspection.",
+ "airflow":"Check the air inlet and outlet for blockages. Clean the grille and inspect the filter if the equipment has one.",
+ "anomaly":"The sound has changed, but the system cannot match it to a specific known problem. Record it again in a quieter setting and arrange an inspection if the change remains.",
+ "healthy":"No unusual change was detected. Continue normal checks and compare future recordings to watch for changes.",
 }
-LABELS = {"imbalance":"imbalance","misalignment":"misalignment","looseness":"mechanical looseness","bearing":"bearing wear","airflow":"airflow blockage","anomaly":"an unclassified anomaly","healthy":"healthy"}
+LABELS = {"imbalance":"fan imbalance","misalignment":"parts out of line","looseness":"loose or poorly secured parts","bearing":"possible bearing wear","airflow":"restricted airflow","anomaly":"an unusual sound pattern","healthy":"healthy"}
+PLAIN_EVIDENCE_NAMES = {"4x-10x harmonic modulation change":"Higher-pitched vibration patterns","half-order (0.5x, 1.5x, 2.5x) change":"Vibration between the motor’s usual turning patterns","shaft harmonics present":"Repeated vibration patterns","1x shaft modulation change":"Vibration once during each full motor turn","2x shaft modulation change":"Vibration twice during each full motor turn","3x shaft modulation change":"Vibration three times during each full motor turn","2x/1x ratio":"Comparison of vibration once and twice per turn","2.5-7.5 kHz energy change":"Higher-frequency sound energy","high-band kurtosis":"Sharp or impact-like sound changes","non-synchronous tone prominence":"Unusual tones that do not follow motor speed","broadband noise floor change":"Overall background noise level","blade-pass tonality change":"Fan blade sound pattern","speed change":"Change in running speed"}
 _session = None
 
 def _model():
@@ -95,25 +96,29 @@ def _evidence(result, machine):
           "baseline":float(f"{v[2]:.1f}"),"unit":v[3]} for v in top["evidence"]]}}
 
 def _report(ev):
-    label=ev["label"]
-    if label=="healthy":
-        lead=f'{ev["machine"]} sounds healthy: health {ev["health"]}/100, running at about {ev["rpm"]} RPM.'
-    elif label=="anomaly":
-        lead=f'{ev["machine"]} sounds different from its healthy baseline (health {ev["health"]}/100), but no specific fault pattern matched.'
+    label = ev["label"]
+    confidence = "high" if ev["confidence_pct"] >= 80 else "moderate" if ev["confidence_pct"] >= 60 else "low"
+    condition = {"green": "in good condition", "yellow": "in need of attention", "red": "in need of prompt inspection"}.get(ev["band"], "in need of inspection")
+    if label == "healthy":
+        lead = f'{ev["machine"]}: no unusual sound change was detected. The equipment health score is {ev["health"]} out of 100.'
+    elif label == "anomaly":
+        lead = f'{ev["machine"]}: the sound is different from its normal recording. The system could not identify one specific problem. The equipment health score is {ev["health"]} out of 100.'
     else:
-        lead=f'Health {ev["health"]}/100. Most likely cause: {LABELS[label]} (confidence {ev["confidence_pct"]}%).'
-    why=""
-    if label not in ("healthy","anomaly"):
-        item=ev["top_rule"]["evidence"][0]
-        if item["unit"]=="dB" and item["baseline"]==0:
-            change=f'{item["name"]} is {("+" if item["now"]>0 else "")}{item["now"]} dB versus baseline'
+        lead = f'{ev["machine"]}: the sound pattern most closely matches {LABELS[label]}. The equipment health score is {ev["health"]} out of 100. This means the equipment is {condition}. The system confidence is {confidence} ({ev["confidence_pct"]}%).'
+    why = ""
+    if label not in ("healthy", "anomaly"):
+        item = ev["top_rule"]["evidence"][0]
+        if item["unit"] == "dB" and item["baseline"] == 0:
+            change = f'The sound pattern linked to {LABELS[label]} changed by {item["now"]} decibels compared with the normal recording'
         else:
-            unit=f' {item["unit"]}' if item["unit"] and item["unit"]!="count" else ""
-            change=f'{item["name"]} is {item["now"]}{unit} (baseline {item["baseline"]})'
-        why=f" Evidence: {change}."
-    elif label=="anomaly":
-        why=f' The autoencoder\'s error is {ev["ae_z"]} standard deviations above this machine\'s baseline.'
-    return {"text":f"{lead}{why} {ADVICE[label]}","source":"cloud template"}
+            unit = f' {item["unit"]}' if item["unit"] and item["unit"] not in ("count", "ratio") else ""
+            evidence_name = PLAIN_EVIDENCE_NAMES.get(item["name"], "The sound measurement")
+            readable_unit = {"dB": " decibels", "Hz": " hertz", "kHz": " kilohertz", "RPM": " revolutions per minute", "rpm": " revolutions per minute", "%": " percent"}.get(item["unit"], unit)
+            change = f'The {evidence_name.lower()} reading is {item["now"]}{readable_unit}, compared with {item["baseline"]} in the normal recording'
+        why = f" {change}."
+    elif label == "anomaly":
+        why = " The recording differs from the normal sound by more than the system usually sees for this equipment."
+    return {"text":f"{lead}{why} What to do next: {ADVICE[label]}","source":"verified assessment summary"}
 
 def run_check(audio, baseline, machine_name):
     started=time.perf_counter()
