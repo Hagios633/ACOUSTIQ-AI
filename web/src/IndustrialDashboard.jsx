@@ -217,7 +217,7 @@ return (
                     {t("Latest acoustic assessment")}
                   </span>
 
-                  <h4>{VERDICT_LABELS[latest.label] || latest.label || 'Assessment completed'}</h4>
+                  <h4>{VERDICT_LABELS[latest.label] || 'Assessment completed'}</h4>
                 </div>
 
                 <span className={`ops-status ${condition.status}`}>
