@@ -13,8 +13,8 @@ export const ADVICE = {
 }
 
 const LABELS = {
-  imbalance: 'imbalance', misalignment: 'misalignment', looseness: 'mechanical looseness',
-  bearing: 'bearing wear', airflow: 'airflow blockage', anomaly: 'an unclassified anomaly', healthy: 'healthy',
+  imbalance: 'fan imbalance', misalignment: 'parts out of line', looseness: 'loose or poorly secured parts',
+  bearing: 'possible bearing wear', airflow: 'restricted airflow', anomaly: 'an unusual sound pattern', healthy: 'healthy',
 }
 const LEXICON = {
   imbalance: ['imbalance', 'unbalance', 'unbalanced'],
