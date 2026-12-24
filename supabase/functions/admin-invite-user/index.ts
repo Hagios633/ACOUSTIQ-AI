@@ -79,7 +79,7 @@ Deno.serve(async (request) => {
       return reply({ error: "Unsupported invitation action." }, 400);
     }
 
-    const appUrl = (Deno.env.get("APP_URL") ?? "http://localhost:5173")
+    const appUrl = (Deno.env.get("APP_URL") ?? "https://acoustiq-ai.vercel.app")
       .replace(/\/+$/, "");
 
     const redirectTo = `${appUrl}/accept-invite`;
