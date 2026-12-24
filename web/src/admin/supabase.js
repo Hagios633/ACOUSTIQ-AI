@@ -3,18 +3,24 @@ import { createClient } from "@supabase/supabase-js";
 const url = "https://susuqhoznhpgognynubp.supabase.co";
 const key = "sb_publishable_tpp5mmtElePCZxeUt0coiw_ut-U3sfE";
 
-// sessionStorage is isolated per tab. Map the SDK's storage key to one stable
-// per-tab entry so a reload restores this tab's session. The SDK storageKey is
-// deliberately fresh on every document load: it isolates Supabase's
-// BroadcastChannel even when a browser duplicates a tab and clones its
-// sessionStorage contents.
+// Store credentials in this tab's sessionStorage. Keep the PKCE verifier
+// separate from the session because Supabase uses the storage adapter for both.
 const sessionStorageKey = "acoustiq.auth.session.v1";
+const codeVerifierStorageKey = "acoustiq.auth.pkce.v1";
+
+// A fresh SDK storageKey on every document load isolates Supabase's
+// BroadcastChannel, including when a browser duplicates a tab and clones its
+// sessionStorage. The adapter maps SDK keys to stable per-tab storage entries,
+// so the current tab's session and PKCE verifier survive reloads.
 const tabChannelKey = `acoustiq.auth.channel.v1.${crypto.randomUUID()}`;
+const storageKeyFor = (key) => key.endsWith("-code-verifier")
+  ? codeVerifierStorageKey
+  : sessionStorageKey;
 
 const tabSessionStorage = {
-  getItem: () => window.sessionStorage.getItem(sessionStorageKey),
-  setItem: (_key, value) => window.sessionStorage.setItem(sessionStorageKey, value),
-  removeItem: () => window.sessionStorage.removeItem(sessionStorageKey),
+  getItem: (key) => window.sessionStorage.getItem(storageKeyFor(key)),
+  setItem: (key, value) => window.sessionStorage.setItem(storageKeyFor(key), value),
+  removeItem: (key) => window.sessionStorage.removeItem(storageKeyFor(key)),
 };
 
 export const supabase = createClient(url, key, {
